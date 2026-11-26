@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-19
+> **최종 수정일:** 2026-11-27
 
 > **학습 목표:**
 > 1. 차량 경로 계획 문제를 정의하고, 비홀로노믹 제약의 의미와 전역 경로 계획과 지역 경로 계획의 역할을 구분할 수 있다
@@ -210,21 +210,21 @@ A\*는 두 목록을 관리한다.
 
 ```text
 A*(start, goal):
-    G(start) ← 0,  parent(start) ← 없음
+    G(start) ← 0,  parent(start) ← none
     OPEN ← {start},  CLOSED ← { }
-    while OPEN이 비어 있지 않다:
-        n ← OPEN에서 F(n) = G(n) + H(n)이 가장 작은 노드
+    while OPEN is not empty:
+        n ← node in OPEN with the smallest F(n) = G(n) + H(n)
         if n = goal:
-            goal에서 parent를 거꾸로 따라가 경로를 복원하여 반환한다
-        OPEN에서 n을 빼고 CLOSED에 넣는다
-        for n의 이웃 m (장애물이 아닌 칸):
-            if m ∈ CLOSED: 건너뛴다
+            return the path recovered by following parent backward from goal
+        remove n from OPEN and add it to CLOSED
+        for each neighbor m of n (cells that are not obstacles):
+            if m ∈ CLOSED: skip
             G' ← G(n) + c(n, m)
             if m ∉ OPEN:
-                G(m) ← G',  parent(m) ← n,  m을 OPEN에 넣는다
+                G(m) ← G',  parent(m) ← n,  add m to OPEN
             else if G' < G(m):
-                G(m) ← G',  parent(m) ← n   (더 짧은 길을 찾았으므로 갱신)
-    return 실패 (목표에 이르는 경로가 없다)
+                G(m) ← G',  parent(m) ← n   (update because a shorter way was found)
+    return failure (no path reaches the goal)
 ```
 
 절차에서 중요한 점은 다음과 같다.

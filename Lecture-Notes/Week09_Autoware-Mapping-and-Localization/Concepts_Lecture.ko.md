@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-04
+> **최종 수정일:** 2026-11-27
 
 > **학습 목표:**
 > 1. Moriyama rosbag과 지도 데이터를 준비하여 Autoware Quick Start 데모를 실행하고, 포인트 클라우드 지도와 벡터 지도의 파일 구성을 설명할 수 있다
@@ -71,12 +71,12 @@
 데모에는 두 압축 파일이 필요하다. `sample_moriyama_150324.tar.gz`에는 주행 중에 기록한 rosbag 파일이, `sample_moriyama_data.tar.gz`에는 포인트 클라우드 지도, 벡터 지도, 좌표 변환 설정이 들어 있다. 두 파일 모두 일본 나고야 대학 근처를 주행하며 얻은 실제 센서 데이터와 그 지역의 지도이다. 내려받은 파일을 다음 명령으로 홈 디렉토리 아래의 `.autoware` 디렉토리에 풀어 둔다.
 
 ```bash
-cd ~                                        # 홈 디렉토리로 이동한다
-mkdir .autoware                             # 데모 데이터를 둘 숨김 디렉토리를 만든다
+cd ~                                        # move to the home directory
+mkdir .autoware                             # create a hidden directory for the demo data
 cd .autoware
-cp ~/Downloads/sample_moriyama_* .          # 내려받은 두 압축 파일을 현재 디렉토리로 복사한다
-tar zxfv sample_moriyama_150324.tar.gz      # rosbag 파일을 푼다
-tar zxfv sample_moriyama_data.tar.gz        # 지도와 TF 설정 파일을 푼다
+cp ~/Downloads/sample_moriyama_* .          # copy the two downloaded archives here
+tar zxfv sample_moriyama_150324.tar.gz      # extract the rosbag file
+tar zxfv sample_moriyama_data.tar.gz        # extract the map and TF settings
 ```
 
 `tar`의 옵션에서 `z`는 gzip으로 압축된 파일을 다룬다는 뜻이고, `x`는 묶음을 푼다(extract), `f`는 바로 뒤에 오는 이름의 파일을 대상으로 한다, `v`는 푸는 파일의 이름을 화면에 출력한다는 뜻이다. 데이터를 `~/.autoware`에 두는 이유는 데모용 launch 파일과 설정이 이 경로의 지도와 TF 파일을 가리키도록 작성되어 있기 때문이다. 다른 곳에 두면 각 설정의 경로를 모두 고쳐야 한다.
@@ -87,13 +87,13 @@ tar zxfv sample_moriyama_data.tar.gz        # 지도와 TF 설정 파일을 푼�
 
 ```text
 ~/.autoware/
-├── sample_moriyama_150324.bag           rosbag (LiDAR와 GNSS 기록)
+├── sample_moriyama_150324.bag           rosbag (LiDAR and GNSS record)
 └── data/
     ├── map/
-    │   ├── pointcloud_map/              bin_Laser-00147_-00846.pcd 등 PCD 파일
-    │   └── vector_map/                  area.csv, lane.csv 등 CSV 파일
+    │   ├── pointcloud_map/              PCD files such as bin_Laser-00147_-00846.pcd
+    │   └── vector_map/                  CSV files such as area.csv and lane.csv
     └── tf/
-        └── tf.launch                    지도 좌표계의 관계를 정의한 launch 파일
+        └── tf.launch                    launch file defining the map frame relations
 ```
 
 *그림 1. 압축을 푼 데모 데이터의 디렉토리 구조*
@@ -128,9 +128,9 @@ Autoware가 쓰는 지도에는 두 종류가 있다.
 **Runtime Manager**는 Autoware의 노드를 탭과 버튼으로 실행하고 설정하는 그래픽 도구이다(2주차 참고). 새 터미널에서 다음 명령으로 실행한다.
 
 ```bash
-cd autoware.ai                                     # Autoware 작업 공간으로 이동한다
-source install/setup.bash                          # 빌드한 패키지의 환경 변수를 현재 셸에 적용한다
-roslaunch runtime_manager runtime_manager.launch   # Runtime Manager를 실행한다
+cd autoware.ai                                     # move to the Autoware workspace
+source install/setup.bash                          # apply the built packages' environment to this shell
+roslaunch runtime_manager runtime_manager.launch   # launch the Runtime Manager
 ```
 
 `source install/setup.bash`는 빌드 결과가 있는 `install` 디렉토리의 패키지를 ROS가 찾을 수 있도록 경로 같은 환경 변수를 현재 셸에 설정한다. 새 터미널을 열 때마다 다시 실행해야 한다. `roslaunch`는 ROS 마스터가 실행 중이 아니면 마스터도 함께 실행한다.

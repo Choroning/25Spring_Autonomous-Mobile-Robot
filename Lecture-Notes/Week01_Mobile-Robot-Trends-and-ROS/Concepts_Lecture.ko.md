@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-19
+> **최종 수정일:** 2026-11-27
 
 > **학습 목표:**
 > 1. 이동 로봇을 이동 방식(다리, 바퀴, 바퀴와 다리의 결합, 비행)에 따라 분류하고 실제 사례의 특징과 최근 동향을 설명할 수 있다
@@ -409,11 +409,11 @@ ROS Melodic은 Ubuntu 18.04에 ROS 패키지 저장소와 그 서명 키를 등�
 설치가 끝나면 자신의 패키지를 만들고 빌드할 catkin 작업 공간을 만든다 [20].
 
 ```bash
-mkdir -p ~/catkin_ws/src     # 작업 공간과 소스 폴더를 만든다
+mkdir -p ~/catkin_ws/src     # create the workspace and its source folder
 cd ~/catkin_ws/
-catkin_make                  # 빈 작업 공간을 빌드하여 build, devel 폴더를 만든다
-source devel/setup.bash      # 작업 공간의 패키지를 ROS가 찾을 수 있게 환경 변수를 설정한다
-echo $ROS_PACKAGE_PATH       # /home/<사용자>/catkin_ws/src:/opt/ros/melodic/share 처럼 출력되면 성공이다
+catkin_make                  # build the empty workspace to create the build and devel folders
+source devel/setup.bash      # set environment variables so that ROS can find the workspace packages
+echo $ROS_PACKAGE_PATH       # success if it prints something like /home/<user>/catkin_ws/src:/opt/ros/melodic/share
 ```
 
 `setup.bash`를 `source`하는 이유는 ROS 명령이 패키지를 찾는 경로(`ROS_PACKAGE_PATH`), 마스터의 주소(`ROS_MASTER_URI`) 같은 환경 변수를 현재 셸에 설정하기 위해서이다. 이 설정은 터미널마다 따로 적용되므로, 새 터미널을 열 때마다 다시 하거나 `.bashrc`에 등록해 둔다. 네트워크 환경 변수 설정은 4주차 5절에서 다룬다.
@@ -425,11 +425,11 @@ echo $ROS_PACKAGE_PATH       # /home/<사용자>/catkin_ws/src:/opt/ros/melodic/
 **turtlesim**은 ROS를 처음 배우는 사람을 위한 2차원 거북이 시뮬레이터 패키지이다 [21]. 화면 속 거북이를 키보드로 움직여 보며 노드, 토픽, 메시지가 실제로 동작하는지 확인한다. 아래 명령을 각각 다른 터미널에서 실행한다.
 
 ```bash
-roscore                                  # 터미널 1: 마스터를 실행한다
-. devel/setup.bash                       # 터미널 2~4 각각에서 노드를 실행하기 전에 작업 공간의 환경을 불러온다
-rosrun turtlesim turtlesim_node          # 터미널 2: 거북이 창을 띄우는 노드를 실행한다
-rosrun turtlesim turtle_teleop_key       # 터미널 3: 키보드 입력을 속도 명령으로 바꾸는 노드를 실행한다
-rosrun rqt_graph rqt_graph               # 터미널 4: 노드와 토픽의 연결 그래프를 띄운다
+roscore                                  # terminal 1: start the master
+. devel/setup.bash                       # in each of terminals 2-4, load the workspace environment before running a node
+rosrun turtlesim turtlesim_node          # terminal 2: start the node that opens the turtle window
+rosrun turtlesim turtle_teleop_key       # terminal 3: start the node that turns key presses into velocity commands
+rosrun rqt_graph rqt_graph               # terminal 4: open the graph of node and topic connections
 ```
 
 `. devel/setup.bash`는 `source devel/setup.bash`와 같은 명령이다. turtlesim처럼 `apt`로 설치한 패키지는 `/opt/ros/melodic/setup.bash`만 불러와도 실행되지만, 작업 공간에서 직접 빌드한 패키지를 실행하려면 그 작업 공간의 `devel/setup.bash`를 불러와야 한다. `turtle_teleop_key`를 실행한 터미널을 선택한 상태에서 방향키를 누르면 거북이가 움직이며 지나간 자리에 선을 그린다.
@@ -442,8 +442,8 @@ rosrun rqt_graph rqt_graph               # 터미널 4: 노드와 토픽의 연�
 
 ```bash
 rostopic type /turtle1/cmd_vel       # geometry_msgs/Twist
-rosmsg show geometry_msgs/Twist      # 메시지의 필드 구성을 출력한다
-rostopic echo /turtle1/cmd_vel       # 방향키를 누를 때마다 발행되는 메시지를 출력한다
+rosmsg show geometry_msgs/Twist      # print the field structure of the message
+rostopic echo /turtle1/cmd_vel       # print the message published each time an arrow key is pressed
 ```
 
 `rosmsg show geometry_msgs/Twist`는 다음과 같이 출력한다. `Twist`는 3차원 벡터 두 개, 곧 선속도 `linear`(m/s)와 각속도 `angular`(rad/s)로 이루어진다.

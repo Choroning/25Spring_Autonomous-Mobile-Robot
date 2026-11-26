@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-18
+> **최종 수정일:** 2026-11-27
 
 > **학습 목표:**
 > 1. 프로세스와 스레드의 차이, 단일 스레드와 멀티스레드의 실행 흐름, 동시성과 병렬성의 차이를 설명할 수 있다
@@ -208,7 +208,7 @@ pthread는 다음 순서로 쓴다.
 ```cpp
 static void *thread_1(void *unused)
 {
-    // 스레드가 할 일
+    // work of the thread
     return nullptr;
 }
 ```
@@ -507,11 +507,11 @@ sequenceDiagram
 `thread_num_test++`는 한 줄이지만 기계어로는 "메모리에서 값을 읽기, 1 더하기, 메모리에 쓰기"의 세 단계이다. 두 스레드가 같은 변수를 동시에 늘리면 다음처럼 증가 하나가 사라질 수 있다.
 
 ```text
-시점   스레드 A                    스레드 B                    메모리의 값
- 1     값 읽기 (7)                                             7
- 2                                 값 읽기 (7)                 7
- 3     7 + 1 = 8 쓰기                                          8
- 4                                 7 + 1 = 8 쓰기              8   (9가 되어야 한다)
+Time   Thread A                    Thread B                    Value in memory
+ 1     read value (7)                                          7
+ 2                                 read value (7)              7
+ 3     write 7 + 1 = 8                                         8
+ 4                                 write 7 + 1 = 8             8   (should be 9)
 ```
 
 *그림 7. 두 스레드가 같은 변수를 동시에 늘릴 때 증가 하나가 사라지는 실행 순서*
@@ -519,7 +519,7 @@ sequenceDiagram
 이 예제는 쓰는 스레드가 하나뿐이고 16비트 정수를 한 번에 읽고 쓰므로 실제로 값이 틀리게 보일 일은 드물다. 그러나 이는 특정 하드웨어와 컴파일러에서 우연히 맞는 것일 뿐이며, 쓰는 스레드가 늘거나 공유 데이터가 여러 필드로 이루어진 구조체가 되면 값이 실제로 꼬인다. 공유 데이터는 **뮤텍스(mutex, mutual exclusion)** 로 보호한다. 뮤텍스는 한 번에 한 스레드만 잠글 수 있는 잠금으로, 잠근 스레드가 풀기 전까지 다른 스레드는 잠그려는 지점에서 기다린다. 다음은 3.1절의 두 스레드 함수를 뮤텍스로 보호하도록 고친 코드이다.
 
 ```cpp
-pthread_mutex_t num_mutex = PTHREAD_MUTEX_INITIALIZER;   // 전역 뮤텍스
+pthread_mutex_t num_mutex = PTHREAD_MUTEX_INITIALIZER;   // global mutex
 
 static void *thread_1(void *unused)
 {
@@ -527,9 +527,9 @@ static void *thread_1(void *unused)
     {
         ROS_INFO("thread 1 working!!!");
 
-        pthread_mutex_lock(&num_mutex);      // 잠금: 다른 스레드는 여기서 기다린다
+        pthread_mutex_lock(&num_mutex);      // lock: other threads wait here
         thread_num_test++;
-        pthread_mutex_unlock(&num_mutex);    // 잠금 해제
+        pthread_mutex_unlock(&num_mutex);    // unlock
         usleep(1000000);
     }
     return nullptr;
@@ -540,7 +540,7 @@ static void *thread_2(void *unused)
     while (ros::ok())
     {
         pthread_mutex_lock(&num_mutex);
-        int16_t value = thread_num_test;     // 잠근 상태에서 복사만 한다
+        int16_t value = thread_num_test;     // only copy while locked
         pthread_mutex_unlock(&num_mutex);
 
         ROS_INFO("thread 2 working");
@@ -752,13 +752,13 @@ ros::Rate loop_rate(10);                     // 10 Hz
 int tick = 0;
 while (ros::ok())
 {
-    publishCompute();                        // compute_test_1: 매 반복 (10 Hz)
+    publishCompute();                        // compute_test_1: every iteration (10 Hz)
     if (tick % 10 == 0)
-        publishLidarAndSafety();             // Lidar_test, safety_test: 열 번에 한 번 (1 Hz)
+        publishLidarAndSafety();             // Lidar_test, safety_test: once every ten (1 Hz)
     tick++;
 
-    ros::spinOnce();                         // 구독한 토픽의 콜백 처리
-    loop_rate.sleep();                       // 남은 시간만큼 쉬어 0.1초 주기를 맞춘다
+    ros::spinOnce();                         // processes callbacks of subscribed topics
+    loop_rate.sleep();                       // rests for the remaining time to keep the 0.1 s period
 }
 ```
 
@@ -769,12 +769,12 @@ while (ros::ok())
 ROS의 **타이머(timer)** 는 정해진 주기마다 콜백 함수를 부르도록 예약하는 기능이다 [10].
 
 ```cpp
-void lidarTimerCallback(const ros::TimerEvent&)      // 1초마다 호출된다
+void lidarTimerCallback(const ros::TimerEvent&)      // called every 1 s
 {
     publishLidarAndSafety();
 }
 
-void computeTimerCallback(const ros::TimerEvent&)    // 0.1초마다 호출된다
+void computeTimerCallback(const ros::TimerEvent&)    // called every 0.1 s
 {
     publishCompute();
 }
@@ -783,10 +783,10 @@ int main(int argc, char **argv)
 {
     ros::init(argc, argv, "hello_dsc");
     ros::NodeHandle n1;
-    // ... advertise 세 줄 ...
+    // ... the three advertise lines ...
     ros::Timer timer1 = n1.createTimer(ros::Duration(1.0), lidarTimerCallback);
     ros::Timer timer2 = n1.createTimer(ros::Duration(0.1), computeTimerCallback);
-    ros::spin();                                     // 타이머 콜백도 여기서 실행된다
+    ros::spin();                                     // timer callbacks also run here
     return 0;
 }
 ```
@@ -802,9 +802,9 @@ int main(int argc, char **argv)
 콜백이 많거나 오래 걸리는 노드는 여러 스레드가 콜백 큐를 함께 처리하게 할 수 있다 [11].
 
 ```cpp
-ros::AsyncSpinner spinner(2);    // 콜백을 처리할 스레드 2개
-spinner.start();                 // 별도의 스레드에서 콜백 처리를 시작한다
-ros::waitForShutdown();          // main은 노드가 종료될 때까지 기다린다
+ros::AsyncSpinner spinner(2);    // two threads to process callbacks
+spinner.start();                 // starts processing callbacks in separate threads
+ros::waitForShutdown();          // main waits until the node shuts down
 ```
 
 `ros::AsyncSpinner`는 지정한 수의 스레드를 만들어 콜백을 병렬로 처리하고, `ros::MultiThreadedSpinner`는 같은 일을 `ros::spin()`처럼 호출한 자리에서 반환하지 않고 한다. 5.2절의 타이머와 함께 쓰면 1 Hz 콜백이 오래 걸려도 10 Hz 콜백이 다른 스레드에서 제때 실행된다. 대신 콜백들이 실제로 동시에 실행되므로, 콜백 사이에 공유하는 데이터는 3.6절처럼 보호해야 한다.
@@ -853,11 +853,11 @@ flowchart LR
 `controller.cpp`를 멀티스레드로 발행할 수 있도록 다음 세 가지를 더한다.
 
 ```cpp
-#include <pthread.h>                                          // 멀티스레드 사용을 위한 pthread 헤더
+#include <pthread.h>                                          // pthread header for using multiple threads
 
-ros::Publisher vel_cmd_pub;                                   // vel_cmd 발행용 전역 퍼블리셔
+ros::Publisher vel_cmd_pub;                                   // global publisher for vel_cmd
 
-vel_cmd_pub = n.advertise<std_msgs::Int16>("vel_cmd", 1000);  // main에서 퍼블리셔 생성
+vel_cmd_pub = n.advertise<std_msgs::Int16>("vel_cmd", 1000);  // create the publisher in main
 ```
 
 그리고 10 Hz로 `vel_cmd`를 전송하는 스레드 함수를 구현한다.
@@ -898,10 +898,10 @@ ErrorExit:
 `hello_ros > src` 폴더에 `vehicle.cpp`를 만들고 `CMakeLists.txt`에 다음 내용을 추가한다.
 
 ```cmake
-# 빌드 실행 파일명 vehicle
+# Name of the executable to build: vehicle
 add_executable(vehicle src/vehicle.cpp)
 
-# 라이브러리를 실행 파일에 링크
+# Link the libraries to the executable
 target_link_libraries(vehicle
   ${catkin_LIBRARIES}
 )

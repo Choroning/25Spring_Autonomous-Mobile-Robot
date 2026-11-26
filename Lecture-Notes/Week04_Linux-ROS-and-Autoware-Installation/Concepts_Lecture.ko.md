@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-19
+> **최종 수정일:** 2026-11-27
 
 > **학습 목표:**
 > 1. 패키지 관리자 APT가 저장소, 패키지 목록, `sudo` 권한으로 소프트웨어를 갱신하고 설치하는 원리를 설명하고, Ubuntu 설치 직후의 초기 설정을 할 수 있다
@@ -102,8 +102,8 @@ flowchart BT
 Ubuntu를 설치한 직후에는 터미널을 열어 다음 두 명령을 실행한다.
 
 ```bash
-sudo apt-get update     # 사용할 수 있는 패키지와 버전의 목록을 갱신한다
-sudo apt-get upgrade    # 갱신한 목록에서 찾은 최신 버전으로 설치된 패키지를 올린다
+sudo apt-get update     # refresh the list of available packages and versions
+sudo apt-get upgrade    # raise installed packages to the newest versions found in the refreshed list
 ```
 
 > **용어 정의:** **`sudo`** 는 뒤의 명령을 관리자(root) 권한으로 실행하며, 처음 실행할 때 로그인 비밀번호를 묻는다. 비밀번호를 입력하는 동안 화면에는 아무것도 표시되지 않는다.
@@ -188,7 +188,7 @@ Reading package lists... Done
 
 ```bash
 cd ~/Downloads
-sudo apt install ./code_*.deb    # ./ 는 저장소가 아니라 지금 폴더의 파일을 설치하라는 뜻이다
+sudo apt install ./code_*.deb    # ./ tells apt to install the file in this folder, not one from a repository
 ```
 
 3. VS Code가 실행되는지 확인한 뒤 File → Preferences → Extensions(Ctrl + Shift + X)로 이동하여 다음 확장을 검색해 설치한다.
@@ -211,7 +211,7 @@ Eclipse는 Java로 만든 IDE이므로 먼저 Java 개발 도구(JDK, Java 실�
 **수동 설치.** JDK를 설치하고 Eclipse 설치 프로그램을 내려받는다.
 
 ```bash
-sudo apt-get install default-jdk    # Ubuntu 기본 버전의 Java 개발 도구(JDK)를 설치한다
+sudo apt-get install default-jdk    # install the Java development kit (JDK) of Ubuntu's default version
 ```
 
 1. `https://www.eclipse.org/downloads/packages/installer`에서 Linux 64비트용 설치 프로그램 `eclipse-inst-linux64.tar.gz`를 내려받는다.
@@ -221,8 +221,8 @@ sudo apt-get install default-jdk    # Ubuntu 기본 버전의 Java 개발 도구
 
 ```bash
 cd ~/Downloads
-tar xzf eclipse-inst-linux64.tar.gz    # x: 풀기, z: gzip 압축, f: 파일 이름 지정
-./eclipse-installer/eclipse-inst       # 설치 프로그램 실행
+tar xzf eclipse-inst-linux64.tar.gz    # x: extract, z: gzip compression, f: file name follows
+./eclipse-installer/eclipse-inst       # run the installer
 ```
 
 ![그림 5. 내려받은 Eclipse 설치 프로그램과 Eclipse IDE for C/C++ Developers를 설치하는 화면](../../images/Week04_4-1_p14.png)
@@ -253,11 +253,11 @@ StartupNotify=true
 **자동 설치.**
 
 ```bash
-sudo apt-get install default-jdk     # 1. Java 개발 도구 설치
-sudo apt-get install eclipse         # 2. Eclipse 설치
-sudo -s                              # 3. 관리자 셸로 전환 (끝낼 때는 exit)
-sudo apt-get install build-essential # gcc, g++, make 같은 C/C++ 빌드 도구 설치
-sudo apt-get install eclipse-cdt     # Eclipse의 C/C++ 개발 도구(CDT) 설치
+sudo apt-get install default-jdk     # 1. install the Java development kit
+sudo apt-get install eclipse         # 2. install Eclipse
+sudo -s                              # 3. switch to an administrator shell (leave with exit)
+sudo apt-get install build-essential # install C/C++ build tools such as gcc, g++, and make
+sudo apt-get install eclipse-cdt     # install the C/C++ Development Tooling (CDT) of Eclipse
 ```
 
 `sudo -s`는 관리자 권한의 셸을 열므로, 그 안에서는 `sudo`를 붙이지 않아도 관리자 권한으로 실행된다. 관리자 셸에서 실수로 파일을 지우면 시스템이 손상될 수 있으므로 설치가 끝나면 `exit`로 나온다.
@@ -334,7 +334,7 @@ deb http://packages.ros.org/ros/ubuntu bionic main
 APT는 내려받은 패키지가 저장소 주인이 만든 것인지를 **서명 키(signing key)** 로 확인한다. ROS 저장소의 공개 키를 등록한다.
 
 ```bash
-sudo apt install curl    # 웹 주소의 내용을 내려받는 도구
+sudo apt install curl    # a tool that downloads the content of a web address
 curl -s https://raw.githubusercontent.com/ros/rosdistro/master/ros.asc | sudo apt-key add -
 ```
 
@@ -345,8 +345,8 @@ curl -s https://raw.githubusercontent.com/ros/rosdistro/master/ros.asc | sudo ap
 ### 3.4 ROS 패키지 설치
 
 ```bash
-sudo apt update                           # 새로 등록한 ROS 저장소의 패키지 목록을 받는다
-sudo apt install ros-melodic-desktop-full # ROS Melodic 전체 설치
+sudo apt update                           # fetch the package list of the newly registered ROS repository
+sudo apt install ros-melodic-desktop-full # full installation of ROS Melodic
 ```
 
 ROS 패키지 이름은 `ros-<배포판>-<패키지>` 꼴이다. `desktop-full`은 ROS의 핵심(마스터, 통신 라이브러리, 빌드 도구), rqt와 RViz 같은 시각화 도구, 로봇 공통 라이브러리, 2D와 3D 시뮬레이터, 인식 관련 패키지를 모두 포함하는 가장 큰 묶음이다. 내려받을 양이 많아 시간이 걸린다. 설치된 파일은 `/opt/ros/melodic/` 아래에 놓인다.
@@ -363,8 +363,8 @@ ROS 패키지 이름은 `ros-<배포판>-<패키지>` 꼴이다. `desktop-full`�
 ROS 명령을 쓰려면 터미널마다 ROS의 환경 변수를 설정해야 한다.
 
 ```bash
-echo "source /opt/ros/melodic/setup.bash" >> ~/.bashrc   # 새 터미널마다 실행될 설정 파일에 한 줄 추가
-source ~/.bashrc                                          # 지금 터미널에도 바로 적용
+echo "source /opt/ros/melodic/setup.bash" >> ~/.bashrc   # append a line to the configuration file run for every new terminal
+source ~/.bashrc                                          # apply it to the current terminal right away
 ```
 
 > **용어 정의:** **환경 변수(environment variable)** 는 셸과 그 셸에서 실행되는 프로그램이 함께 보는 이름과 값의 쌍이다. `/opt/ros/melodic/setup.bash`는 `ROS_DISTRO`, `ROS_PACKAGE_PATH`, `PATH`, `PYTHONPATH`, `CMAKE_PREFIX_PATH` 같은 환경 변수를 ROS에 맞게 설정하는 스크립트이다.
@@ -387,9 +387,9 @@ ROS 패키지를 직접 만들고 빌드하는 데 필요한 도구를 설치하
 
 ```bash
 sudo apt install python-rosdep python-rosinstall python-rosinstall-generator python-wstool build-essential
-sudo apt install python-rosdep   # 앞 줄에서 이미 설치했으면 최신 버전이라는 메시지만 나온다
+sudo apt install python-rosdep   # if already installed by the previous line, only a newest-version message appears
 sudo rosdep init
-rosdep update                    # 앞에 sudo를 붙이면 안 된다
+rosdep update                    # must not be prefixed with sudo
 ```
 
 | 도구 | 하는 일 |
@@ -445,7 +445,7 @@ source .bashrc
 
 ```bash
 cd ~
-chmod 755 install_ros_melodic.sh   # 실행 권한이 없으면 먼저 준다
+chmod 755 install_ros_melodic.sh   # first give execute permission if it is missing
 ./install_ros_melodic.sh
 source .bashrc
 ```
@@ -500,15 +500,15 @@ flowchart TB
 **turtlesim**은 거북이 한 마리가 움직이는 2D 시뮬레이터로, ROS가 제대로 설치되었는지 확인하고 노드와 토픽을 익히는 데 쓰는 패키지이다. 터미널 세 개를 열어 다음 명령을 하나씩 실행한다.
 
 ```bash
-roscore                                   # 터미널 1: 마스터 실행
+roscore                                   # terminal 1: run the master
 ```
 
 ```bash
-rosrun turtlesim turtlesim_node           # 터미널 2: 거북이 시뮬레이터 노드 실행
+rosrun turtlesim turtlesim_node           # terminal 2: run the turtle simulator node
 ```
 
 ```bash
-rosrun turtlesim turtle_teleop_key        # 터미널 3: 키보드 조종 노드 실행
+rosrun turtlesim turtle_teleop_key        # terminal 3: run the keyboard teleoperation node
 ```
 
 - `roscore`는 마스터, 매개변수 서버, 로그를 모으는 `rosout` 노드를 함께 실행한다. 다른 노드보다 먼저 실행해야 한다.
@@ -563,7 +563,7 @@ rqt_graph
 ```
 
 ```bash
-rqt    # 메뉴에서 Plugins → Introspection → Node Graph를 고른다
+rqt    # choose Plugins → Introspection → Node Graph in the menu
 ```
 
 ![그림 11. turtlesim을 실행했을 때 rqt_graph가 보여 주는 노드 그래프](../../images/Week04_4-2_p07b.png)
@@ -577,11 +577,11 @@ rqt    # 메뉴에서 Plugins → Introspection → Node Graph를 고른다
 같은 내용을 명령줄 도구로도 확인할 수 있다 [5].
 
 ```bash
-rosnode list                       # 실행 중인 노드 목록
-rostopic list                      # 현재 존재하는 토픽 목록
-rostopic info /turtle1/cmd_vel     # 토픽의 메시지 형식, 퍼블리셔, 서브스크라이버
-rosmsg show geometry_msgs/Twist    # 메시지 형식의 필드 구조
-rostopic echo /turtle1/cmd_vel     # 토픽에 오가는 메시지를 실시간으로 출력
+rosnode list                       # list of running nodes
+rostopic list                      # list of existing topics
+rostopic info /turtle1/cmd_vel     # message type, publishers, and subscribers of the topic
+rosmsg show geometry_msgs/Twist    # field structure of the message type
+rostopic echo /turtle1/cmd_vel     # print the messages on the topic in real time
 ```
 
 `rosnode list`와 `rostopic list`의 출력은 다음과 같다.
@@ -646,7 +646,7 @@ angular:
 직접 만든 ROS 패키지는 **catkin 작업 공간(catkin workspace)** 에서 빌드하며(5주차), 빌드한 뒤에는 작업 공간 폴더에서 다음 명령으로 그 작업 공간의 환경을 지금 터미널에 더해야 ROS가 새 패키지를 찾는다.
 
 ```bash
-. devel/setup.bash    # source devel/setup.bash 와 같다
+. devel/setup.bash    # same as source devel/setup.bash
 ```
 
 `.`은 `source`와 같은 명령이다. `/opt/ros/melodic/setup.bash`가 설치된 ROS 패키지의 환경을 설정한다면, 작업 공간의 `devel/setup.bash`는 그 위에 직접 빌드한 패키지의 경로를 더한다.
@@ -709,7 +709,7 @@ ROS 노드가 서로 통신하려면 두 환경 변수를 알맞게 정해야 �
 혼자 한 PC에서 실습할 때는 둘 다 `localhost`(자기 자신)로 두면 된다. 여러 PC가 함께 동작하려면 `localhost` 대신 실제 IP 주소를 쓴다.
 
 ```bash
-export ROS_HOSTNAME=192.168.0.105    # 192.168.0.105 대신 자신의 IP 주소를 쓴다
+export ROS_HOSTNAME=192.168.0.105    # write your own IP address instead of 192.168.0.105
 ```
 
 자신의 IP 주소는 `ifconfig`로 확인한다. Ubuntu 18.04에 이 명령이 없으면 `sudo apt install net-tools`로 설치하거나, 같은 정보를 보여 주는 `ip addr` 또는 `hostname -I`를 쓴다.
@@ -806,10 +806,10 @@ Ubuntu 18.04에서 Autoware 1.14.0을 쓰려면 ROS Melodic과 Qt 5.9.5 이상�
 
 ```bash
 sudo apt-get update
-sudo apt-get install build-essential          # C/C++ 컴파일러와 빌드 도구
-cd Downloads                                  # 설치 파일을 내려받은 폴더로 이동
-chmod +x qt-opensource-linux-x64-5.12.12.run  # 실행 권한을 준다
-./qt-opensource-linux-x64-5.12.12.run         # 설치 프로그램 실행
+sudo apt-get install build-essential          # C/C++ compilers and build tools
+cd Downloads                                  # move to the folder where the installer was downloaded
+chmod +x qt-opensource-linux-x64-5.12.12.run  # give it execute permission
+./qt-opensource-linux-x64-5.12.12.run         # run the installer
 ```
 
 3. 설치 프로그램이 실행되면 Welcome, Open Source Obligations, Setup, Installation Folder, Select Components, License Agreement, Ready to Install 단계를 차례로 진행한다. Installation Folder는 기본값(`/home/사용자/Qt5.12.12`)으로 둔다. 다음 단계의 경로 설정이 이 위치를 전제로 한다.
@@ -975,10 +975,10 @@ git clone -b melodic-devel https://github.com/ros-drivers/velodyne.git
 2. 압축을 풀고 설치한다.
 
 ```bash
-tar xzf linuxcan.tar.gz    # 압축 풀기
+tar xzf linuxcan.tar.gz    # extract
 cd linuxcan
-make                       # 드라이버와 라이브러리 빌드
-sudo make install          # 시스템에 설치 (관리자 권한 필요)
+make                       # build the driver and library
+sudo make install          # install into the system (requires administrator privileges)
 ```
 
 `make`는 리눅스 커널 모듈인 드라이버를 빌드하므로 지금 쓰는 커널의 헤더 파일이 필요하다. 헤더가 없다는 오류가 나면 `sudo apt-get install linux-headers-$(uname -r)`로 설치한 뒤 다시 실행한다. `$(uname -r)`은 지금 실행 중인 커널의 버전으로 바뀐다.
