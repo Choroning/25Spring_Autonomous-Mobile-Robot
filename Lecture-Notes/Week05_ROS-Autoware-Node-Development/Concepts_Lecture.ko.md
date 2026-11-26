@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-17
+> **최종 수정일:** 2026-11-27
 
 > **학습 목표:**
 > 1. Qt 5.12.12를 설치하고 Autoware.ai 1.14.0의 소스 코드를 받아 colcon으로 빌드하고 실행하는 절차와 각 명령의 역할을 설명할 수 있다
@@ -190,17 +190,17 @@ Successfully created files in /home/mobility/catkin_ws/src/hello_ros. Please adj
 `catkin_create_pkg`는 패키지 폴더 `hello_ros`와 그 안의 설정 파일 두 개(`package.xml`, `CMakeLists.txt`), 헤더 파일을 둘 `include/hello_ros` 폴더, 소스 파일을 둘 `src` 폴더를 만든다. 여기까지 마친 작업 공간의 구조는 다음과 같다.
 
 ```text
-catkin_ws/                      작업 공간
-├── .catkin_workspace           catkin_make가 만든 작업 공간 표시 파일
-├── build/                      빌드 공간
-├── devel/                      개발 공간 (setup.bash)
-└── src/                        소스 공간
-    ├── CMakeLists.txt          catkin의 toplevel.cmake를 가리키는 링크
-    └── hello_ros/              패키지
-        ├── CMakeLists.txt      패키지의 빌드 규칙
-        ├── package.xml         패키지의 정보와 의존성
-        ├── include/hello_ros/  헤더 파일
-        └── src/                소스 파일 (노드의 .cpp)
+catkin_ws/                      workspace
+├── .catkin_workspace           workspace marker file created by catkin_make
+├── build/                      build space
+├── devel/                      devel space (setup.bash)
+└── src/                        source space
+    ├── CMakeLists.txt          link to catkin's toplevel.cmake
+    └── hello_ros/              package
+        ├── CMakeLists.txt      build rules of the package
+        ├── package.xml         information and dependencies of the package
+        ├── include/hello_ros/  header files
+        └── src/                source files (.cpp of the nodes)
 ```
 
 *그림 2. hello_ros 패키지를 만든 뒤의 catkin 작업 공간 구조*
@@ -270,10 +270,10 @@ include_directories(
   ${catkin_INCLUDE_DIRS}
 )
 
-# 빌드 실행 파일명 hello_dsc
+# Name of the executable to build: hello_dsc
 add_executable(hello_dsc src/hello_dsc.cpp)
 
-# 라이브러리를 실행 파일에 링크
+# Link the libraries to the executable
 target_link_libraries(hello_dsc
   ${catkin_LIBRARIES}
 )
@@ -424,8 +424,8 @@ flowchart LR
 노드를 실행하려면 먼저 마스터가 실행되어 있어야 한다. 터미널을 두 개 열고 각각 다음 명령을 실행한다.
 
 ```bash
-roscore                        # 터미널 1: 마스터를 실행한다
-rosrun hello_ros hello_dsc     # 터미널 2: hello_ros 패키지의 hello_dsc 실행 파일을 실행한다
+roscore                        # Terminal 1: start the master
+rosrun hello_ros hello_dsc     # Terminal 2: run the executable hello_dsc of the package hello_ros
 ```
 
 `rosrun <패키지> <실행 파일>`은 ROS 환경에 등록된 패키지에서 실행 파일을 찾아 실행한다. 패키지가 어느 폴더에 있는지 몰라도 되며, 이를 위해 3.1절에서 `devel/setup.bash`를 불러 두었다. 터미널 2에는 다음과 같은 출력이 계속 이어진다.
@@ -481,8 +481,8 @@ int main(int argc, char **argv)
 `main`은 프로그램의 시작점이며, 여기서는 매개변수가 있는 형태를 쓴다. `argc`(argument count)는 명령행 인자의 개수이고, `argv`(argument vector)는 각 인자를 C 문자열로 담은 배열이다. `argv[0]`은 실행한 프로그램의 경로이다. ROS 노드가 이 형태를 쓰는 이유는 실행할 때 명령행으로 준 ROS 전용 인자를 다음 절의 `ros::init`에 넘기기 위해서이다. 예를 들어 다음과 같이 실행하면 코드를 고치지 않고 노드 이름과 토픽 이름을 바꿀 수 있다.
 
 ```bash
-rosrun hello_ros hello_dsc __name:=hello2                 # 노드 이름을 /hello2로 바꾼다
-rosrun hello_ros hello_dsc hello_dsc_test:=my_topic       # 토픽 hello_dsc_test를 my_topic으로 바꾼다(6절)
+rosrun hello_ros hello_dsc __name:=hello2                 # changes the node name to /hello2
+rosrun hello_ros hello_dsc hello_dsc_test:=my_topic       # changes the topic hello_dsc_test to my_topic (Section 6)
 ```
 
 이처럼 `이름:=새 이름` 꼴의 인자로 이름을 바꾸는 것을 **리매핑(remapping)** 이라 한다.
@@ -599,7 +599,7 @@ int main(int argc, char **argv)
 {
     ros::init(argc, argv, "hello_dsc");
 
-    // ROS 시스템 사용을 위한 핸들 선언
+    // Declare the handle for using the ROS system
     ros::NodeHandle n;
     int count = 0;
 
@@ -607,19 +607,19 @@ int main(int argc, char **argv)
 
     while (ros::ok())
     {
-        // 메시지 선언
+        // Declare the message
         std_msgs::String msg;
 
         std::stringstream ss;
         ss << "hello world " << count;
 
-        // 메시지에 데이터 입력
+        // Put data into the message
         msg.data = ss.str();
 
         ROS_INFO("%s", msg.data.c_str());
 
-        // 퍼블리시
-        // hello_dsc_test라는 토픽 이름으로 데이터 획득 가능
+        // Publish
+        // The data can be obtained under the topic name hello_dsc_test
         hello_dsc_pub.publish(msg);
 
         count++;
@@ -659,9 +659,9 @@ flowchart LR
 구독하는 노드를 직접 만들기 전에도 ROS의 명령행 도구로 발행 여부를 확인할 수 있다. `roscore`와 `hello_dsc`를 실행한 상태에서 세 번째 터미널을 열고 다음을 실행한다.
 
 ```bash
-rostopic list                    # 현재 있는 토픽의 목록을 본다 (/hello_dsc_test가 보여야 한다)
-rostopic echo /hello_dsc_test    # 토픽의 메시지를 받아 출력한다
-rostopic hz /hello_dsc_test      # 토픽이 초당 몇 번 발행되는지 잰다
+rostopic list                    # shows the list of current topics (/hello_dsc_test should appear)
+rostopic echo /hello_dsc_test    # receives and prints the messages of the topic
+rostopic hz /hello_dsc_test      # measures how many times per second the topic is published
 ```
 
 `rostopic echo`는 받은 메시지를 다음처럼 필드 이름과 값으로 출력하고, 메시지 사이를 `---`로 나눈다. `rostopic`도 하나의 노드로 실행되어 토픽을 구독하므로, 이것으로 메시지가 실제로 다른 노드에 전달된다는 것을 확인할 수 있다.
@@ -680,7 +680,7 @@ data: "hello world 1524"
 ROS는 원하는 주기를 유지하도록 돕는 `ros::Rate`를 제공한다. ROS의 공식 예제는 퍼블리셔를 다음과 같은 형태로 작성한다 [6].
 
 ```cpp
-ros::Rate loop_rate(10);          // 10 Hz, 곧 0.1초 주기를 목표로 한다
+ros::Rate loop_rate(10);          // aim at 10 Hz, that is, a period of 0.1 s
 
 int count = 0;
 while (ros::ok())
@@ -693,8 +693,8 @@ while (ros::ok())
     ROS_INFO("%s", msg.data.c_str());
     chatter_pub.publish(msg);
 
-    ros::spinOnce();              // 도착한 콜백을 처리한다 (6주차)
-    loop_rate.sleep();            // 주기를 맞추도록 남은 시간만큼 쉰다
+    ros::spinOnce();              // processes arrived callbacks (Week 6)
+    loop_rate.sleep();            // rests for the remaining time to keep the period
     ++count;
 }
 ```

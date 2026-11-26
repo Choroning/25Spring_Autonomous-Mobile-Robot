@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-17
+> **최종 수정일:** 2026-11-27
 
 > **학습 목표:**
 > 1. Autoware가 ROS 위에서 동작하는 오픈 소스 자율주행 소프트웨어임을 계층 구조로 설명하고, 인식, 판단, 조작 기능과 사용자 인터페이스를 설명할 수 있다
@@ -499,8 +499,8 @@ target_link_libraries(test_node
 
 ```bash
 cd ~/Autoware/ros
-./catkin_make_release                        # Autoware 전체를 Release 모드로 빌드한다
-catkin_make -DCMAKE_BUILD_TYPE=Release       # 바뀐 부분만 다시 빌드하여 시간을 줄인다
+./catkin_make_release                        # build all of Autoware in Release mode
+catkin_make -DCMAKE_BUILD_TYPE=Release       # rebuild only the changed parts to save time
 ```
 
 `catkin_make_release`로 매번 빌드하면 시간이 많이 걸리므로, 노드를 고친 뒤에는 `catkin_make -DCMAKE_BUILD_TYPE=Release`로 바뀐 부분만 빌드하여 시간을 줄일 수 있다. `CMAKE_BUILD_TYPE=Release`는 디버깅 정보 대신 최적화를 켜고 빌드하라는 뜻이다. 자율주행 노드는 포인트 클라우드처럼 큰 데이터를 실시간으로 처리하므로 최적화하지 않은 빌드로는 처리 속도가 부족할 수 있다.
@@ -510,10 +510,10 @@ catkin_make -DCMAKE_BUILD_TYPE=Release       # 바뀐 부분만 다시 빌드하
 빌드한 노드는 다음과 같이 확인한다. 각 명령은 서로 다른 터미널에서 실행하며, 마스터(`roscore`)가 먼저 실행되어 있어야 한다.
 
 ```bash
-source ~/Autoware/ros/devel/setup.bash                      # 빌드한 작업 공간의 환경을 불러온다
-rosrun katech_test_pkg test_node                            # 터미널 1: 노드를 실행한다
-rostopic echo /mypubval                                     # 터미널 2: 발행되는 정수를 출력한다
-rostopic pub -1 /mysubstr std_msgs/String "data: 'hello'"   # 터미널 3: 문자열 메시지를 한 번 발행한다
+source ~/Autoware/ros/devel/setup.bash                      # load the environment of the built workspace
+rosrun katech_test_pkg test_node                            # terminal 1: run the node
+rostopic echo /mypubval                                     # terminal 2: print the published integers
+rostopic pub -1 /mysubstr std_msgs/String "data: 'hello'"   # terminal 3: publish a string message once
 ```
 
 터미널 3에서 `"hello"`를 발행하면 노드의 콜백 함수가 호출되어 길이 5를 발행하고, 터미널 2에 다음이 출력된다.
@@ -627,10 +627,10 @@ Runtime Manager로 데이터를 기록하는 순서는 다음과 같다.
 같은 작업은 명령행 도구로도 할 수 있다 [4].
 
 ```bash
-rosbag record -O drive.bag /points_raw /image_raw   # 두 토픽을 drive.bag에 기록한다 (Ctrl+C로 끝낸다)
-rosbag info drive.bag                               # 기록 시간, 메시지 수, 토픽 목록을 출력한다
-rosparam set use_sim_time true                      # 노드들이 /clock의 시각을 쓰게 한다
-rosbag play --clock drive.bag                       # 기록 당시의 시각을 /clock으로 발행하며 재생한다
+rosbag record -O drive.bag /points_raw /image_raw   # record the two topics to drive.bag (stop with Ctrl+C)
+rosbag info drive.bag                               # print the recording time, message counts, and topic list
+rosparam set use_sim_time true                      # make nodes use the time from /clock
+rosbag play --clock drive.bag                       # play back while publishing the recording time on /clock
 ```
 
 ### 3.3 NDT 스캔 매칭의 원리

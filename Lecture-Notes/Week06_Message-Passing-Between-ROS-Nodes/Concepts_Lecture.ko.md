@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-04
+> **최종 수정일:** 2026-11-27
 
 > **학습 목표:**
 > 1. 퍼블리셔 노드와 서브스크라이버 노드가 토픽 이름으로 연결되어 메시지를 주고받는 구조와 그 과정에서 마스터가 하는 일을 설명할 수 있다
@@ -109,11 +109,11 @@ sequenceDiagram
 송신 노드는 5주차 6절에서 완성한 `hello_dsc`를 그대로 쓴다. 코드는 [5주차의 Example_hello_dsc.cpp](../Week05_ROS-Autoware-Node-Development/Example_hello_dsc.cpp)에 있으며, 메시지를 보내는 데 핵심이 되는 줄은 다음 네 가지이다.
 
 ```cpp
-ros::NodeHandle n;                                                   // ROS 시스템 사용을 위한 핸들 선언
+ros::NodeHandle n;                                                   // declare the handle for using the ROS system
 ros::Publisher hello_dsc_pub = n.advertise<std_msgs::String>("hello_dsc_test", 1000);
-std_msgs::String msg;                                                // 메시지 선언
-msg.data = ss.str();                                                 // 메시지에 데이터 입력
-hello_dsc_pub.publish(msg);                                          // 발행
+std_msgs::String msg;                                                // declare the message
+msg.data = ss.str();                                                 // put data into the message
+hello_dsc_pub.publish(msg);                                          // publish
 ```
 
 - **노드 핸들 선언:** `ros::NodeHandle n;`으로 노드를 ROS 시스템에 연결하고 퍼블리셔를 만들 창구를 얻는다.
@@ -134,10 +134,10 @@ hello_dsc_pub.publish(msg);                                          // 발행
 수신 노드는 송신 노드와 같은 패키지 `hello_ros`에 만든다. VS Code의 탐색기에서 `hello_ros > src` 폴더에 새 파일 `controller.cpp`를 만들고, 패키지의 `CMakeLists.txt`에 다음 내용을 추가한다.
 
 ```cmake
-# 빌드 실행 파일명 controller
+# Name of the executable to build: controller
 add_executable(controller src/controller.cpp)
 
-# 라이브러리를 실행 파일에 링크
+# Link the libraries to the executable
 target_link_libraries(controller
   ${catkin_LIBRARIES}
 )
@@ -152,7 +152,7 @@ target_link_libraries(controller
 ```cpp
 // Node 2
 
-// [CMakeLists.txt 파일에 아래 내용 추가]
+// [Add the following to CMakeLists.txt]
 // add_executable(controller src/controller.cpp)
 // target_link_libraries(controller
 //    ${catkin_LIBRARIES}
@@ -233,9 +233,9 @@ roscpp는 네트워크 처리를 위해 내부적으로 스레드를 쓰지만, 
 ros::Rate loop_rate(10);              // 10 Hz
 while (ros::ok())
 {
-    // 주기적으로 할 일 (계산, 발행)
-    ros::spinOnce();                  // 그동안 도착한 메시지의 콜백을 처리한다
-    loop_rate.sleep();                // 다음 주기까지 쉰다
+    // periodic work (computation, publishing)
+    ros::spinOnce();                  // processes the callbacks of messages that arrived meanwhile
+    loop_rate.sleep();                // rests until the next period
 }
 ```
 
@@ -246,9 +246,9 @@ while (ros::ok())
 작업 공간의 최상위 폴더에서 `catkin_make`를 실행하여 정상적으로 빌드되는지 확인한 뒤, 서로 다른 터미널 창에서 다음 명령을 실행한다.
 
 ```bash
-roscore                          # 터미널 1: 마스터
-rosrun hello_ros hello_dsc       # 터미널 2: 송신 노드
-rosrun hello_ros controller      # 터미널 3: 수신 노드
+roscore                          # terminal 1: master
+rosrun hello_ros hello_dsc       # terminal 2: sender node
+rosrun hello_ros controller      # terminal 3: receiver node
 ```
 
 ![그림 4. hello_dsc의 출력(위)과 controller의 출력(아래)](../../images/Week06_6-1_p09.png)
@@ -464,10 +464,10 @@ int main(int argc, char **argv)
 구성 2(그림 5)를 만들기 위해, IMU 데이터를 흉내 내는 송신 노드 1-2를 새로 만든다. `hello_ros > src` 폴더에 `imu_test.cpp`를 만들고 `CMakeLists.txt`에 다음 내용을 추가한다.
 
 ```cmake
-# 빌드 실행 파일명 imu_test
+# Name of the executable to build: imu_test
 add_executable(imu_test src/imu_test.cpp)
 
-# 라이브러리를 실행 파일에 링크
+# Link the libraries to the executable
 target_link_libraries(imu_test
   ${catkin_LIBRARIES}
 )
@@ -570,10 +570,10 @@ int main(int argc, char **argv)
 빌드한 뒤 네 터미널에서 다음을 실행한다.
 
 ```bash
-roscore                          # 터미널 1
-rosrun hello_ros hello_dsc       # 터미널 2: Lidar_test, safety_test (1 Hz)
-rosrun hello_ros imu_test        # 터미널 3: imu_test (10 Hz)
-rosrun hello_ros controller      # 터미널 4: 세 토픽 구독
+roscore                          # terminal 1
+rosrun hello_ros hello_dsc       # terminal 2: Lidar_test, safety_test (1 Hz)
+rosrun hello_ros imu_test        # terminal 3: imu_test (10 Hz)
+rosrun hello_ros controller      # terminal 4: subscribes to three topics
 ```
 
 `imu_test`는 약 0.1초 간격으로 출력한다.
