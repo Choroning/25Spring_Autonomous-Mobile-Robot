@@ -2,7 +2,7 @@
 
 [Repository Guide](README.md) | [English](Course-Information.md) | [한국어](Course-Information.ko.md)
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-08
 
 ## Table of Contents
 
@@ -112,13 +112,6 @@
 | W13 | 5/30 | Autonomous Driving Sensors | 13주차_1 자율주행을 위한 Sensors<br>13주차_2 Control Area Network (CAN) BUS<br>13주차_3 Control Area Network (CAN) BUS |
 | W14 | 6/6 | ROS CAN Communication Nodes and Implementation | 14주차_1 Autoware CAN Node<br>14주차_2 Autoware ROS Node<br>14주차_3 Autoware ROS Node |
 | W15 | 6/13 | Final exam | Final exam |
-
-- The planned topics follow the weekly plan in the `DSC-211013` syllabus, which is laid out over 15 weeks, and the actual progress also followed this plan.
-- The `DAMO425-00` syllabus is laid out over 16 weeks and sets week 14 as CAN Communication, week 15 as ROS CAN Communication Nodes and Implementation, and week 16 as the final exam, and the topics of the other weeks are the same as in the `DSC-211013` syllabus. This syllabus lists the lecture material as the textbook of every week except the midterm and final exam weeks, and sets the core competency of week 1 as foresight, that of weeks 2-7 and 9-15 as expertise, and that of week 8 (midterm exam) and week 16 (final exam) as problem-solving and creativity.
-- The class dates are the dates of the Friday class time, and 6/6 in week 14 is Memorial Day, a public holiday.
-- The Lecture Decks Covered column gives the file names and cover titles of the materials. The file names of the Week 1-2 materials have the form `[교안]12_이동로봇 운행시스템_01-01차시_v2.0`, and the table gives only their session numbers. The Week 1 materials carry the series title 이동로봇 운행시스템 and the Week 2 materials the series title Open source 기반 이동 로봇 핵심 기술 분석 (1), with a cover for each session. The Week 3-4 materials and `5주차_1` have no topic title on their covers, and `3주차_1_2차시` combines sessions 1 and 2.
-- `13주차_2` has the cover title Control Area Network (CAN) BUS but covers LiDAR and radar, and the CAN bus is covered in `13주차_3`. CAN Communication, the week 14 topic of the `DAMO425-00` syllabus, was covered in these Week 13 materials.
-- The materials covered each week are organized in the `Week##` unit of the same number, and the units are listed in the [`Lecture-Notes` index](Lecture-Notes/README.md). Weeks 8 (midterm exam) and 15 (final exam) have no lecture materials and therefore no unit.
 
 ---
 
