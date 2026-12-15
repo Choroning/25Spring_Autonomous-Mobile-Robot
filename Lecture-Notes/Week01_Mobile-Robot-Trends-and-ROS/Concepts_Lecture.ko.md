@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-27
+> **최종 수정일:** 2026-12-16
 
 > **학습 목표:**
 > 1. 이동 로봇을 이동 방식(다리, 바퀴, 바퀴와 다리의 결합, 비행)에 따라 분류하고 실제 사례의 특징과 최근 동향을 설명할 수 있다
@@ -400,13 +400,13 @@ ROS는 일정한 시기마다 패키지 묶음을 **배포판(distribution)** �
 2. **장기 지원(LTS):** Indigo부터는 짝수 해에 나온 배포판(Indigo, Kinetic, Melodic, Noetic)이 Ubuntu LTS와 짝을 이루어 5년 동안 지원되는 장기 지원 배포판이다. 그 사이 홀수 해에 나온 Jade와 Lunar는 지원 기간이 2년으로 짧다.
 3. **사용할 소프트웨어의 요구:** 이 과목에서 쓰는 Autoware.ai 1.14.0은 ROS Melodic을 기준으로 하므로, 이 과목은 Ubuntu 18.04와 ROS Melodic을 쓴다(4주차).
 
-> **참고:** Noetic은 ROS 1의 마지막 배포판이며 2025년 5월에 지원이 끝났다. 이후 ROS 개발은 통신 계층을 DDS로 바꾸고 마스터 없이 노드가 서로를 찾는 **ROS 2**로 옮겨 갔고, Autoware도 ROS 2 기반으로 다시 개발되었다. 그러나 노드, 토픽, 메시지, 서비스, 패키지라는 개념은 ROS 2에서도 그대로이므로 ROS 1로 익힌 개념은 ROS 2에도 적용된다.
+> **참고:** **ROS 1에서 ROS 2로.** ROS 1은 마지막 배포판인 Noetic의 지원이 2025-05-31에 끝나면서 종료되었고 [19], Ubuntu 18.04의 표준 지원도 2023년 5월에 끝났다 [20]. 개발은 **ROS 2**로 이어지며, 장기 지원 배포판 Humble(2022년 5월 ~ 2027년 5월)은 Ubuntu 22.04를, Jazzy(2024년 5월 ~ 2029년 5월)는 Ubuntu 24.04를 [21], Lyrical(2026년 5월 ~ 2031년 5월)은 Ubuntu 26.04를 대상으로 한다 [22]. 노드, 토픽, 메시지, 서비스, 패키지는 그대로이고 도구가 바뀐다. ROS 2에는 마스터가 없어 `roscore`를 실행하지 않는다. 노드는 DDS의 탐색(discovery) 기능으로 서로를 찾으므로, 마스터 하나가 새 연결을 막는 일이 없다 [23]. `catkin_make`는 `colcon build`로 [24], `rosrun`과 `roslaunch`는 `ros2 run`과 `ros2 launch`로 바뀌고 [25], launch 파일은 XML뿐 아니라 YAML과 Python으로도 쓴다 [26]. Autoware도 ROS 2 기반으로 옮겨 갔다(2주차 1.1절).
 
 ### 2.7 설치와 환경 설정
 
-ROS Melodic은 Ubuntu 18.04에 ROS 패키지 저장소와 그 서명 키를 등록하고, `apt`로 ROS, rqt, RViz, Gazebo 등을 모두 포함한 `ros-melodic-desktop-full`을 설치한 뒤, `/opt/ros/melodic/setup.bash`를 `.bashrc`에 등록하고 패키지의 의존성을 자동으로 설치하는 rosdep을 초기화하는 순서로 설치한다 [19]. 각 단계의 명령과 자주 생기는 오류는 4주차 3절에서 다룬다.
+ROS Melodic은 Ubuntu 18.04에 ROS 패키지 저장소와 그 서명 키를 등록하고, `apt`로 ROS, rqt, RViz, Gazebo 등을 모두 포함한 `ros-melodic-desktop-full`을 설치한 뒤, `/opt/ros/melodic/setup.bash`를 `.bashrc`에 등록하고 패키지의 의존성을 자동으로 설치하는 rosdep을 초기화하는 순서로 설치한다 [27]. 각 단계의 명령과 자주 생기는 오류는 4주차 3절에서 다룬다.
 
-설치가 끝나면 자신의 패키지를 만들고 빌드할 catkin 작업 공간을 만든다 [20].
+설치가 끝나면 자신의 패키지를 만들고 빌드할 catkin 작업 공간을 만든다 [28].
 
 ```bash
 mkdir -p ~/catkin_ws/src     # create the workspace and its source folder
@@ -422,7 +422,7 @@ echo $ROS_PACKAGE_PATH       # success if it prints something like /home/<user>/
 
 ### 2.8 turtlesim을 이용한 동작 확인
 
-**turtlesim**은 ROS를 처음 배우는 사람을 위한 2차원 거북이 시뮬레이터 패키지이다 [21]. 화면 속 거북이를 키보드로 움직여 보며 노드, 토픽, 메시지가 실제로 동작하는지 확인한다. 아래 명령을 각각 다른 터미널에서 실행한다.
+**turtlesim**은 ROS를 처음 배우는 사람을 위한 2차원 거북이 시뮬레이터 패키지이다 [29]. 화면 속 거북이를 키보드로 움직여 보며 노드, 토픽, 메시지가 실제로 동작하는지 확인한다. 아래 명령을 각각 다른 터미널에서 실행한다.
 
 ```bash
 roscore                                  # terminal 1: start the master
@@ -500,7 +500,7 @@ flowchart TB
 
 ### 3.2 XMLRPC와 TCPROS
 
-노드와 마스터, 노드와 노드 사이의 통신에는 두 가지 프로토콜이 쓰인다 [22].
+노드와 마스터, 노드와 노드 사이의 통신에는 두 가지 프로토콜이 쓰인다 [30].
 
 | 프로토콜 | 용도 | 특징 |
 |:-----|:-----|:-----|
@@ -558,7 +558,7 @@ sequenceDiagram
 
 *표 10. 토픽 연결 과정의 단계별 방향, 프로토콜, 정보*
 
-> **참고:** 공식 문서의 XMLRPC 함수 이름으로 쓰면 2단계는 `registerSubscriber`, 3단계는 `registerPublisher`, 4단계는 마스터가 노드2의 XMLRPC 서버를 호출하는 `publisherUpdate`, 5\~6단계는 노드2가 노드1의 XMLRPC 서버를 호출하는 `requestTopic`과 그 반환값(`TCPROS`, 호스트, 포트)이다 [22]. 2단계에서 노드2를 XMLRPC 클라이언트라고 한 것은 마스터와 노드1을 호출하는 역할을 가리키며, 4단계처럼 마스터가 호출할 때는 노드2의 XMLRPC 서버가 그 호출을 받는다. 또한 순서가 반대로 퍼블리셔가 먼저 등록되어 있으면, 서브스크라이버가 등록할 때 마스터가 이미 있는 퍼블리셔 목록을 반환값으로 돌려주므로 4단계의 알림 없이 바로 5단계로 넘어간다.
+> **참고:** 공식 문서의 XMLRPC 함수 이름으로 쓰면 2단계는 `registerSubscriber`, 3단계는 `registerPublisher`, 4단계는 마스터가 노드2의 XMLRPC 서버를 호출하는 `publisherUpdate`, 5\~6단계는 노드2가 노드1의 XMLRPC 서버를 호출하는 `requestTopic`과 그 반환값(`TCPROS`, 호스트, 포트)이다 [30]. 2단계에서 노드2를 XMLRPC 클라이언트라고 한 것은 마스터와 노드1을 호출하는 역할을 가리키며, 4단계처럼 마스터가 호출할 때는 노드2의 XMLRPC 서버가 그 호출을 받는다. 또한 순서가 반대로 퍼블리셔가 먼저 등록되어 있으면, 서브스크라이버가 등록할 때 마스터가 이미 있는 퍼블리셔 목록을 반환값으로 돌려주므로 4단계의 알림 없이 바로 5단계로 넘어간다.
 
 ### 3.4 서비스 요청과 응답
 
@@ -794,7 +794,15 @@ sequenceDiagram
 16. ROS Wiki, "Client Libraries." https://wiki.ros.org/Client%20Libraries
 17. ROS Wiki, "Distributions." https://wiki.ros.org/Distributions
 18. ROS Enhancement Proposals, "REP 3: Target Platforms." https://www.ros.org/reps/rep-0003.html
-19. ROS Wiki, "Ubuntu install of ROS Melodic." https://wiki.ros.org/melodic/Installation/Ubuntu
-20. ROS Wiki, "Installing and Configuring Your ROS Environment." https://wiki.ros.org/ROS/Tutorials/InstallingandConfiguringROSEnvironment
-21. ROS Wiki, "turtlesim." https://wiki.ros.org/turtlesim
-22. ROS Wiki, "ROS/Technical Overview." https://wiki.ros.org/ROS/Technical%20Overview
+19. S. Loretz, "ROS Noetic End-of-Life: May 31, 2025," Open Robotics Discourse, Apr. 10, 2025. https://discourse.openrobotics.org/t/ros-noetic-end-of-life-may-31-2025/43160
+20. Canonical, "Ubuntu release cycle." https://ubuntu.com/about/release-cycle
+21. ROS Enhancement Proposals, "REP 2000: ROS 2 Releases and Target Platforms." https://www.ros.org/reps/rep-2000.html
+22. Open Robotics, "Lyrical Luth (codename 'lyrical'; May, 2026)," ROS 2 Documentation: Rolling. https://docs.ros.org/en/rolling/Releases/Release-Lyrical-Luth.html
+23. Open Robotics, "Different ROS 2 middleware vendors," ROS 2 Documentation: Jazzy. https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Different-Middleware-Vendors.html
+24. Open Robotics, "Using colcon to build packages," ROS 2 Documentation: Jazzy. https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Colcon-Tutorial.html
+25. Open Robotics, "Introspection with command line tools," ROS 2 Documentation: Jazzy. https://docs.ros.org/en/jazzy/Concepts/Basic/About-Command-Line-Tools.html
+26. Open Robotics, "Migrating Launch Files," in "Migrating from ROS 1 to ROS 2," ROS 2 Documentation: Jazzy. https://docs.ros.org/en/jazzy/How-To-Guides/Migrating-from-ROS1/Migrating-Launch-Files.html
+27. ROS Wiki, "Ubuntu install of ROS Melodic." https://wiki.ros.org/melodic/Installation/Ubuntu
+28. ROS Wiki, "Installing and Configuring Your ROS Environment." https://wiki.ros.org/ROS/Tutorials/InstallingandConfiguringROSEnvironment
+29. ROS Wiki, "turtlesim." https://wiki.ros.org/turtlesim
+30. ROS Wiki, "ROS/Technical Overview." https://wiki.ros.org/ROS/Technical%20Overview

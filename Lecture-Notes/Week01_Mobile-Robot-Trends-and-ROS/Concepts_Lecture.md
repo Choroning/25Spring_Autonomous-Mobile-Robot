@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-11-19
+> **Last Updated:** 2026-12-16
 
 > **Learning Objectives:**
 > 1. Classify mobile robots by locomotion (legs, wheels, combined wheels and legs, flight) and explain the features of real examples and recent trends
@@ -400,13 +400,13 @@ When choosing a distribution, consider the following.
 2. **Long-term support (LTS):** From Indigo on, the distributions released in even years (Indigo, Kinetic, Melodic, Noetic) pair with Ubuntu LTS releases and are long-term support distributions supported for five years. Jade and Lunar, released in the odd years between them, have short support periods of two years.
 3. **Requirements of the software to be used:** Autoware.ai 1.14.0, used in this course, is based on ROS Melodic, so this course uses Ubuntu 18.04 and ROS Melodic (Week 4).
 
-> **Note:** Noetic is the last distribution of ROS 1, and its support ended in May 2025. ROS development has since moved to **ROS 2**, which replaces the communication layer with DDS and lets nodes discover one another without a master, and Autoware has also been redeveloped on ROS 2. The concepts of node, topic, message, service, and package remain the same in ROS 2, however, so concepts learned with ROS 1 also apply to ROS 2.
+> **Note:** **From ROS 1 to ROS 2.** ROS 1 ended with Noetic, its last distribution, on 2025-05-31 [19], and standard support for Ubuntu 18.04 ended in May 2023 [20]. Development continues in **ROS 2**, whose long-term support distributions are Humble (May 2022 to May 2027) on Ubuntu 22.04, Jazzy (May 2024 to May 2029) on Ubuntu 24.04 [21], and Lyrical (May 2026 to May 2031) on Ubuntu 26.04 [22]. Nodes, topics, messages, services, and packages stay the same; the tools change. ROS 2 has no master, so `roscore` is not run. Nodes find one another through DDS discovery, so no single master can block new connections [23]. `catkin_make` becomes `colcon build` [24], `rosrun` and `roslaunch` become `ros2 run` and `ros2 launch` [25], and launch files can be written in YAML and Python as well as XML [26]. Autoware also moved to ROS 2 (Section 1.1 of Week 2).
 
 ### 2.7 Installation and Environment Setup
 
-ROS Melodic is installed on Ubuntu 18.04 in the following order: register the ROS package repository and its signing key, install with `apt` the `ros-melodic-desktop-full` bundle, which includes ROS, rqt, RViz, Gazebo, and more, register `/opt/ros/melodic/setup.bash` in `.bashrc`, and initialize rosdep, which installs package dependencies automatically [19]. The commands for each step and the common errors are covered in Week 4, Section 3.
+ROS Melodic is installed on Ubuntu 18.04 in the following order: register the ROS package repository and its signing key, install with `apt` the `ros-melodic-desktop-full` bundle, which includes ROS, rqt, RViz, Gazebo, and more, register `/opt/ros/melodic/setup.bash` in `.bashrc`, and initialize rosdep, which installs package dependencies automatically [27]. The commands for each step and the common errors are covered in Week 4, Section 3.
 
-After installation, create a catkin workspace in which to create and build one's own packages [20].
+After installation, create a catkin workspace in which to create and build one's own packages [28].
 
 ```bash
 mkdir -p ~/catkin_ws/src     # create the workspace and its source folder
@@ -422,7 +422,7 @@ The reason for sourcing `setup.bash` is to set environment variables such as the
 
 ### 2.8 Checking Operation with turtlesim
 
-**turtlesim** is a 2D turtle simulator package for people learning ROS for the first time [21]. Moving the turtle on the screen with the keyboard confirms that nodes, topics, and messages actually work. Run each of the commands below in a different terminal.
+**turtlesim** is a 2D turtle simulator package for people learning ROS for the first time [29]. Moving the turtle on the screen with the keyboard confirms that nodes, topics, and messages actually work. Run each of the commands below in a different terminal.
 
 ```bash
 roscore                                  # terminal 1: start the master
@@ -500,7 +500,7 @@ flowchart TB
 
 ### 3.2 XMLRPC and TCPROS
 
-Two protocols are used for communication between nodes and the master and between nodes [22].
+Two protocols are used for communication between nodes and the master and between nodes [30].
 
 | Protocol | Use | Characteristics |
 |:-----|:-----|:-----|
@@ -558,7 +558,7 @@ sequenceDiagram
 
 *Table 10. Direction, protocol, and information of each step of the topic connection*
 
-> **Note:** In terms of the XMLRPC function names of the official documentation, step 2 is `registerSubscriber`, step 3 is `registerPublisher`, step 4 is `publisherUpdate`, in which the master calls node 2's XMLRPC server, and steps 5-6 are `requestTopic`, in which node 2 calls node 1's XMLRPC server, and its return value (`TCPROS`, host, port) [22]. Calling node 2 an XMLRPC client in step 2 refers to its role of calling the master and node 1; when the master calls, as in step 4, node 2's XMLRPC server receives the call. Also, if the order is reversed and the publisher is registered first, the master returns the list of existing publishers when the subscriber registers, so the subscriber goes directly to step 5 without the notification of step 4.
+> **Note:** In terms of the XMLRPC function names of the official documentation, step 2 is `registerSubscriber`, step 3 is `registerPublisher`, step 4 is `publisherUpdate`, in which the master calls node 2's XMLRPC server, and steps 5-6 are `requestTopic`, in which node 2 calls node 1's XMLRPC server, and its return value (`TCPROS`, host, port) [30]. Calling node 2 an XMLRPC client in step 2 refers to its role of calling the master and node 1; when the master calls, as in step 4, node 2's XMLRPC server receives the call. Also, if the order is reversed and the publisher is registered first, the master returns the list of existing publishers when the subscriber registers, so the subscriber goes directly to step 5 without the notification of step 4.
 
 ### 3.4 Service Request and Response
 
@@ -794,7 +794,15 @@ sequenceDiagram
 16. ROS Wiki, "Client Libraries." https://wiki.ros.org/Client%20Libraries
 17. ROS Wiki, "Distributions." https://wiki.ros.org/Distributions
 18. ROS Enhancement Proposals, "REP 3: Target Platforms." https://www.ros.org/reps/rep-0003.html
-19. ROS Wiki, "Ubuntu install of ROS Melodic." https://wiki.ros.org/melodic/Installation/Ubuntu
-20. ROS Wiki, "Installing and Configuring Your ROS Environment." https://wiki.ros.org/ROS/Tutorials/InstallingandConfiguringROSEnvironment
-21. ROS Wiki, "turtlesim." https://wiki.ros.org/turtlesim
-22. ROS Wiki, "ROS/Technical Overview." https://wiki.ros.org/ROS/Technical%20Overview
+19. S. Loretz, "ROS Noetic End-of-Life: May 31, 2025," Open Robotics Discourse, Apr. 10, 2025. https://discourse.openrobotics.org/t/ros-noetic-end-of-life-may-31-2025/43160
+20. Canonical, "Ubuntu release cycle." https://ubuntu.com/about/release-cycle
+21. ROS Enhancement Proposals, "REP 2000: ROS 2 Releases and Target Platforms." https://www.ros.org/reps/rep-2000.html
+22. Open Robotics, "Lyrical Luth (codename 'lyrical'; May, 2026)," ROS 2 Documentation: Rolling. https://docs.ros.org/en/rolling/Releases/Release-Lyrical-Luth.html
+23. Open Robotics, "Different ROS 2 middleware vendors," ROS 2 Documentation: Jazzy. https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Different-Middleware-Vendors.html
+24. Open Robotics, "Using colcon to build packages," ROS 2 Documentation: Jazzy. https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Colcon-Tutorial.html
+25. Open Robotics, "Introspection with command line tools," ROS 2 Documentation: Jazzy. https://docs.ros.org/en/jazzy/Concepts/Basic/About-Command-Line-Tools.html
+26. Open Robotics, "Migrating Launch Files," in "Migrating from ROS 1 to ROS 2," ROS 2 Documentation: Jazzy. https://docs.ros.org/en/jazzy/How-To-Guides/Migrating-from-ROS1/Migrating-Launch-Files.html
+27. ROS Wiki, "Ubuntu install of ROS Melodic." https://wiki.ros.org/melodic/Installation/Ubuntu
+28. ROS Wiki, "Installing and Configuring Your ROS Environment." https://wiki.ros.org/ROS/Tutorials/InstallingandConfiguringROSEnvironment
+29. ROS Wiki, "turtlesim." https://wiki.ros.org/turtlesim
+30. ROS Wiki, "ROS/Technical Overview." https://wiki.ros.org/ROS/Technical%20Overview
