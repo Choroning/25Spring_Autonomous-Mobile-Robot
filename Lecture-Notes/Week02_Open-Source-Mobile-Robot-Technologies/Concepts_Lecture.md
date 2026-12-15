@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-11-17
+> **Last Updated:** 2026-12-16
 
 > **Learning Objectives:**
 > 1. Explain, as a layered structure, that Autoware is open-source autonomous driving software running on ROS, and describe its recognition, judgment, and operation functions and its user interfaces
@@ -73,7 +73,7 @@ Autoware consists of four layers.
 - **Host OS layer:** Linux (Ubuntu) is mainly used, and for embedded vehicle use a real-time operating system for many-core processors, such as eSOL's eMCOS, can also be used. A **real-time operating system (RTOS)** is an operating system focused on guaranteeing that tasks finish within fixed time limits.
 - **Hardware layer:** CPUs and GPUs for computation, cameras that sense the surroundings, **GNSS (global navigation satellite system)** receivers that measure position from satellite signals, and **LiDAR (light detection and ranging)** sensors that measure distance from the return time of emitted laser light. GPUs process heavy computations in parallel, such as deep-learning-based object detection on camera images.
 
-> **Note:** In this unit, Autoware means Autoware.ai, based on ROS 1 (version 1.14.0 in this course). Development of Autoware.ai has ended, and the Autoware Foundation is developing Autoware redesigned on ROS 2 (Autoware Universe) [3]. The structure that divides functions into nodes and topics and the principles of localization and path planning are common to both versions.
+> **Note:** **From Autoware.ai to Autoware Core and Universe.** In this unit, Autoware means Autoware.ai, the first distribution, based on ROS 1 (version 1.14.0 in this course). Autoware.ai lacked a concrete architecture design, so its modules became tightly coupled and hard to improve; it reached its end of life at the end of 2022, and its repository was archived as read-only [3]. Autoware.Auto, the second distribution, rewritten from scratch on ROS 2, has not been developed since its last code change in December 2022 [3]. Since 2022 the Autoware Foundation has developed Autoware on ROS 2 in two parts: Autoware Core, a stable and well-tested base, and Autoware Universe, an extension whose more advanced components can replace those of Core [3]. The division of functions into nodes and topics and the principles of localization and path planning are common to all three distributions (for ROS 2, see Section 2.6 of Week 1).
 
 ### 1.2 rosbag
 
@@ -981,7 +981,7 @@ flowchart LR
 
 1. S. Kato, E. Takeuchi, Y. Ishiguro, Y. Ninomiya, K. Takeda, and T. Hamada, "An open approach to autonomous vehicles," *IEEE Micro*, vol. 35, no. 6, pp. 60-68, 2015.
 2. Apex.AI, "Announcing the Autoware Foundation," Dec. 9, 2018. https://www.apex.ai/post/announcing-the-autoware-foundation
-3. Autoware Foundation, "Autoware." https://www.autoware.org
+3. Autoware Foundation, "How is Autoware Core/Universe different from Autoware.AI and Autoware.Auto?," Autoware Documentation. https://docs.autoware.org/main/design/autoware-concepts/difference-from-ai-and-auto/
 4. ROS Wiki, "rosbag." https://wiki.ros.org/rosbag
 5. Autoware Foundation, "Autoware.ai." https://github.com/autowarefoundation/autoware_ai
 6. ROS, "tools/rosbag/src/rosbag/bag.py," ros_comm repository (melodic-devel branch), GitHub. https://github.com/ros/ros_comm/blob/melodic-devel/tools/rosbag/src/rosbag/bag.py

@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-27
+> **최종 수정일:** 2026-12-16
 
 > **학습 목표:**
 > 1. Autoware가 ROS 위에서 동작하는 오픈 소스 자율주행 소프트웨어임을 계층 구조로 설명하고, 인식, 판단, 조작 기능과 사용자 인터페이스를 설명할 수 있다
@@ -73,7 +73,7 @@ Autoware는 네 계층으로 이루어진다.
 - **호스트 운영체제 계층:** 주로 Linux(Ubuntu)를 쓰며, 임베디드 차량용으로는 eSOL의 eMCOS처럼 여러 코어를 가진 프로세서용 실시간 운영체제도 쓸 수 있다. **실시간 운영체제(RTOS, real-time operating system)** 는 작업이 정해진 시간 안에 끝나도록 보장하는 데 중점을 둔 운영체제이다.
 - **하드웨어 계층:** 계산을 맡는 CPU와 GPU, 주변을 감지하는 카메라, 위성 신호로 위치를 재는 **GNSS(global navigation satellite system)**, 레이저를 쏘아 돌아오는 시간으로 거리를 재는 **LiDAR(light detection and ranging)** 가 있다. GPU는 카메라 영상의 딥러닝 기반 물체 검출처럼 계산량이 큰 작업을 병렬로 처리한다.
 
-> **참고:** 이 단원에서 Autoware는 ROS 1 기반의 Autoware.ai(이 과목은 1.14.0)를 가리킨다. Autoware.ai는 개발이 끝났으며, Autoware Foundation은 ROS 2 기반으로 다시 설계한 Autoware(Autoware Universe)를 개발하고 있다 [3]. 노드와 토픽으로 기능을 나누는 구조와 위치 인식, 경로 계획의 원리는 두 버전에 공통이다.
+> **참고:** **Autoware.ai에서 Autoware Core와 Universe로.** 이 단원에서 Autoware는 ROS 1 기반의 첫 배포판인 Autoware.ai(이 과목은 1.14.0)를 가리킨다. Autoware.ai는 구조 설계가 뚜렷하지 않아 모듈 사이의 결합이 강해지고 고치기 어려워졌으며, 2022년 말에 지원이 끝나 저장소가 읽기 전용으로 보관되었다 [3]. ROS 2 위에서 처음부터 다시 쓴 두 번째 배포판 Autoware.Auto도 2022년 12월의 코드 변경을 끝으로 개발이 중단되었다 [3]. Autoware Foundation은 2022년부터 ROS 2 기반의 Autoware를 두 부분으로 나누어 개발한다. 안정성과 시험을 중시하는 기반인 Autoware Core와, Core의 구성 요소를 더 앞선 기능으로 바꿔 끼울 수 있게 확장한 Autoware Universe이다 [3]. 노드와 토픽으로 기능을 나누는 구조와 위치 인식, 경로 계획의 원리는 세 배포판에 공통이다(ROS 2는 1주차 2.6절).
 
 ### 1.2 rosbag
 
@@ -981,7 +981,7 @@ flowchart LR
 
 1. S. Kato, E. Takeuchi, Y. Ishiguro, Y. Ninomiya, K. Takeda, and T. Hamada, "An open approach to autonomous vehicles," *IEEE Micro*, vol. 35, no. 6, pp. 60-68, 2015.
 2. Apex.AI, "Announcing the Autoware Foundation," Dec. 9, 2018. https://www.apex.ai/post/announcing-the-autoware-foundation
-3. Autoware Foundation, "Autoware." https://www.autoware.org
+3. Autoware Foundation, "How is Autoware Core/Universe different from Autoware.AI and Autoware.Auto?," Autoware Documentation. https://docs.autoware.org/main/design/autoware-concepts/difference-from-ai-and-auto/
 4. ROS Wiki, "rosbag." https://wiki.ros.org/rosbag
 5. Autoware Foundation, "Autoware.ai." https://github.com/autowarefoundation/autoware_ai
 6. ROS, "tools/rosbag/src/rosbag/bag.py," ros_comm repository (melodic-devel branch), GitHub. https://github.com/ros/ros_comm/blob/melodic-devel/tools/rosbag/src/rosbag/bag.py
