@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-11-19
+> **Last Updated:** 2026-12-16
 
 > **Learning Objectives:**
 > 1. Explain how the package manager APT updates and installs software through repositories, package lists, and `sudo` privileges, and perform the initial setup right after installing Ubuntu
@@ -262,6 +262,8 @@ sudo apt-get install eclipse-cdt     # install the C/C++ Development Tooling (CD
 
 `sudo -s` opens a shell with administrator privileges, so inside it commands run as administrator even without `sudo`. Deleting files by mistake in an administrator shell can damage the system, so leave it with `exit` when the installation is done.
 
+> **Note:** **Scope of the `eclipse` package.** The `eclipse` package of `apt` is version 3.8.1 on Ubuntu 18.04, and it was removed from the repository from Ubuntu 19.04 on as old and unmaintained [1]. The automatic installation therefore works only up to Ubuntu 18.10, and Ubuntu 19.04 and later use the manual installation.
+
 **Configuration after the automatic installation.** In Window → Preferences → C/C++ → New C/C++ Project Wizard → Makefile Project, configure the following.
 
 - **Binary Parsers:** Check Elf Parser (in Figure 6, GNU Elf Parser and Cygwin PE Parser are also checked). ELF is the format of Linux executables, and a binary parser reads the built executable to show binaries and symbols in the project explorer.
@@ -295,7 +297,7 @@ Qt Creator is the IDE of the GUI library Qt and is installed together with Qt in
 
 ### 3.1 Checking the Distribution to Install
 
-ROS 1 released a **distribution** roughly every year up to its last distribution, Noetic (2020), and each distribution was built for a specific Ubuntu version. The distribution for Ubuntu 18.04 (code name bionic) is ROS Melodic Morenia. The commands of this section follow the Melodic installation guide of the ROS Wiki [1].
+ROS 1 released a **distribution** roughly every year up to its last distribution, Noetic (2020), and each distribution was built for a specific Ubuntu version. The distribution for Ubuntu 18.04 (code name bionic) is ROS Melodic Morenia. The commands of this section follow the Melodic installation guide of the ROS Wiki [2].
 
 | Ubuntu | ROS distribution |
 |:-----|:-----|
@@ -305,7 +307,7 @@ ROS 1 released a **distribution** roughly every year up to its last distribution
 
 *Table 5. Correspondence between Ubuntu versions and ROS distributions*
 
-> **Caution:** Support for ROS Melodic ended in June 2023, and support for ROS 1 as a whole ended with the end of support for Noetic in May 2025 [2]. Its packages can still be installed, but no new updates are released, and some tools must be told explicitly to include end-of-life distributions, as in Section 3.6.
+> **Caution:** Support for ROS Melodic ended in June 2023, and support for ROS 1 as a whole ended with the end of support for Noetic in May 2025 [3]. Its packages can still be installed, but no new updates are released, and some tools must be told explicitly to include end-of-life distributions, as in Section 3.6. Section 2.6 of Week 1 summarizes the commands that change in ROS 2.
 
 ### 3.2 Registering the ROS Repository
 
@@ -340,7 +342,7 @@ curl -s https://raw.githubusercontent.com/ros/rosdistro/master/ros.asc | sudo ap
 
 `curl -s` downloads and prints the key file without a progress display, and `|` (a pipe) passes that output as the input of the next command. The `-` in `apt-key add -` means reading the key from standard input instead of a file. On success, `OK` is printed.
 
-> **Caution:** Repository keys can change or expire. If a later `sudo apt update` gives an error containing `NO_PUBKEY` or `EXPKEYSIG`, the registered key does not match, so check the current key registration procedure in the installation guide of the ROS Wiki [1].
+> **Caution:** Repository keys can change or expire. If a later `sudo apt update` gives an error containing `NO_PUBKEY` or `EXPKEYSIG`, the registered key does not match, so check the current key registration procedure in the installation guide of the ROS Wiki [2].
 
 ### 3.4 Installing the ROS Packages
 
@@ -411,7 +413,7 @@ Recommended: please run
 
 `rosdep update` downloads dependency information and stores it as a cache in the user's home folder (`~/.ros/rosdep/`). With `sudo` in front, this cache is created owned by the administrator, and later uses of rosdep as an ordinary user fail with permission errors. If `sudo` was added by mistake, run `sudo rosdep fix-permissions` as rosdep suggests and then run `rosdep update` again without `sudo`.
 
-> **Caution:** Recent versions of rosdep do not download information about end-of-life distributions by default. With an end-of-life distribution such as Melodic, `rosdep update` needs the `--include-eol-distros` option so that `rosdep install` in Section 6.4 can find Melodic packages [3].
+> **Caution:** Recent versions of rosdep do not download information about end-of-life distributions by default. With an end-of-life distribution such as Melodic, `rosdep update` needs the `--include-eol-distros` option so that `rosdep install` in Section 6.4 can find Melodic packages [4].
 
 ```bash
 rosdep update --include-eol-distros
@@ -427,7 +429,7 @@ rosdep update --include-eol-distros
 
 ### 3.7 Quick Installation with an Installation Script
 
-An installation script that runs the steps of Sections 3.2-3.6 at once can also be used [4]. First update the packages, then run it in one of two ways.
+An installation script that runs the steps of Sections 3.2-3.6 at once can also be used [5]. First update the packages, then run it in one of two ways.
 
 ```bash
 sudo apt-get update
@@ -574,7 +576,7 @@ In Figure 11, ellipses are nodes and rectangles are topics. The keyboard teleope
 
 ### 4.4 Checking with Command-Line Tools
 
-The same information can be checked with command-line tools [5].
+The same information can be checked with command-line tools [6].
 
 ```bash
 rosnode list                       # list of running nodes
@@ -701,7 +703,7 @@ export ROS_HOSTNAME=localhost
 
 ### 5.2 ROS_MASTER_URI and ROS_HOSTNAME
 
-For ROS nodes to communicate with each other, two environment variables must be set appropriately [6].
+For ROS nodes to communicate with each other, two environment variables must be set appropriately [7].
 
 - **`ROS_MASTER_URI`:** The address of the PC on which `roscore` is running (the master). Its form is `http://<IP address>:11311`, where 11311 is the default port of the master.
 - **`ROS_HOSTNAME`:** The address of the PC on which a node runs. A node announces this address when it registers with the master, and other nodes connect to it at this address.
@@ -770,7 +772,7 @@ On both PCs `ROS_MASTER_URI` points to A, and `ROS_HOSTNAME` is each PC's own ad
 
 ### 6.1 Autoware Versions and Requirements
 
-**Autoware.ai** is open-source autonomous driving software based on ROS 1, and this unit installs version 1.14.0. Later development of Autoware moved to ROS 2. The source build guide for Autoware.ai is in the documentation of the Autoware Foundation [7]. Each version supports different Ubuntu releases.
+**Autoware.ai** is open-source autonomous driving software based on ROS 1, and this unit installs version 1.14.0. Later development of Autoware moved to ROS 2 (Section 1.1 of Week 2). The source build guide for Autoware.ai is in the documentation of the Autoware Foundation [8]. Each version supports different Ubuntu releases.
 
 | Autoware version | Ubuntu 14.04 | Ubuntu 16.04 | Ubuntu 18.04 |
 |:-----|:-----|:-----|:-----|
@@ -893,7 +895,7 @@ vcs import src < autoware.ai.repos
 - `wget -O filename address` saves the content at the address under the given name. `autoware.ai.repos` is a list of the addresses and versions (1.14.0) of the repositories that make up Autoware.
 - `vcs import src < autoware.ai.repos` downloads all repositories in the list under `src`. `<` passes the content of a file as the input of a command.
 
-> **Note:** The `Autoware-AI/autoware.ai` repository has since been moved, so the address above no longer serves the file and `wget` fails with `404 Not Found`. The same 1.14.0 list file is now in the `autowarefoundation/autoware_ai` repository, so fetch it with the following command [7].
+> **Note:** The `Autoware-AI/autoware.ai` repository has since been moved, so the address above no longer serves the file and `wget` fails with `404 Not Found`. The same 1.14.0 list file is now in the `autowarefoundation/autoware_ai` repository, so fetch it with the following command [8].
 
 ```bash
 wget -O autoware.ai.repos https://raw.githubusercontent.com/autowarefoundation/autoware_ai/1.14.0/autoware.ai.repos
@@ -916,7 +918,7 @@ rosdep install -y --from-paths src --ignore-src --rosdistro $ROS_DISTRO
 colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release
 ```
 
-`--cmake-args -DCMAKE_BUILD_TYPE=Release` tells the CMake of each package to make an optimized release build. Depending on the computer, the build takes from tens of minutes to several hours; when it finishes, the folders `build` (intermediate results), `install` (results used for running), and `log` (build records) appear in the workspace, and a final `Summary: ... packages finished` line is printed. To install CUDA and use GPU acceleration, build with `AUTOWARE_COMPILE_WITH_CUDA=1 colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release` [7].
+`--cmake-args -DCMAKE_BUILD_TYPE=Release` tells the CMake of each package to make an optimized release build. Depending on the computer, the build takes from tens of minutes to several hours; when it finishes, the folders `build` (intermediate results), `install` (results used for running), and `log` (build records) appear in the workspace, and a final `Summary: ... packages finished` line is printed. To install CUDA and use GPU acceleration, build with `AUTOWARE_COMPILE_WITH_CUDA=1 colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release` [8].
 
 | Symptom | Cause and fix |
 |:-----|:-----|
@@ -1134,10 +1136,11 @@ sudo make install          # install into the system (requires administrator pri
 
 ## References
 
-1. Open Robotics, "Ubuntu install of ROS Melodic," ROS Wiki. https://wiki.ros.org/melodic/Installation/Ubuntu
-2. Open Robotics, "Distributions," ROS Wiki. https://wiki.ros.org/Distributions
-3. Open Robotics, "rosdep command reference," rosdep Documentation. https://docs.ros.org/en/independent/api/rosdep/html/commands.html
-4. ROBOTIS, "install_ros_melodic.sh," GitHub repository orocapangyo/meetup. https://github.com/orocapangyo/meetup/blob/master/190830/install_ros_melodic.sh
-5. Open Robotics, "Understanding ROS Topics," ROS Wiki Tutorials. https://wiki.ros.org/ROS/Tutorials/UnderstandingTopics
-6. Open Robotics, "Running ROS across multiple machines," ROS Wiki Tutorials. https://wiki.ros.org/ROS/Tutorials/MultipleMachines
-7. Autoware Foundation, "Source Build," Autoware.ai Documentation Wiki. https://github.com/autowarefoundation/autoware_ai_documentation/wiki/Source-Build
+1. Launchpad, "eclipse package in Ubuntu: Publishing history." https://launchpad.net/ubuntu/+source/eclipse/+publishinghistory
+2. Open Robotics, "Ubuntu install of ROS Melodic," ROS Wiki. https://wiki.ros.org/melodic/Installation/Ubuntu
+3. Open Robotics, "Distributions," ROS Wiki. https://wiki.ros.org/Distributions
+4. Open Robotics, "rosdep command reference," rosdep Documentation. https://docs.ros.org/en/independent/api/rosdep/html/commands.html
+5. ROBOTIS, "install_ros_melodic.sh," GitHub repository orocapangyo/meetup. https://github.com/orocapangyo/meetup/blob/master/190830/install_ros_melodic.sh
+6. Open Robotics, "Understanding ROS Topics," ROS Wiki Tutorials. https://wiki.ros.org/ROS/Tutorials/UnderstandingTopics
+7. Open Robotics, "Running ROS across multiple machines," ROS Wiki Tutorials. https://wiki.ros.org/ROS/Tutorials/MultipleMachines
+8. Autoware Foundation, "Source Build," Autoware.ai Documentation Wiki. https://github.com/autowarefoundation/autoware_ai_documentation/wiki/Source-Build

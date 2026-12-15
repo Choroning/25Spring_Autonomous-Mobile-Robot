@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-11-17
+> **Last Updated:** 2026-12-16
 
 > **Learning Objectives:**
 > 1. Explain the procedure for installing Qt 5.12.12, fetching the Autoware.ai 1.14.0 sources, building them with colcon, and running them, together with the role of each command
@@ -141,7 +141,7 @@ echo "source ~/catkin_ws/devel/setup.bash" >> ~/.bashrc
 
 - **`mkdir -p ~/catkin_ws/src`:** Creates the workspace and its source folder `src`. `~` denotes the home folder.
 - **`catkin_init_workspace`:** Creates `CMakeLists.txt` inside the `src` folder. This file is a symbolic link to the top-level CMake script provided by catkin (`/opt/ros/melodic/share/catkin/cmake/toplevel.cmake`) and serves to bundle all packages under `src` into one CMake project.
-- **`catkin_make`:** Builds the workspace. Internally it generates build files with CMake and then runs `make`, which creates the `build` and `devel` folders. It is run even before any package exists, to create the basic structure of the workspace and its environment setup scripts.
+- **`catkin_make`:** Builds the workspace. Internally it generates build files with CMake and then runs `make`, which creates the `build` and `devel` folders. It is run even before any package exists, to create the basic structure of the workspace and its environment setup scripts. In ROS 2, `colcon build` does this job (Section 2.6 of Week 1).
 - **`source ~/catkin_ws/devel/setup.bash`:** Registers this workspace in the ROS environment of the current terminal (temporary registration). It disappears when the terminal is closed.
 - **`echo "..." >> ~/.bashrc`:** Appends the same `source` command to the end of `.bashrc` (permanent registration). `>>` is the redirection that appends to the end of a file; using `>` instead erases the existing contents of `.bashrc`, so care is needed.
 

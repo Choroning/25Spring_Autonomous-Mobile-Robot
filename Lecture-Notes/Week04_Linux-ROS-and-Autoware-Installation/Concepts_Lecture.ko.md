@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-27
+> **최종 수정일:** 2026-12-16
 
 > **학습 목표:**
 > 1. 패키지 관리자 APT가 저장소, 패키지 목록, `sudo` 권한으로 소프트웨어를 갱신하고 설치하는 원리를 설명하고, Ubuntu 설치 직후의 초기 설정을 할 수 있다
@@ -262,6 +262,8 @@ sudo apt-get install eclipse-cdt     # install the C/C++ Development Tooling (CD
 
 `sudo -s`는 관리자 권한의 셸을 열므로, 그 안에서는 `sudo`를 붙이지 않아도 관리자 권한으로 실행된다. 관리자 셸에서 실수로 파일을 지우면 시스템이 손상될 수 있으므로 설치가 끝나면 `exit`로 나온다.
 
+> **참고:** **`eclipse` 패키지의 범위.** `apt`의 `eclipse` 패키지는 Ubuntu 18.04에서 3.8.1판이며, 오래되고 유지되지 않는다는 이유로 Ubuntu 19.04부터 저장소에서 빠졌다 [1]. 따라서 자동 설치는 Ubuntu 18.10까지만 쓸 수 있고, 19.04부터는 수동 설치를 쓴다.
+
 **자동 설치 뒤의 설정.** Window → Preferences → C/C++ → New C/C++ Project Wizard → Makefile Project에서 다음과 같이 설정한다.
 
 - **Binary Parsers:** Elf Parser를 체크한다(그림 6에서는 GNU Elf Parser와 Cygwin PE Parser도 체크되어 있다). ELF는 리눅스 실행 파일의 형식이며, 바이너리 파서는 빌드된 실행 파일을 읽어 프로젝트 탐색기에 바이너리와 기호를 보여 준다.
@@ -295,7 +297,7 @@ Qt Creator는 GUI 라이브러리 Qt의 IDE로, 6.2절에서 Qt를 설치할 때
 
 ### 3.1 설치할 배포판 확인
 
-ROS 1은 마지막 배포판인 Noetic(2020년)까지 대략 해마다 **배포판(distribution)** 을 냈으며, 각 배포판은 특정 Ubuntu 버전에 맞추어 만들어졌다. Ubuntu 18.04(코드명 bionic)에 맞는 배포판은 ROS Melodic Morenia이다. 이 절의 명령은 ROS Wiki의 Melodic 설치 안내를 따른다 [1].
+ROS 1은 마지막 배포판인 Noetic(2020년)까지 대략 해마다 **배포판(distribution)** 을 냈으며, 각 배포판은 특정 Ubuntu 버전에 맞추어 만들어졌다. Ubuntu 18.04(코드명 bionic)에 맞는 배포판은 ROS Melodic Morenia이다. 이 절의 명령은 ROS Wiki의 Melodic 설치 안내를 따른다 [2].
 
 | Ubuntu | ROS 배포판 |
 |:-----|:-----|
@@ -305,7 +307,7 @@ ROS 1은 마지막 배포판인 Noetic(2020년)까지 대략 해마다 **배포�
 
 *표 5. Ubuntu 버전과 ROS 배포판의 대응*
 
-> **주의:** ROS Melodic은 2023년 6월에 지원이 끝났고, ROS 1 전체도 2025년 5월 Noetic의 지원 종료와 함께 끝났다 [2]. 패키지는 여전히 설치할 수 있지만 새 업데이트는 나오지 않으며, 3.6절처럼 일부 도구는 지원이 끝난 배포판을 따로 지정해야 한다.
+> **주의:** ROS Melodic은 2023년 6월에 지원이 끝났고, ROS 1 전체도 2025년 5월 Noetic의 지원 종료와 함께 끝났다 [3]. 패키지는 여전히 설치할 수 있지만 새 업데이트는 나오지 않으며, 3.6절처럼 일부 도구는 지원이 끝난 배포판을 따로 지정해야 한다. ROS 2에서 바뀌는 명령은 1주차 2.6절에 정리되어 있다.
 
 ### 3.2 ROS 저장소 등록
 
@@ -340,7 +342,7 @@ curl -s https://raw.githubusercontent.com/ros/rosdistro/master/ros.asc | sudo ap
 
 `curl -s`는 진행 표시 없이 키 파일을 내려받아 출력하고, `|`(파이프)는 그 출력을 다음 명령의 입력으로 넘긴다. `apt-key add -`의 `-`는 키를 파일이 아니라 표준 입력에서 읽으라는 뜻이다. 성공하면 `OK`가 출력된다.
 
-> **주의:** 저장소의 키는 바뀌거나 만료될 수 있다. 이후 `sudo apt update`에서 `NO_PUBKEY`나 `EXPKEYSIG`가 포함된 오류가 나오면 등록한 키가 맞지 않는 것이므로, ROS Wiki의 설치 안내에서 현재의 키 등록 방법을 확인한다 [1].
+> **주의:** 저장소의 키는 바뀌거나 만료될 수 있다. 이후 `sudo apt update`에서 `NO_PUBKEY`나 `EXPKEYSIG`가 포함된 오류가 나오면 등록한 키가 맞지 않는 것이므로, ROS Wiki의 설치 안내에서 현재의 키 등록 방법을 확인한다 [2].
 
 ### 3.4 ROS 패키지 설치
 
@@ -411,7 +413,7 @@ Recommended: please run
 
 `rosdep update`는 의존성 정보를 내려받아 사용자의 홈 폴더(`~/.ros/rosdep/`)에 캐시로 저장한다. 앞에 `sudo`를 붙이면 이 캐시가 관리자 소유로 만들어져, 이후 일반 사용자로 rosdep을 쓸 때 권한 오류가 난다. 실수로 `sudo`를 붙였으면 rosdep이 안내하는 대로 `sudo rosdep fix-permissions`를 실행한 뒤 `sudo` 없이 다시 `rosdep update`를 실행한다.
 
-> **주의:** 최신 rosdep은 지원이 끝난 배포판의 정보를 기본으로 내려받지 않는다. Melodic처럼 지원이 끝난 배포판을 쓰면 `rosdep update`에 `--include-eol-distros` 옵션을 붙여야 6.4절의 `rosdep install`이 Melodic 패키지를 찾을 수 있다 [3].
+> **주의:** 최신 rosdep은 지원이 끝난 배포판의 정보를 기본으로 내려받지 않는다. Melodic처럼 지원이 끝난 배포판을 쓰면 `rosdep update`에 `--include-eol-distros` 옵션을 붙여야 6.4절의 `rosdep install`이 Melodic 패키지를 찾을 수 있다 [4].
 
 ```bash
 rosdep update --include-eol-distros
@@ -427,7 +429,7 @@ rosdep update --include-eol-distros
 
 ### 3.7 설치 스크립트를 이용한 간단 설치
 
-3.2\~3.6절의 과정을 한 번에 실행하는 설치 스크립트를 쓸 수도 있다 [4]. 먼저 패키지를 갱신한 뒤 두 방법 가운데 하나로 실행한다.
+3.2\~3.6절의 과정을 한 번에 실행하는 설치 스크립트를 쓸 수도 있다 [5]. 먼저 패키지를 갱신한 뒤 두 방법 가운데 하나로 실행한다.
 
 ```bash
 sudo apt-get update
@@ -574,7 +576,7 @@ rqt    # choose Plugins → Introspection → Node Graph in the menu
 
 ### 4.4 명령줄 도구로 확인하기
 
-같은 내용을 명령줄 도구로도 확인할 수 있다 [5].
+같은 내용을 명령줄 도구로도 확인할 수 있다 [6].
 
 ```bash
 rosnode list                       # list of running nodes
@@ -701,7 +703,7 @@ export ROS_HOSTNAME=localhost
 
 ### 5.2 ROS_MASTER_URI와 ROS_HOSTNAME
 
-ROS 노드가 서로 통신하려면 두 환경 변수를 알맞게 정해야 한다 [6].
+ROS 노드가 서로 통신하려면 두 환경 변수를 알맞게 정해야 한다 [7].
 
 - **`ROS_MASTER_URI`:** `roscore`가 실행되고 있는 PC(마스터)의 주소이다. 형식은 `http://<IP 주소>:11311`이며, 11311은 마스터의 기본 포트이다.
 - **`ROS_HOSTNAME`:** 노드가 실행되는 PC 자신의 주소이다. 노드는 마스터에 등록할 때 이 주소를 알리고, 다른 노드는 이 주소로 접속해 온다.
@@ -770,7 +772,7 @@ flowchart LR
 
 ### 6.1 Autoware 버전과 요구 환경
 
-**Autoware.ai**는 ROS 1을 기반으로 한 오픈 소스 자율주행 소프트웨어로, 이 단원은 1.14.0판을 설치한다. 이후 Autoware의 개발은 ROS 2 기반으로 옮겨 갔다. Autoware.ai의 소스 코드 빌드 안내는 Autoware Foundation의 문서에 있다 [7]. 버전마다 지원하는 Ubuntu가 다르다.
+**Autoware.ai**는 ROS 1을 기반으로 한 오픈 소스 자율주행 소프트웨어로, 이 단원은 1.14.0판을 설치한다. 이후 Autoware의 개발은 ROS 2 기반으로 옮겨 갔다(2주차 1.1절). Autoware.ai의 소스 코드 빌드 안내는 Autoware Foundation의 문서에 있다 [8]. 버전마다 지원하는 Ubuntu가 다르다.
 
 | Autoware 버전 | Ubuntu 14.04 | Ubuntu 16.04 | Ubuntu 18.04 |
 |:-----|:-----|:-----|:-----|
@@ -893,7 +895,7 @@ vcs import src < autoware.ai.repos
 - `wget -O 파일 이름 주소`는 주소의 내용을 지정한 이름으로 저장한다. `autoware.ai.repos`는 Autoware를 이루는 저장소들의 주소와 버전(1.14.0)을 적은 목록이다.
 - `vcs import src < autoware.ai.repos`는 목록의 저장소를 모두 `src` 아래로 내려받는다. `<`는 파일의 내용을 명령의 입력으로 넘긴다.
 
-> **참고:** `Autoware-AI/autoware.ai` 저장소는 이후 옮겨져 위 주소는 더 이상 파일을 내주지 않으며, `wget`이 `404 Not Found`로 실패한다. 같은 1.14.0 목록 파일은 현재 `autowarefoundation/autoware_ai` 저장소에 있으므로 다음 명령으로 받는다 [7].
+> **참고:** `Autoware-AI/autoware.ai` 저장소는 이후 옮겨져 위 주소는 더 이상 파일을 내주지 않으며, `wget`이 `404 Not Found`로 실패한다. 같은 1.14.0 목록 파일은 현재 `autowarefoundation/autoware_ai` 저장소에 있으므로 다음 명령으로 받는다 [8].
 
 ```bash
 wget -O autoware.ai.repos https://raw.githubusercontent.com/autowarefoundation/autoware_ai/1.14.0/autoware.ai.repos
@@ -916,7 +918,7 @@ rosdep install -y --from-paths src --ignore-src --rosdistro $ROS_DISTRO
 colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release
 ```
 
-`--cmake-args -DCMAKE_BUILD_TYPE=Release`는 각 패키지의 CMake에 최적화된 릴리스 빌드를 하도록 전달한다. 빌드에는 컴퓨터 성능에 따라 수십 분에서 몇 시간이 걸리며, 끝나면 작업 공간에 `build`(중간 결과), `install`(실행에 쓰는 결과), `log`(빌드 기록) 폴더가 생기고 마지막에 `Summary: ... packages finished` 줄이 출력된다. CUDA를 설치하고 GPU 가속을 쓰려면 `AUTOWARE_COMPILE_WITH_CUDA=1 colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release`로 빌드한다 [7].
+`--cmake-args -DCMAKE_BUILD_TYPE=Release`는 각 패키지의 CMake에 최적화된 릴리스 빌드를 하도록 전달한다. 빌드에는 컴퓨터 성능에 따라 수십 분에서 몇 시간이 걸리며, 끝나면 작업 공간에 `build`(중간 결과), `install`(실행에 쓰는 결과), `log`(빌드 기록) 폴더가 생기고 마지막에 `Summary: ... packages finished` 줄이 출력된다. CUDA를 설치하고 GPU 가속을 쓰려면 `AUTOWARE_COMPILE_WITH_CUDA=1 colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release`로 빌드한다 [8].
 
 | 증상 | 원인과 해결 |
 |:-----|:-----|
@@ -1134,10 +1136,11 @@ sudo make install          # install into the system (requires administrator pri
 
 ## 참고 문헌
 
-1. Open Robotics, "Ubuntu install of ROS Melodic," ROS Wiki. https://wiki.ros.org/melodic/Installation/Ubuntu
-2. Open Robotics, "Distributions," ROS Wiki. https://wiki.ros.org/Distributions
-3. Open Robotics, "rosdep command reference," rosdep Documentation. https://docs.ros.org/en/independent/api/rosdep/html/commands.html
-4. ROBOTIS, "install_ros_melodic.sh," GitHub repository orocapangyo/meetup. https://github.com/orocapangyo/meetup/blob/master/190830/install_ros_melodic.sh
-5. Open Robotics, "Understanding ROS Topics," ROS Wiki Tutorials. https://wiki.ros.org/ROS/Tutorials/UnderstandingTopics
-6. Open Robotics, "Running ROS across multiple machines," ROS Wiki Tutorials. https://wiki.ros.org/ROS/Tutorials/MultipleMachines
-7. Autoware Foundation, "Source Build," Autoware.ai Documentation Wiki. https://github.com/autowarefoundation/autoware_ai_documentation/wiki/Source-Build
+1. Launchpad, "eclipse package in Ubuntu: Publishing history." https://launchpad.net/ubuntu/+source/eclipse/+publishinghistory
+2. Open Robotics, "Ubuntu install of ROS Melodic," ROS Wiki. https://wiki.ros.org/melodic/Installation/Ubuntu
+3. Open Robotics, "Distributions," ROS Wiki. https://wiki.ros.org/Distributions
+4. Open Robotics, "rosdep command reference," rosdep Documentation. https://docs.ros.org/en/independent/api/rosdep/html/commands.html
+5. ROBOTIS, "install_ros_melodic.sh," GitHub repository orocapangyo/meetup. https://github.com/orocapangyo/meetup/blob/master/190830/install_ros_melodic.sh
+6. Open Robotics, "Understanding ROS Topics," ROS Wiki Tutorials. https://wiki.ros.org/ROS/Tutorials/UnderstandingTopics
+7. Open Robotics, "Running ROS across multiple machines," ROS Wiki Tutorials. https://wiki.ros.org/ROS/Tutorials/MultipleMachines
+8. Autoware Foundation, "Source Build," Autoware.ai Documentation Wiki. https://github.com/autowarefoundation/autoware_ai_documentation/wiki/Source-Build

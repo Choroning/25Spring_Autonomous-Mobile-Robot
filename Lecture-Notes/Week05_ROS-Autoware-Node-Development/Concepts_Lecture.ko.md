@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-27
+> **최종 수정일:** 2026-12-16
 
 > **학습 목표:**
 > 1. Qt 5.12.12를 설치하고 Autoware.ai 1.14.0의 소스 코드를 받아 colcon으로 빌드하고 실행하는 절차와 각 명령의 역할을 설명할 수 있다
@@ -141,7 +141,7 @@ echo "source ~/catkin_ws/devel/setup.bash" >> ~/.bashrc
 
 - **`mkdir -p ~/catkin_ws/src`:** 작업 공간과 그 안의 소스 폴더 `src`를 만든다. `~`는 홈 폴더를 뜻한다.
 - **`catkin_init_workspace`:** `src` 폴더 안에 `CMakeLists.txt`를 만든다. 이 파일은 catkin이 제공하는 최상위 CMake 스크립트(`/opt/ros/melodic/share/catkin/cmake/toplevel.cmake`)를 가리키는 심볼릭 링크로, `src` 아래의 모든 패키지를 하나의 CMake 프로젝트로 묶는 역할을 한다.
-- **`catkin_make`:** 작업 공간을 빌드한다. 안에서 CMake로 빌드 파일을 만든 뒤 `make`를 실행하며, 이때 `build`와 `devel` 폴더가 생긴다. 아직 패키지가 없어도 실행하여 작업 공간의 기본 구조와 환경 설정 스크립트를 만들어 둔다.
+- **`catkin_make`:** 작업 공간을 빌드한다. 안에서 CMake로 빌드 파일을 만든 뒤 `make`를 실행하며, 이때 `build`와 `devel` 폴더가 생긴다. 아직 패키지가 없어도 실행하여 작업 공간의 기본 구조와 환경 설정 스크립트를 만들어 둔다. ROS 2에서는 `colcon build`가 이 일을 맡는다(1주차 2.6절).
 - **`source ~/catkin_ws/devel/setup.bash`:** 이 작업 공간을 현재 터미널의 ROS 환경에 등록한다(임시 등록). 터미널을 닫으면 사라진다.
 - **`echo "..." >> ~/.bashrc`:** 같은 `source` 명령을 `.bashrc`의 끝에 덧붙인다(영구 등록). `>>`는 파일 끝에 덧붙이는 리다이렉션이며, `>`를 쓰면 `.bashrc`의 기존 내용이 지워지므로 주의한다.
 

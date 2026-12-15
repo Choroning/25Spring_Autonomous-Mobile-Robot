@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-11-18
+> **Last Updated:** 2026-12-16
 
 > **Learning Objectives:**
 > 1. Define the localization problem and explain with equations how NDT registration aligns a scan to a map using per-cell normal distributions, a score function, and Newton's method
@@ -779,7 +779,7 @@ The later ROS and Autoware practice uses Ubuntu 18.04 LTS (code name Bionic Beav
 
 > **Definition:** An **ISO image** is a single file that holds the contents of an installation disc.
 
-> **Caution:** Standard support for Ubuntu 18.04 ended in 2023 [8], and support for ROS Melodic also ended in 2023 [9]. This environment reproduces the versions used in this course (ROS Melodic, Autoware.ai 1.14.0), and it lacks the security updates needed for long-term use on machines directly connected to the internet.
+> **Caution:** Standard support for Ubuntu 18.04 ended in May 2023 [8], and support for ROS Melodic also ended in 2023 [9]. This environment reproduces the versions used in this course (ROS Melodic, Autoware.ai 1.14.0), and it lacks the security updates needed for long-term use on machines directly connected to the internet. The distributions of ROS 2 pair with newer Ubuntu LTS releases (Section 2.6 of Week 1).
 
 ### 8.1 Choosing an Installation Method
 
