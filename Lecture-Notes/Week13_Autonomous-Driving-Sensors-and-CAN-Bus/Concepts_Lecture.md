@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-11-17
+> **Last Updated:** 2026-12-20
 
 > **Learning Objectives:**
 > 1. Explain how GNSS computes a position from pseudoranges and the sources of position error that arise in the satellites, the atmosphere, and on the ground
@@ -174,7 +174,7 @@ The National Geographic Information Institute (NGII) of Korea provides observati
 
 *Figure 5. DGPS, which measures range from the time difference of the C/A code*
 
-DGPS measures range with the **time-difference observation method**. A satellite repeatedly broadcasts a fixed digital sequence of 0s and 1s called the **C/A code (Coarse/Acquisition code)**, and the receiver generates the same sequence itself and slides it against the received signal to find how late the signal arrived. By observing the time the code takes to travel from the satellite to the receiver (rover) in this way, the receiver obtains the distance between the satellite and the receiver.
+DGPS measures range with the **time-difference observation method**. A satellite repeatedly broadcasts a fixed digital sequence of 0s and 1s called the **C/A code (Coarse/Acquisition code)**, and the receiver generates the same sequence itself and shifts it against the received signal to find how late the signal arrived. By observing the time the code takes to travel from the satellite to the receiver (rover) in this way, the receiver obtains the distance between the satellite and the receiver.
 
 One bit of the code is called a **chip**, and the GPS C/A code is sent at $1.023 \times 10^{6}$ chips per second [6]. The length that one chip occupies along the direction of propagation, that is, the "wavelength" of the code, is as follows.
 
@@ -594,7 +594,7 @@ By ISO standard, CAN is divided as follows.
 
 *Table 13. ISO standards for CAN*
 
-Today ISO 11898 is divided into several parts: Part 1 covers the data link layer and physical signaling, Part 2 the physical layer of high-speed CAN, and Part 3 the physical layer of low-speed fault-tolerant CAN, which keeps communicating even if one wire breaks [22], [23], [24]. The content of ISO 11519-2, which used to define low-speed CAN, was carried over into ISO 11898-3 [25].
+Today ISO 11898 is divided into several parts: Part 1 covers the data link layer and the physical coding sublayer, Part 2 the high-speed physical medium attachment (PMA) sublayer, and Part 3 the physical layer of low-speed fault-tolerant CAN, which keeps communicating even if one wire breaks [22], [23], [24]. The content of ISO 11519-2, which used to define low-speed CAN, was carried over into ISO 11898-3 [25].
 
 > **Note:** High-speed CAN under ISO 11898 communicates **up to 1 Mbit/s**, not "1 Mbit/s or more". Speeds above 1 Mbit/s are obtained with CAN FD in Section 3.9 by raising the bit rate of the data phase.
 
@@ -628,6 +628,8 @@ The data rate of CAN is limited to 1 Mbit/s, so as the number of ECUs grows and 
 
 **CAN FD (CAN with Flexible Data-rate)** is an extension published by Bosch in 2012 to ease these limits. It sends the arbitration phase at the classic speed to keep the arbitration scheme, raises the bit rate only in the data phase, and carries up to 64 bytes per frame [26]. The data-phase speed reaches up to about 8-10 Mbit/s. The top of Figure 22 shows a CAN FD frame finishing sooner than a classic CAN frame when sending the same data.
 
+> **Supplement:** **CAN XL.** The 2024 edition of ISO 11898-1 also specifies CAN XL, which goes one step beyond CAN FD [22], [28]. A CAN XL data frame can carry 1-2048 bytes in its data field, and with PWM coding in the data phase it can reach bit rates of 20 Mbit/s and higher, depending on the design of the physical network [28]. As in CAN FD, two bit-timing settings are specified, so the front part carrying the 11-bit priority ID is sent at the nominal bit rate and only the data phase is sped up [28].
+
 As the bottom of Figure 22 shows, vehicles use several networks with different purposes alongside CAN [27].
 
 | Network | Characteristics | Main Uses |
@@ -641,7 +643,7 @@ As the bottom of Figure 22 shows, vehicles use several networks with different p
 
 *Table 15. Comparison of networks used in vehicles*
 
-Recently, communication has been shifting toward using Ethernet together with CAN. Automotive Ethernet is defined by standards such as 100BASE-T1, which carries 100 Mbit/s over a single twisted pair [28]. The strengths and weaknesses of Ethernet are as follows.
+Recently, communication has been shifting toward using Ethernet together with CAN. Automotive Ethernet is defined by standards such as 100BASE-T1, which carries 100 Mbit/s over a single twisted pair [29]. The strengths and weaknesses of Ethernet are as follows.
 
 - It handles high-volume data from cameras and LiDARs easily.
 - The vehicle status can be checked easily by connecting from outside, so it suits future vehicles that are becoming centered on software services.
@@ -657,7 +659,7 @@ Figure 23 is an example of such a structure. The body and comfort, chassis and s
 
 ### 3.10 Connecting a PC to the CAN Bus
 
-Autonomous driving software usually runs on a PC in the vehicle, so putting the commands generated by the PC onto the vehicle's CAN bus requires a **CAN interface device** that connects a PC port such as USB to the CAN bus. Manufacturers such as Kvaser provide USB-to-CAN interfaces and software libraries to drive them [29]. A ROS node on the PC uses such a library to build and send CAN frames, and the controllers on the bus receive the frames and move the actuators. Week 14 covers how to build this node.
+Autonomous driving software usually runs on a PC in the vehicle, so putting the commands generated by the PC onto the vehicle's CAN bus requires a **CAN interface device** that connects a PC port such as USB to the CAN bus. Manufacturers such as Kvaser provide USB-to-CAN interfaces and software libraries to drive them [30]. A ROS node on the PC uses such a library to build and send CAN frames, and the controllers on the bus receive the frames and move the actuators. Week 14 covers how to build this node.
 
 ![Figure 24. A two-channel USB-to-CAN interface that connects a PC's USB port to the CAN bus](../../images/Week13_13-3_p12.png)
 
@@ -855,11 +857,12 @@ Autonomous driving software usually runs on a PC in the vehicle, so putting the 
 19. CAN in Automation (CiA), "History of CAN technology." https://www.can-cia.org/can-knowledge/history-of-can-technology
 20. S. Corrigan, "Introduction to the Controller Area Network (CAN)," Texas Instruments, Application Report SLOA101B, 2016.
 21. R. I. Davis, A. Burns, R. J. Bril, and J. J. Lukkien, "Controller Area Network (CAN) schedulability analysis: Refuted, revisited and revised," *Real-Time Systems*, vol. 35, no. 3, pp. 239-272, 2007.
-22. ISO 11898-1:2015, "Road vehicles - Controller area network (CAN) - Part 1: Data link layer and physical signalling," International Organization for Standardization, Geneva, Switzerland, 2015.
-23. ISO 11898-2:2016, "Road vehicles - Controller area network (CAN) - Part 2: High-speed medium access unit," International Organization for Standardization, Geneva, Switzerland, 2016.
+22. ISO 11898-1:2024, "Road vehicles - Controller area network (CAN) - Part 1: Data link layer and physical coding sublayer," International Organization for Standardization, Geneva, Switzerland, 2024.
+23. ISO 11898-2:2026, "Road vehicles - Controller area network (CAN) - Part 2: High-speed physical medium attachment (PMA) sublayer," International Organization for Standardization, Geneva, Switzerland, 2026.
 24. ISO 11898-3:2006, "Road vehicles - Controller area network (CAN) - Part 3: Low-speed, fault-tolerant, medium-dependent interface," International Organization for Standardization, Geneva, Switzerland, 2006.
 25. ISO 11519-2:1994, "Road vehicles - Low-speed serial data communication - Part 2: Low-speed controller area network (CAN)," International Organization for Standardization, Geneva, Switzerland, 1994. https://www.iso.org/standard/19470.html
 26. F. Hartwich, "CAN with flexible data-rate," in *Proc. 13th International CAN Conference (iCC)*, Hambach Castle, Germany, 2012.
 27. N. Navet, Y. Song, F. Simonot-Lion, and C. Wilwert, "Trends in automotive communication systems," *Proceedings of the IEEE*, vol. 93, no. 6, pp. 1204-1223, 2005.
-28. IEEE Std 802.3bw-2015, "IEEE Standard for Ethernet Amendment 1: Physical Layer Specifications and Management Parameters for 100 Mb/s Operation over a Single Balanced Twisted Pair Cable (100BASE-T1)," 2016.
-29. Kvaser AB. https://www.kvaser.com
+28. CAN in Automation (CiA), "CAN XL," CAN Knowledge. https://www.can-cia.org/can-knowledge/can-xl
+29. IEEE Std 802.3bw-2015, "IEEE Standard for Ethernet Amendment 1: Physical Layer Specifications and Management Parameters for 100 Mb/s Operation over a Single Balanced Twisted Pair Cable (100BASE-T1)," 2016.
+30. Kvaser AB. https://www.kvaser.com

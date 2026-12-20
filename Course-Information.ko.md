@@ -2,7 +2,7 @@
 
 [레포지토리 안내](README.ko.md) | [English](Course-Information.md) | [한국어](Course-Information.ko.md)
 
-> **최종 수정일:** 2026-12-08
+> **최종 수정일:** 2026-12-20
 
 ## 목차
 
@@ -89,6 +89,8 @@
 | 14주차 | 6/6 | ROS CAN 통신 노드 및 구현 | 14주차_1 Autoware CAN Node<br>14주차_2 Autoware ROS Node<br>14주차_3 Autoware ROS Node |
 | 15주차 | 6/13 | 기말고사 | 기말고사 |
 
+`Ch15`와 `Ch16`은 수업에서 다루지 않은 주제(확률적 상태 추정, ROS 2와 현재의 Autoware)를 보충한 단원이므로, 위 진도 표의 어느 주차에도 대응하지 않습니다.
+
 ---
 
 <br>
@@ -101,3 +103,4 @@
 | 참고 도서 | R. Rajamani, *Vehicle Dynamics and Control*, 2nd ed. New York, NY, USA: Springer, 2012. |
 | 참고 문헌 | L. C. Chen, S. H. Huang, and B. H. Huang, "Precise 6DOF Localization of Robot End Effectors Using 3D Vision and Registration without Referencing Targets," in *Vision Sensors - Recent Advances*, F. J. Gallegos-Funes, Ed. London, U.K.: IntechOpen, 2022, doi: 10.5772/intechopen.107968. |
 | 온라인 자료 | Autoware(<https://www.autoware.org>), TIER IV MapTools(<https://tools.tier4.jp>), ROS Wiki(<https://wiki.ros.org>), Point Cloud Library(<https://pointclouds.org>), PathFinding.js(<https://qiao.github.io/PathFinding.js/visual/>), Kvaser(<https://www.kvaser.com>) |
+| 보충 단원 참고 자료 | 15장: G. Welch and G. Bishop, "An introduction to the Kalman filter," Univ. North Carolina at Chapel Hill, Tech. Rep. TR 95-041, 2004; F. Dellaert, D. Fox, W. Burgard, and S. Thrun, "Monte Carlo localization for mobile robots," in *Proc. IEEE ICRA*, vol. 2, 1999, pp. 1322-1328; G. Grisetti, R. Kümmerle, C. Stachniss, and W. Burgard, "A tutorial on graph-based SLAM," *IEEE Intell. Transp. Syst. Mag.*, 2010; MIT Robotics: Science and Systems의 위치 인식 실습(<https://github.com/mit-rss/localization>). 16장: ROS 2 Documentation(<https://docs.ros.org/en/jazzy/>), ROS 2 Design(<https://design.ros2.org>), Autoware Documentation(<https://docs.autoware.org>). 교과 구성 참고: Stanford AA 274A(<https://stanfordasl.github.io/PoRA-I/aa274a_aut2627>), CMU 16-362(<https://mral-cmu.github.io/schedule>). 보충 상자: ROS 2 Documentation(1주차, 4주차), The RRT Page(<https://lavalle.pl/rrt/>, 10주차), Autoware Universe Documentation(<https://autowarefoundation.github.io/autoware_universe/>, 12주차), CiA CAN Knowledge(<https://www.can-cia.org/can-knowledge/>, 13주차) |

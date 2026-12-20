@@ -2,10 +2,10 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-12-16
+> **최종 수정일:** 2026-12-20
 
 > **학습 목표:**
-> 1. Qt 5.12.12를 설치하고 Autoware.ai 1.14.0의 소스 코드를 받아 colcon으로 빌드하고 실행하는 절차와 각 명령의 역할을 설명할 수 있다
+> 1. Autoware.ai 1.14.0을 쓰기까지의 설치 순서와, colcon으로 빌드한 Autoware를 `install/setup.bash`를 불러와 실행하는 이유를 설명할 수 있다
 > 2. catkin 작업 공간을 만들고 소스 공간, 빌드 공간, 개발 공간과 `setup.bash`의 역할을 설명할 수 있다
 > 3. `catkin_create_pkg`로 패키지를 만들고, `package.xml`의 의존성 태그와 `CMakeLists.txt`의 `add_executable`, `target_link_libraries`가 하는 일을 설명할 수 있다
 > 4. `hello_dsc` 노드의 각 줄(헤더, `ros::init`, `ros::NodeHandle`, `ros::ok`, 메시지, `ROS_INFO`, `usleep`)이 하는 일을 설명할 수 있다
@@ -62,17 +62,17 @@ Autoware.ai는 ROS 1 위에서 동작하는 오픈 소스 자율주행 소프트
 
 | 단계 | 내용 | 다루는 곳 |
 |:-----|:-----|:-----|
-| 1 | 리눅스(Ubuntu 18.04) 설치 확인 | 3주차 |
-| 2 | ROS Melodic 설치 확인 | 4주차 |
-| 3 | turtlesim을 이용한 ROS 실행 테스트 | 1주차, 4주차 |
-| 4 | 설치 스크립트를 이용한 ROS 설치 | 4주차 |
-| 5 | Qt 설치 | 4주차 6.2절 |
-| 6 | Autoware 설치 | 4주차 6.3\~6.4절 |
-| 7 | Autoware 실행 | 4주차 6.5절 |
+| 1 | 리눅스(Ubuntu 18.04) 설치 확인 | 3주차 8절 |
+| 2 | ROS Melodic 설치 확인 | 4주차 3절 |
+| 3 | turtlesim을 이용한 ROS 실행 테스트 | 1주차, 4주차 4절 |
+| 4 | 설치 스크립트를 이용한 ROS 설치 | 4주차 3절 |
+| 5 | Qt 설치 | 4주차 6.1절 |
+| 6 | Autoware 설치 | 4주차 6.2절 |
+| 7 | Autoware 실행 | 4주차 6.3절 |
 
 *표 1. Autoware.ai를 쓰기까지의 설치 순서*
 
-Autoware.ai의 소스 빌드 문서는 Ubuntu 18.04에서 ROS Melodic, Qt 5.9.5 이상을 요구하고, GPU 가속을 쓰려면 CUDA 10.0을 선택적으로 요구한다 [1]. Autoware.ai에는 RViz 플러그인처럼 Qt 라이브러리로 화면을 그리는 패키지가 들어 있으므로 Qt가 필요하며, 4주차 6.2절의 설치 안내는 장기 지원(LTS) 버전인 Qt 5.12.12를 따로 설치한다.
+Autoware.ai의 소스 빌드 문서는 Ubuntu 18.04에서 ROS Melodic, Qt 5.9.5 이상을 요구하고, GPU 가속을 쓰려면 CUDA 10.0을 선택적으로 요구한다 [1]. Autoware.ai에는 RViz 플러그인처럼 Qt 라이브러리로 화면을 그리는 패키지가 들어 있으므로 Qt가 필요하며, 4주차 6.1절의 설치 안내는 장기 지원(LTS) 버전인 Qt 5.12.12를 따로 설치한다.
 
 > **용어 정의:** **Qt**는 C++로 그래픽 사용자 인터페이스(GUI) 프로그램을 만드는 크로스 플랫폼 프레임워크이다. ROS의 RViz와 rqt도 Qt로 만들어졌다.
 
@@ -82,13 +82,7 @@ Autoware.ai의 소스 빌드 문서는 Ubuntu 18.04에서 ROS Melodic, Qt 5.9.5 
 
 ### 1.2 설치 절차의 요약
 
-설치 명령 전체와 각 명령의 의미, 빌드에서 자주 생기는 문제와 해결 방법은 4주차 6.2\~6.5절에 정리되어 있다. 노드 개발에 앞서 알아야 할 흐름은 다음과 같다.
-
-1. **Qt 5.12.12 설치:** 오프라인 설치 파일 `qt-opensource-linux-x64-5.12.12.run`에 `chmod +x`로 실행 권한을 주어 실행하고, 설치 폴더는 기본값인 홈 폴더 아래의 `Qt5.12.12`로 둔다. 구성 요소 가운데 데스크톱용 64비트 GCC 빌드(`gcc_64`)와 Qt Creator가 설치되어야 다음 단계의 경로가 실제로 존재한다.
-2. **Qt 경로 등록:** `.bashrc`의 끝에 `export PATH=$HOME/Qt5.12.12/5.12.12/gcc_64/bin:$HOME/Qt5.12.12/Tools/QtCreator/bin:$PATH`를 한 줄로 적고, `source ~/.bashrc`로 현재 터미널에 반영한 뒤 `qmake -version`으로 Qt 5.12.12가 쓰이는지 확인한다. Qt의 `bin` 폴더를 `PATH`의 앞에 두었으므로, ROS와 함께 설치된 시스템의 Qt 5.9.5보다 새로 설치한 Qt가 먼저 찾아진다.
-3. **소스 받기:** colcon, vcstool, rosdep 같은 빌드 도구를 설치하고, 작업 공간 `autoware.ai`와 그 안의 `src`를 만든 뒤, 1.14.0 버전의 저장소 목록 파일 `autoware.ai.repos`를 내려받아 `vcs import src < autoware.ai.repos`로 목록의 저장소를 모두 `src` 아래에 받는다.
-4. **의존성 설치와 빌드:** `rosdep install -y --from-paths src --ignore-src --rosdistro $ROS_DISTRO`로 `src`의 패키지들이 `package.xml`에 적은 시스템 의존성을 설치하고, `colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release`로 패키지들을 의존 순서대로 빌드한다. `rosdep install`은 `src`에 받은 `package.xml`을 읽어 동작하므로 소스를 먼저 받아야 한다.
-5. **실행:** `source install/setup.bash`로 빌드한 패키지들을 현재 터미널의 ROS 환경에 더한 뒤 `roslaunch runtime_manager runtime_manager.launch`로 Autoware의 GUI인 Runtime Manager를 띄운다(2주차). `roslaunch`는 마스터가 실행 중이 아니면 마스터를 먼저 실행한다.
+설치 단계와 주요 명령의 의미는 4주차 6.1\~6.3절에 정리되어 있다. 노드 개발에 앞서 알아 둘 점은 두 가지이다. 첫째, `rosdep install`은 `src`에 받은 패키지들의 `package.xml`을 읽어 동작하므로 `vcs import`로 소스를 먼저 받아야 한다. 둘째, `.bashrc`에서 `PATH` 앞에 붙인 Qt 5.12.12의 경로는 `source ~/.bashrc`를 실행하거나 새 터미널을 열어야 적용된다. `roslaunch`는 마스터가 실행 중이 아니면 마스터를 먼저 실행한다.
 
 > **참고:** Autoware.ai의 패키지는 catkin 패키지이지만 빌드 도구로는 `catkin_make` 대신 colcon을 쓴다. `catkin_make`(3절)는 작업 공간 전체를 하나의 CMake 프로젝트로 묶어 빌드하고 결과를 `devel` 폴더에 두는 반면, colcon은 패키지마다 따로 빌드하여 결과를 `install` 폴더에 모은다. 그래서 Autoware를 실행할 때는 `install/setup.bash`를 불러온다.
 
@@ -749,7 +743,7 @@ while (ros::ok())
 
 | 개념 | 핵심 요약 |
 |:--------|:------------|
-| Qt 설치 | Qt 5.12.12 오프라인 설치 파일에 실행 권한을 주어 설치하고, `.bashrc`에서 `PATH` 앞에 Qt의 `bin` 경로를 붙여 시스템의 Qt보다 먼저 쓰이게 한다. |
+| Qt 경로 | 새로 설치한 Qt 5.12.12의 `bin`을 `.bashrc`에서 `PATH` 앞에 붙여 시스템의 Qt보다 먼저 쓰이게 하며, 바꾼 설정은 `source ~/.bashrc`나 새 터미널에서 적용된다. |
 | Autoware.ai 빌드 | 도구를 설치하고, `vcs import`로 저장소들을 받고, `rosdep install`로 시스템 의존성을 설치한 뒤 `colcon build`(Release)로 빌드한다. |
 | Autoware.ai 실행 | `install/setup.bash`를 불러온 뒤 `roslaunch runtime_manager runtime_manager.launch`로 Runtime Manager를 띄운다. |
 | 노드 개발 순서 | ROS 노드를 작성, 빌드, 동작 확인, 메시지 송수신 순으로 익히고 같은 순서를 Autoware 연동 노드에 적용한다. |

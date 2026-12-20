@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-04
+> **최종 수정일:** 2026-12-20
 
 > **학습 목표:**
 > 1. Autoware의 `/vehicle_cmd` 메시지가 ROS CAN 노드와 USB-CAN 인터페이스를 거쳐 실제 차량의 구동기 명령이 되는 흐름을 설명할 수 있다
@@ -130,10 +130,6 @@ ROS는 SI 단위를 쓰므로 `ctrl_cmd`의 속도는 m/s, 가속도는 m/s², �
 
 **1단계: 내려받기.** Kvaser 사이트의 다운로드 페이지(https://www.kvaser.com/download/)에서 "Kvaser Linux Drivers and SDK"를 클릭하여 `linuxcan.tar.gz`를 내려받는다.
 
-![그림 4. Kvaser 다운로드 페이지의 Kvaser Linux Drivers and SDK 항목](../../images/Week14_14-1_p06.png)
-
-*그림 4. Kvaser 다운로드 페이지의 Kvaser Linux Drivers and SDK 항목*
-
 **2단계: 빌드 도구 준비.** 드라이버는 커널 모듈이므로 지금 실행 중인 커널과 같은 버전의 커널 헤더와 컴파일러가 있어야 빌드된다 [4].
 
 ```bash
@@ -153,7 +149,6 @@ make
 sudo make install
 ```
 
-- `tar xzf linuxcan.tar.gz`는 gzip으로 압축된(`z`) tar 묶음을 풀어(`x`) 지정한 파일(`f`)의 내용을 `linuxcan` 디렉토리로 꺼낸다.
 - `make`는 커널 드라이버 모듈과 CANlib 라이브러리, 예제 프로그램을 빌드한다. 관리자 권한이 필요 없으므로 일반 사용자로 실행한다.
 - `sudo make install`은 빌드한 드라이버 모듈을 커널 모듈 디렉토리에, 라이브러리와 헤더를 시스템 경로에 복사한다. 시스템 디렉토리에 쓰므로 `sudo`가 필요하다. 헤더와 라이브러리가 컴파일러의 기본 검색 경로에 놓이므로, 이후 CMake에서 라이브러리 이름 `canlib`만 적어도 링크된다(3.2절).
 
@@ -215,9 +210,9 @@ src/autoware/messages/<message package>/
     └── <message 2>.msg
 ```
 
-*그림 5. Autoware 패키지와 메시지 패키지의 디렉토리 구조*
+*그림 4. Autoware 패키지와 메시지 패키지의 디렉토리 구조*
 
-그림 5의 각 항목은 다음과 같다.
+그림 4의 각 항목은 다음과 같다.
 
 - **`<category>`:** `common`, `core_perception`, `core_planning`처럼 기능별로 패키지를 묶는 범주 디렉토리이다.
 - **`package.xml`:** 패키지의 이름, 버전, 의존하는 다른 패키지를 적는 매니페스트이다.
@@ -226,17 +221,17 @@ src/autoware/messages/<message package>/
 - **`include/`와 `lib/`:** 노드들이 함께 쓰는 라이브러리의 헤더 파일과 소스 코드를 둔다.
 - **`messages/<message package>/msg/`:** 새 메시지 형식을 정의하는 `.msg` 파일을 둔다. 메시지를 별도 패키지로 모아 두면 여러 패키지가 같은 메시지 정의를 공유할 수 있다. Autoware.ai 1.14의 `src/autoware/messages` 아래에는 `autoware_can_msgs`, `autoware_config_msgs`, `autoware_external_msgs`, `autoware_lanelet2_msgs`, `autoware_map_msgs`, `autoware_msgs` 같은 메시지 패키지가 있으며, 1.2절의 `VehicleCmd.msg`는 `autoware_msgs/msg/` 아래에 `AccelCmd.msg`, `BrakeCmd.msg`, `ControlCommand.msg` 같은 다른 메시지 정의와 함께 있다.
 
-> **참고:** 권장 조건 2의 `nodes/<노드 이름>/` 구성은 예전 Autoware 패키지들이 쓰던 방식이고, 그림 5와 Autoware.ai 1.14의 많은 패키지는 소스를 `src/` 아래에 둔다. 어느 쪽을 쓰든 2.4절의 `add_executable`에 적는 소스 경로가 실제 파일 위치와 같아야 한다.
+> **참고:** 권장 조건 2의 `nodes/<노드 이름>/` 구성은 예전 Autoware 패키지들이 쓰던 방식이고, 그림 4와 Autoware.ai 1.14의 많은 패키지는 소스를 `src/` 아래에 둔다. 어느 쪽을 쓰든 2.4절의 `add_executable`에 적는 소스 경로가 실제 파일 위치와 같아야 한다.
 
 ### 2.3 예: twist_gate 패키지
 
-![그림 6. VS Code로 연 Autoware 작업 공간과 twist_gate.cpp](../../images/Week14_14-2_p06.png)
+![그림 5. VS Code로 연 Autoware 작업 공간과 twist_gate.cpp](../../images/Week14_14-2_p06.png)
 
-*그림 6. VS Code로 연 Autoware 작업 공간과 twist_gate.cpp*
+*그림 5. VS Code로 연 Autoware 작업 공간과 twist_gate.cpp*
 
-그림 6은 VS Code로 Autoware 작업 공간을 연 화면이다. 작업 공간 아래에 colcon이 만드는 `build`, `install`, `log` 디렉토리와 소스 디렉토리 `src`가 있고, `src/autoware` 아래에 `common`, `core_perception`, `core_planning` 같은 범주 디렉토리가 있다. `core_planning` 범주에는 `astar_search`, `decision_maker`, `lane_planner`, `mpc_follower`, `pure_pursuit`, `twist_filter`, `twist_gate`, `waypoint_follower` 같은 경로 계획과 추종 패키지가 모여 있다. `twist_gate` 패키지는 `include`, `src`(`twist_gate_node.cpp`, `twist_gate.cpp`), `test`, `CMakeLists.txt`, `package.xml`로 구성되어 그림 5의 구조를 따른다 [6].
+그림 5은 VS Code로 Autoware 작업 공간을 연 화면이다. 작업 공간 아래에 colcon이 만드는 `build`, `install`, `log` 디렉토리와 소스 디렉토리 `src`가 있고, `src/autoware` 아래에 `common`, `core_perception`, `core_planning` 같은 범주 디렉토리가 있다. `core_planning` 범주에는 `astar_search`, `decision_maker`, `lane_planner`, `mpc_follower`, `pure_pursuit`, `twist_filter`, `twist_gate`, `waypoint_follower` 같은 경로 계획과 추종 패키지가 모여 있다. `twist_gate` 패키지는 `include`, `src`(`twist_gate_node.cpp`, `twist_gate.cpp`), `test`, `CMakeLists.txt`, `package.xml`로 구성되어 그림 4의 구조를 따른다 [6].
 
-`twist_gate`는 1.2절에서 본 것처럼 여러 명령을 모아 `/vehicle_cmd`를 발행하는 노드이다. 그림 6에 열린 `twist_gate.cpp`의 일부는 다음과 같다.
+`twist_gate`는 1.2절에서 본 것처럼 여러 명령을 모아 `/vehicle_cmd`를 발행하는 노드이다. 그림 5에 열린 `twist_gate.cpp`의 일부는 다음과 같다.
 
 ```cpp
 void TwistGate::resetVehicleCmdMsg()
@@ -325,7 +320,7 @@ set(ROSLINT_CPP_OPTS "--filter=-build/c++11")
 - **`CMAKE_CXX_FLAGS`:** C++ 컴파일러에 넘기는 옵션이다. `-O2`는 2단계 최적화, `-g`는 디버거가 쓸 디버깅 정보 포함, `-Wall`은 흔한 실수에 대한 경고를 모두 켜는 옵션이다. 뒤의 `${CMAKE_CXX_FLAGS}`는 이미 설정되어 있던 옵션을 지우지 않고 뒤에 이어 붙이기 위한 것이다.
 - **`ROSLINT_CPP_OPTS`:** **roslint**는 코드가 정해진 작성 규칙을 따르는지 검사하는 ROS의 도구로, C++ 코드에는 Google의 cpplint를 쓴다 [8]. `--filter=-build/c++11`은 cpplint의 검사 항목 가운데 `<thread>`, `<chrono>` 같은 C++11 헤더의 사용을 경고하는 `build/c++11` 항목을 끈다 [9]. 이 설정은 `twist_gate`처럼 `roslint_cpp()`로 검사를 켠 패키지에서 효과가 있다.
 
-다음으로, 작성한 노드(예: `mynode`)의 소스 코드가 `src/mynode.cpp`임을 나타내는 한 줄을 추가한다. 그림 5와 달리 `nodes/mynode/mynode.cpp`에 두었다면 그 경로를 적는다.
+다음으로, 작성한 노드(예: `mynode`)의 소스 코드가 `src/mynode.cpp`임을 나타내는 한 줄을 추가한다. 그림 4와 달리 `nodes/mynode/mynode.cpp`에 두었다면 그 경로를 적는다.
 
 ```cmake
 add_executable(mynode src/mynode.cpp)
@@ -440,20 +435,13 @@ subs :
       cmd : rosrun turtlesim turtlesim_node
 ```
 
-YAML은 들여쓰기로 계층을 나타내므로, 탭 대신 공백을 쓰고 이웃한 항목과 들여쓰기를 정확히 맞추어야 한다. 파일을 고친 뒤 `runtime_manager` 패키지를 다시 빌드하고 Runtime Manager를 다시 실행한다.
+YAML은 들여쓰기로 계층을 나타내므로, 탭 대신 공백을 쓰고 이웃한 항목과 들여쓰기를 정확히 맞추어야 한다. 파일을 고친 뒤에는 작업 공간에서 `colcon build --packages-select runtime_manager`로 이 패키지만 다시 빌드하고, `source install/setup.bash`를 실행한 뒤 Runtime Manager를 다시 띄운다.
 
-```bash
-cd ~/autoware.ai
-colcon build --packages-select runtime_manager
-source install/setup.bash
-roslaunch runtime_manager runtime_manager.launch
-```
+![그림 6. Computing 탭에 추가한 Example과 TurtleSim 항목, TurtleSim을 켰을 때 열린 창](../../images/Week14_14-2_p16.png)
 
-![그림 7. Computing 탭에 추가한 Example과 TurtleSim 항목, TurtleSim을 켰을 때 열린 창](../../images/Week14_14-2_p16.png)
+*그림 6. Computing 탭에 추가한 Example과 TurtleSim 항목, TurtleSim을 켰을 때 열린 창*
 
-*그림 7. Computing 탭에 추가한 Example과 TurtleSim 항목, TurtleSim을 켰을 때 열린 창*
-
-그림 7의 왼쪽처럼 Computing 탭의 lattice_planner 아래에 Example과 TurtleSim 항목이 나타난다. TurtleSim은 `param`이 없으므로 `[app]` 버튼 없이 `[sys]` 버튼만 표시된다. 오른쪽처럼 TurtleSim의 체크 상자를 켜면 `cmd`의 `rosrun turtlesim turtlesim_node`가 실행되어 거북이 창이 열리고, 체크를 끄면 창이 닫힌다. 3절에서 만들 CAN 노드도 같은 방법으로 Runtime Manager에 추가할 수 있다.
+그림 6의 왼쪽처럼 Computing 탭의 lattice_planner 아래에 Example과 TurtleSim 항목이 나타난다. TurtleSim은 `param`이 없으므로 `[app]` 버튼 없이 `[sys]` 버튼만 표시된다. 오른쪽처럼 TurtleSim의 체크 상자를 켜면 `cmd`의 `rosrun turtlesim turtlesim_node`가 실행되어 거북이 창이 열리고, 체크를 끄면 창이 닫힌다. 3절에서 만들 CAN 노드도 같은 방법으로 Runtime Manager에 추가할 수 있다.
 
 ---
 
@@ -485,7 +473,7 @@ core_planning/
     └── package.xml
 ```
 
-*그림 8. 만든 can_mobility_test 패키지의 구조*
+*그림 7. 만든 can_mobility_test 패키지의 구조*
 
 ### 3.2 CMakeLists.txt와 package.xml 수정
 
@@ -577,7 +565,7 @@ flowchart LR
     E -- "CAN 버스 500 kbit/s" --> F["차량 제어기<br>(속도, 조향)"]
 ```
 
-*그림 9. can_mobility_test 노드의 두 스레드와 데이터 흐름*
+*그림 8. can_mobility_test 노드의 두 스레드와 데이터 흐름*
 
 두 부분을 스레드로 나누는 이유는 두 일의 주기가 다르기 때문이다. `/vehicle_cmd`는 Autoware가 정한 주기로 들어오지만, 차량의 제어기는 정해진 주기로 명령이 계속 들어오기를 기대한다. 송신 스레드가 수신과 무관하게 20 ms마다 가장 최근의 명령을 보내므로, 메시지가 늦게 오거나 잠시 끊겨도 CAN 명령의 주기는 일정하게 유지된다. 7주차에서 스레드마다 다른 주기로 토픽을 발행한 것과 같은 구조이다.
 
@@ -922,7 +910,7 @@ ID 0x103 (steering command), standard frame, DLC = 8
       +---------+---------+---------+---------+---------+---------+---------+---------+
 ```
 
-*그림 10. 속도 프레임과 조향 프레임의 바이트 구성*
+*그림 9. 속도 프레임과 조향 프레임의 바이트 구성*
 
 예를 들어 Autoware가 `linear_velocity = 5.0` m/s, `steering_angle = 0.1` rad를 계속 보내는 경우를 생각한다. 속도 프레임의 2번 바이트는 매번 18(`0x12`)이다. 조향 값은 필터 때문에 다음과 같이 서서히 바뀐다.
 

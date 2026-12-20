@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-20
 
 > **Learning Objectives:**
 > 1. Derive the kinematic bicycle model (yaw rate, sideslip angle, rates of change of position) with the law of sines under the assumption that the slip angles of the wheels are zero
@@ -10,7 +10,7 @@
 > 3. Explain why the kinematic and dynamic models are switched according to speed and how hysteresis prevents frequent switching
 > 4. Build a path tracking error model from the lateral offset and the relative heading angle, and derive the desired yaw rate and the steering angle by backstepping
 > 5. Design a state observer that estimates the sideslip angle from yaw rate measurements, and explain the observability condition
-> 6. Run a simulation from waypoint generation to path following with the wf_simulator of Autoware
+> 6. Explain the flow of simulating everything from waypoint generation to path following with the wf_simulator of Autoware, and the rule that replans the speed in curved sections
 
 ---
 
@@ -519,6 +519,8 @@ Figure 9 shows the tracking errors measured with RTK GPS on a straight road. The
 
 Both speeds meet the targets. At higher speed the maximum lateral distance error increases, but the heading angle error actually decreases. This agrees with the fact that the velocity component perpendicular to the path is about $V\Delta\psi$, so the relative heading angle needed to return to the path at a given lateral speed is smaller at higher speed.
 
+> **Supplement:** **Model predictive control (MPC).** The backstepping controller of this section computes the desired yaw rate and the steering angle directly from the current errors. **Model predictive control (MPC)** instead uses a vehicle model to simulate the future trajectory that results from the steering command, and finds the command that reduces costs such as the lateral error of that trajectory by solving a quadratic programming (QP) problem [9]. The lateral controller of the ROS 2-based Autoware Universe works this way; as the vehicle model it can use the kinematic bicycle model of Section 1 (the default, which includes a first-order steering delay) or a dynamic bicycle model that considers the slip angle, and by default it predicts 50 steps at intervals of 0.1 s. A longer prediction horizon helps tracking performance but raises the computational cost [9]. The control nodes of Autoware Universe are covered in Chapter 16.
+
 ---
 
 <br>
@@ -573,66 +575,31 @@ Figure 11 shows the simulation running. A yellow waypoint path runs over the lan
 
 ### 3.3 Loading the TF and the Maps
 
-Assume that Autoware.ai 1.14.0 has been built (Weeks 4-5) and that the Moriyama sample data of Week 9 has been extracted into `~/.autoware/data`. Launch the Runtime Manager as in Week 5.
+Assume that Autoware.ai 1.14.0 has been built (Weeks 4-5) and that the Moriyama sample data of Week 9 has been extracted into `~/.autoware/data`. After launching the Runtime Manager with the commands of Week 4, Section 6.3, select Velodyne as the Localizer in the Setup tab and enter in Baselink to Localizer where the LiDAR is mounted relative to the vehicle reference point (base_link). The values in this example are $x = 1.2$ m, $y = 0$, $z = 2$ m, and yaw, pitch, and roll all 0, meaning that the LiDAR is mounted straight, 1.2 m ahead of and 2 m above the reference point, and this transform is published as the TF between the `base_link` and `velodyne` frames.
 
-```bash
-cd ~/autoware.ai
-source install/setup.bash
-roslaunch runtime_manager runtime_manager.launch
-```
-
-**Step 1: Setup tab.** Select Velodyne as the Localizer, enter in Baselink to Localizer where the LiDAR is mounted relative to the vehicle reference point (base_link), and press the TF button.
-
-![Figure 12. TF setting between base_link and the LiDAR in the Setup tab](../../images/Week12_12-2_p13.png)
-
-*Figure 12. TF setting between base_link and the LiDAR in the Setup tab*
-
-The values in Figure 12 are $x = 1.2$ m, $y = 0$, $z = 2$ m, and yaw, pitch, and roll all 0, meaning that the LiDAR is mounted straight, 1.2 m ahead of and 2 m above the reference point. This transform is published as the TF between the `base_link` and `velodyne` frames. Vehicle Model and Vehicle Info are left empty in this example.
-
-**Step 2: Map tab.** Load the point cloud map, the vector map, and the TF of the map frame in order.
-
-![Figure 13. Loading the point cloud map, the vector map, and the TF in the Map tab](../../images/Week12_12-2_p14.png)
-
-*Figure 13. Loading the point cloud map, the vector map, and the TF in the Map tab*
-
-1. **Point Cloud:** With the Ref button, select all `.pcd` files in `~/.autoware/data/map/pointcloud_map/` and press the Point Cloud button.
-2. **Vector Map:** Select all `.csv` files in `~/.autoware/data/map/vector_map/` and press the Vector Map button.
-3. **TF:** Select `~/.autoware/data/tf/tf.launch` and press the TF button. This launch file publishes the static transforms of the map frames, such as the one between the `world` and `map` frames (the `/world_to_map` and `/map_to_mobility` nodes in Figure 20).
-4. Open RViz with the RViz button at the lower right.
+Then, as in Week 9, Section 4.3, load the point cloud map (the `.pcd` files in `pointcloud_map/`), the vector map (the `.csv` files in `vector_map/`), and the TF of the map frames (`tf.launch`) in order in the Map tab, and open RViz. `tf.launch` publishes the static transforms of the map frames, such as the one between the `world` and `map` frames (the `/world_to_map` and `/map_to_mobility` nodes in Figure 16).
 
 ### 3.4 Creating Waypoints
 
-Create a path on the lanes of the vector map. The procedure is the same as in Section 4.2 of Week 3.
+Create a path on the lanes of the vector map. The procedure is the same as in Section 4.2 of Week 3. Under Motion Planning and waypoint_maker in the Computing tab, open the [app] of waypoint_clicker, enter in `/waypoint_clicker/velocity` the speed to record in the waypoints (for example, 40 km/h) and in `/waypoint_clicker/output_file` the file to save (for example, `~/.autoware/lane_waypoint.csv`), and run it. Then, clicking the start point and the end point in turn among the lane points of the vector map (LANE nodes) shown in yellow with Publish Point in RViz creates a path that follows the lanes between the two points.
 
-1. Under Motion Planning and waypoint_maker in the Computing tab, open the [app] of waypoint_clicker.
-2. Enter in `/waypoint_clicker/velocity` the speed to record in the waypoints (for example, 40 km/h) and in `/waypoint_clicker/output_file` the file to save (for example, `~/.autoware/lane_waypoint.csv`), press OK, and check waypoint_clicker to run it.
-3. The lane points of the vector map (LANE nodes) are displayed in yellow in RViz.
-4. Choose Publish Point at the top of RViz and click the start point, then choose Publish Point again and click the end point; a path that follows the lanes is created between the two points.
+![Figure 12. A path (yellow) created by marking the start and end points with Publish Point in RViz](../../images/Week12_12-2_p17.png)
 
-![Figure 14. Running waypoint_clicker and setting the speed and output file](../../images/Week12_12-2_p15.png)
+*Figure 12. A path (yellow) created by marking the start and end points with Publish Point in RViz*
 
-*Figure 14. Running waypoint_clicker and setting the speed and output file*
-
-![Figure 15. A path (yellow) created by marking the start and end points with Publish Point in RViz](../../images/Week12_12-2_p17.png)
-
-*Figure 15. A path (yellow) created by marking the start and end points with Publish Point in RViz*
-
-waypoint_clicker receives `/clicked_point` published by RViz, finds a path that joins the clicked points along the lanes of the vector map (`/vector_map_info/lane`, `/vector_map_info/node`, `/vector_map_info/point`), and writes those points together with the specified speed to the output file [6]. In Figure 15, a path that passes the intersection and turns downward has been created.
+waypoint_clicker receives `/clicked_point` published by RViz, finds a path that joins the clicked points along the lanes of the vector map (`/vector_map_info/lane`, `/vector_map_info/node`, `/vector_map_info/point`), and writes those points together with the specified speed to the output file [6]. In Figure 12, a path that passes the intersection and turns downward has been created.
 
 ### 3.5 Loading Waypoints
 
-Load the created file so that the path planning nodes can use it.
+Load the created file so that the path planning nodes can use it. Uncheck waypoint_clicker, check load csv in the [app] of waypoint_loader under waypoint_maker, set multi_lane to the file `~/.autoware/lane_waypoint.csv` of Section 3.4, and run waypoint_loader.
 
-1. Uncheck waypoint_clicker and open the [app] of waypoint_loader under waypoint_maker.
-2. Check load csv, set multi_lane to the file `~/.autoware/lane_waypoint.csv` of Section 3.4, press OK, and check waypoint_loader.
+![Figure 13. waypoint_loader settings (left) and the contents of the waypoint file (right)](../../images/Week12_12-2_p18.png)
 
-![Figure 16. waypoint_loader settings (left) and the contents of the waypoint file (right)](../../images/Week12_12-2_p18.png)
+*Figure 13. waypoint_loader settings (left) and the contents of the waypoint file (right)*
 
-*Figure 16. waypoint_loader settings (left) and the contents of the waypoint file (right)*
+The right side of Figure 13 shows the waypoint file opened in a spreadsheet. Each row is one waypoint, and the columns are, in order, $x$, $y$, $z$ (m, map frame), yaw (rad), and speed (km/h). The first row has only four values without a speed; waypoint_loader determines the file format from the number of columns in the first row, and with four columns it reads the file in the "x, y, z, yaw, speed" format. The first row is used only for this check and is not read as a waypoint [6]. The speeds of the remaining rows are all 40, as set in waypoint_clicker.
 
-The right side of Figure 16 shows the waypoint file opened in a spreadsheet. Each row is one waypoint, and the columns are, in order, $x$, $y$, $z$ (m, map frame), yaw (rad), and speed (km/h). The first row has only four values without a speed; waypoint_loader determines the file format from the number of columns in the first row, and with four columns it reads the file in the "x, y, z, yaw, speed" format. The first row is used only for this check and is not read as a waypoint [6]. The speeds of the remaining rows are all 40, as set in waypoint_clicker.
-
-The values in the dialog are passed to waypoint_replanner on the `/config/waypoint_replanner` topic. Turning on replanning_mode makes waypoint_replanner replan the speeds of the loaded path. In this example it is off, so the items below are grayed out and inactive, and the speeds in the file are used as they are. The check boxes below choose the steps applied during replanning: resample mode rearranges the waypoints at the resample interval, replan curve mode applies the curve deceleration of the formula below, and overwrite velocity max mode overwrites the speeds of all waypoints with Vmax before the curve deceleration. In addition, replan endpoint mode slows the last few waypoints of the path to Vmin and sets the speeds of the final waypoints to 0 to stop the vehicle, and realtime_tuning_mode replans and publishes the path every time a value in the dialog changes [6]. In Figure 16, resample mode and replan endpoint mode are on, as by default.
+The values in the dialog are passed to waypoint_replanner on the `/config/waypoint_replanner` topic. Turning on replanning_mode makes waypoint_replanner replan the speeds of the loaded path. In this example it is off, so the items below are grayed out and inactive, and the speeds in the file are used as they are. The check boxes below choose the steps applied during replanning: resample mode rearranges the waypoints at the resample interval, replan curve mode applies the curve deceleration of the formula below, and overwrite velocity max mode overwrites the speeds of all waypoints with Vmax before the curve deceleration. In addition, replan endpoint mode slows the last few waypoints of the path to Vmin and sets the speeds of the final waypoints to 0 to stop the vehicle, and realtime_tuning_mode replans and publishes the path every time a value in the dialog changes [6]. In Figure 13, resample mode and replan endpoint mode are on, as by default.
 
 | Item | Example value | Meaning |
 |:-----|:-----|:-----|
@@ -658,22 +625,17 @@ For example, with the values in Table 9, the speed limit of a curve with radius 
 
 In a real vehicle, vel_pose_connect relays `/ndt_pose` and `/estimate_twist` from NDT matching (Week 9) to `/current_pose` and `/current_velocity`, and the path planning and path following nodes look only at these two topics. In simulation, this connection is cut and the output of the wf_simulator is used.
 
-1. Under autoware_connector in the Computing tab, open the [app] of vel_pose_connect, check that the source of `/current_pose` is `/ndt_pose` and the source of `/current_velocity` is `/estimate_twist`, and check Simulation Mode. Then check vel_pose_connect.
-2. Under gnss_localizer, open the [app] of nmea2tfpose, check Simulation Mode, and check nmea2tfpose.
+Under autoware_connector in the Computing tab, open the [app] of vel_pose_connect, check that the source of `/current_pose` is `/ndt_pose` and the source of `/current_velocity` is `/estimate_twist`, check Simulation Mode, and run it. Under gnss_localizer, also check Simulation Mode in the [app] of nmea2tfpose and run it.
 
-![Figure 17. Simulation Mode settings of nmea2tfpose (left) and vel_pose_connect (right)](../../images/Week12_12-2_p20.png)
+![Figure 14. Simulation Mode settings of nmea2tfpose (left) and vel_pose_connect (right)](../../images/Week12_12-2_p20.png)
 
-*Figure 17. Simulation Mode settings of nmea2tfpose (left) and vel_pose_connect (right)*
+*Figure 14. Simulation Mode settings of nmea2tfpose (left) and vel_pose_connect (right)*
 
-In Simulation Mode, vel_pose_connect switches to relaying `/sim_pose` and `/sim_velocity` instead of the NDT outputs [7]. Because the wf_simulator publishes `/current_pose` and `/current_velocity` directly, only the values of the simulator end up on these two topics. The Plane number of nmea2tfpose is the zone number of the Japanese plane rectangular coordinate system used to convert the latitude and longitude of GNSS into plane coordinates, with a default of 7 [5], [7]. Checking Simulation Mode disables this menu (the grayed-out 7 on the left of Figure 17) and switches to a setting for simulation that places the origin of the plane coordinates at latitude 0° and longitude 0° [8].
+In Simulation Mode, vel_pose_connect switches to relaying `/sim_pose` and `/sim_velocity` instead of the NDT outputs [7]. Because the wf_simulator publishes `/current_pose` and `/current_velocity` directly, only the values of the simulator end up on these two topics. The Plane number of nmea2tfpose is the zone number of the Japanese plane rectangular coordinate system used to convert the latitude and longitude of GNSS into plane coordinates, with a default of 7 [5], [7]. Checking Simulation Mode disables this menu (the grayed-out 7 on the left of Figure 14) and switches to a setting for simulation that places the origin of the plane coordinates at latitude 0° and longitude 0° [8].
 
 ### 3.7 Running Path Planning, Path Following, and the Simulator
 
 Check the following nodes in the Computing tab.
-
-![Figure 18. The Computing tab with the path planning and path following nodes and the wf_simulator running](../../images/Week12_12-2_p22.png)
-
-*Figure 18. The Computing tab with the path planning and path following nodes and the wf_simulator running*
 
 | Group | Nodes | Role |
 |:-----|:-----|:-----|
@@ -689,17 +651,17 @@ In the [app] of wf_simulator, Initialize Source sets where the initial position 
 
 ### 3.8 Checking the Results
 
-![Figure 19. RViz during the simulation: the yellow path labeled with the target speed of 40.0 km/h](../../images/Week12_12-3_p03.png)
+![Figure 15. RViz during the simulation: the yellow path labeled with the target speed of 40.0 km/h](../../images/Week12_12-3_p03.png)
 
-*Figure 19. RViz during the simulation: the yellow path labeled with the target speed of 40.0 km/h*
+*Figure 15. RViz during the simulation: the yellow path labeled with the target speed of 40.0 km/h*
 
-In Figure 19, the thick yellow line is the path to follow, and the numbers beside it are the target speed of the waypoints, 40.0 km/h. Turning on Vehicle Model, Next Waypoint Mark (the next target waypoint), PP Trajectory Mark (the arc computed by pure pursuit), and Detection Range (the obstacle detection range) in the Displays list of RViz shows the vehicle following the path together with the control process.
+In Figure 15, the thick yellow line is the path to follow, and the numbers beside it are the target speed of the waypoints, 40.0 km/h. Turning on Vehicle Model, Next Waypoint Mark (the next target waypoint), PP Trajectory Mark (the arc computed by pure pursuit), and Detection Range (the obstacle detection range) in the Displays list of RViz shows the vehicle following the path together with the control process.
 
-![Figure 20. The path planning, path following, and wf_simulator part of rqt_graph during the simulation](../../images/Week12_12-3_p05.png)
+![Figure 16. The path planning, path following, and wf_simulator part of rqt_graph during the simulation](../../images/Week12_12-3_p05.png)
 
-*Figure 20. The path planning, path following, and wf_simulator part of rqt_graph during the simulation*
+*Figure 16. The path planning, path following, and wf_simulator part of rqt_graph during the simulation*
 
-Opening the node graph with `rqt_graph` shows the flow of Figure 10 as actual connections, as in Figure 20. The `/wf_simulator` in the middle receives `/vehicle_cmd` and `/initialpose` and publishes `/current_pose`, `/current_velocity`, `/localizer_pose`, and `/tf`, and `/pure_pursuit` on the right receives `/final_waypoints` and the current position and speed and publishes the next target marker (`/next_target_mark`) and the arc marker (`/trajectory_circle_mark`). When `/twist_filter` and `/twist_gate` at the upper left filter and select the commands and send them out as `/vehicle_cmd`, the loop is closed. On the left of the graph, omitted from the figure, `/vector_map_loader` publishes topics under `/vector_map_info/` such as lanes, stop lines, and signals to many nodes, `/waypoint_loader` publishes `/based/lane_waypoints_raw`, and `/pose_relay` and `/vel_relay` started by vel_pose_connect also appear. If the simulation does not behave as intended, first look in this graph for a broken topic (for example, a node that does not receive `/current_pose`).
+Opening the node graph with `rqt_graph` shows the flow of Figure 10 as actual connections, as in Figure 16. The `/wf_simulator` in the middle receives `/vehicle_cmd` and `/initialpose` and publishes `/current_pose`, `/current_velocity`, `/localizer_pose`, and `/tf`, and `/pure_pursuit` on the right receives `/final_waypoints` and the current position and speed and publishes the next target marker (`/next_target_mark`) and the arc marker (`/trajectory_circle_mark`). When `/twist_filter` and `/twist_gate` at the upper left filter and select the commands and send them out as `/vehicle_cmd`, the loop is closed. On the left of the graph, omitted from the figure, `/vector_map_loader` publishes topics under `/vector_map_info/` such as lanes, stop lines, and signals to many nodes, `/waypoint_loader` publishes `/based/lane_waypoints_raw`, and `/pose_relay` and `/vel_relay` started by vel_pose_connect also appear. If the simulation does not behave as intended, first look in this graph for a broken topic (for example, a node that does not receive `/current_pose`).
 
 ---
 
@@ -831,3 +793,4 @@ Opening the node graph with `rqt_graph` shows the flow of Figure 10 as actual co
 6. Autoware Foundation, "core_planning: waypoint_maker," GitHub repository, Autoware.ai. https://github.com/Autoware-AI/core_planning
 7. Autoware Foundation, "core_perception: autoware_connector, gnss_localizer," GitHub repository, Autoware.ai. https://github.com/Autoware-AI/core_perception
 8. Autoware Foundation, "utilities: runtime_manager," GitHub repository, Autoware.ai. https://github.com/Autoware-AI/utilities
+9. Autoware Foundation, "MPC Lateral Controller," Autoware Universe Documentation. https://autowarefoundation.github.io/autoware_universe/main/control/autoware_mpc_lateral_controller/

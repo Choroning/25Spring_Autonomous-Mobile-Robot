@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-04
+> **최종 수정일:** 2026-12-20
 
 > **학습 목표:**
 > 1. 바퀴의 슬립각이 0이라는 가정 아래 사인 법칙으로 기구학적 자전거 모델(요레이트, 차체 슬립각, 위치의 변화율)을 유도할 수 있다
@@ -10,7 +10,7 @@
 > 3. 속도에 따라 기구학 모델과 동역학 모델을 바꾸어 쓰는 이유와 히스테리시스가 잦은 전환을 막는 원리를 설명할 수 있다
 > 4. 횡방향 이탈거리와 상대 헤딩각으로 경로 추종 오차 모델을 세우고, 백스테핑으로 원하는 요레이트와 조향각을 유도할 수 있다
 > 5. 요레이트 측정으로 차체 슬립각을 추정하는 상태 관측기를 설계하고 관측 가능 조건을 설명할 수 있다
-> 6. Autoware의 wf_simulator로 웨이포인트 생성부터 경로 추종까지의 시뮬레이션을 실행할 수 있다
+> 6. Autoware의 wf_simulator로 웨이포인트 생성부터 경로 추종까지 시뮬레이션하는 흐름과, 곡선 구간의 속도를 다시 계획하는 규칙을 설명할 수 있다
 
 ---
 
@@ -519,6 +519,8 @@ $\mathcal{O}$의 계수(rank)가 2, 즉 $a_{21} = (C_r l_r - C_f l_f)/I_{zz} \ne
 
 두 속도 모두 목표치를 만족한다. 속도가 높아지면 횡거리 오차의 최대값은 커지지만, 헤딩각 오차는 오히려 줄어든다. 이는 경로에 수직인 속도 성분이 약 $V\Delta\psi$이므로, 같은 횡방향 속도로 경로에 돌아오는 데 필요한 상대 헤딩각이 고속일수록 작다는 점과 들어맞는다.
 
+> **보충:** **모델 예측 제어(MPC).** 이 절의 백스테핑 제어기는 지금의 오차로 원하는 요레이트와 조향각을 바로 계산한다. **모델 예측 제어(MPC, model predictive control)** 는 차량 모델로 조향 명령에 따른 앞으로의 궤적을 모의하고, 그 궤적의 횡방향 오차 같은 비용을 줄이는 명령을 이차 계획(QP) 문제로 풀어 구한다 [9]. ROS 2 기반 Autoware Universe의 횡방향 제어기가 이 방식으로, 차량 모델로는 1절의 기구학적 자전거 모델(기본값이며 조향의 1차 지연을 포함한다)이나 슬립각을 고려한 동역학적 자전거 모델을 고를 수 있고, 기본값으로 0.1 s 간격의 50단계를 예측한다. 예측 구간을 길게 하면 추종 성능에 유리하지만 계산량이 늘어난다 [9]. Autoware Universe의 제어 노드는 16장에서 다룬다.
+
 ---
 
 <br>
@@ -573,66 +575,31 @@ wf_simulator가 발행하는 `/current_pose`와 `/current_velocity`는 pure_purs
 
 ### 3.3 TF와 지도 불러오기
 
-Autoware.ai 1.14.0이 빌드되어 있고(4\~5주차), 9주차의 Moriyama 샘플 데이터가 `~/.autoware/data`에 풀려 있다고 가정한다. 5주차의 방법으로 Runtime Manager를 띄운다.
+Autoware.ai 1.14.0이 빌드되어 있고(4\~5주차), 9주차의 Moriyama 샘플 데이터가 `~/.autoware/data`에 풀려 있다고 가정한다. 4주차 6.3절의 명령으로 Runtime Manager를 띄운 뒤, Setup 탭에서 Localizer로 Velodyne을 고르고 Baselink to Localizer에 LiDAR가 차량 기준점(base_link)에서 어디에 달려 있는지 입력한다. 이 예의 값은 $x = 1.2$ m, $y = 0$, $z = 2$ m, yaw, pitch, roll은 모두 0으로, LiDAR가 기준점보다 1.2 m 앞, 2 m 위에 똑바로 달려 있다는 뜻이며, 이 변환은 `base_link`와 `velodyne` 좌표계 사이의 TF로 발행된다.
 
-```bash
-cd ~/autoware.ai
-source install/setup.bash
-roslaunch runtime_manager runtime_manager.launch
-```
-
-**1단계: Setup 탭.** Localizer로 Velodyne을 고르고, Baselink to Localizer에 LiDAR가 차량 기준점(base_link)에서 어디에 달려 있는지 입력한 뒤 TF 버튼을 누른다.
-
-![그림 12. Setup 탭에서 base_link와 LiDAR 사이의 TF 설정](../../images/Week12_12-2_p13.png)
-
-*그림 12. Setup 탭에서 base_link와 LiDAR 사이의 TF 설정*
-
-그림 12의 값은 $x = 1.2$ m, $y = 0$, $z = 2$ m, yaw, pitch, roll은 모두 0으로, LiDAR가 기준점보다 1.2 m 앞, 2 m 위에 똑바로 달려 있다는 뜻이다. 이 변환은 `base_link`와 `velodyne` 좌표계 사이의 TF로 발행된다. Vehicle Model과 Vehicle Info는 이 예에서 비워 둔다.
-
-**2단계: Map 탭.** 포인트 클라우드 지도, 벡터 지도, 지도 좌표계의 TF를 차례로 불러온다.
-
-![그림 13. Map 탭에서 포인트 클라우드 지도, 벡터 지도, TF 불러오기](../../images/Week12_12-2_p14.png)
-
-*그림 13. Map 탭에서 포인트 클라우드 지도, 벡터 지도, TF 불러오기*
-
-1. **Point Cloud:** Ref 버튼으로 `~/.autoware/data/map/pointcloud_map/`의 `.pcd` 파일들을 모두 고르고 Point Cloud 버튼을 누른다.
-2. **Vector Map:** `~/.autoware/data/map/vector_map/`의 `.csv` 파일들을 모두 고르고 Vector Map 버튼을 누른다.
-3. **TF:** `~/.autoware/data/tf/tf.launch`를 고르고 TF 버튼을 누른다. 이 launch 파일은 `world`와 `map` 좌표계 사이의 변환 같은 지도 좌표계의 정적 변환을 발행한다(그림 20의 `/world_to_map`, `/map_to_mobility` 노드).
-4. 오른쪽 아래의 RViz 버튼으로 RViz를 연다.
+이어서 Map 탭에서 9주차 4.3절과 같이 포인트 클라우드 지도(`pointcloud_map/`의 `.pcd` 파일들), 벡터 지도(`vector_map/`의 `.csv` 파일들), 지도 좌표계의 TF(`tf.launch`)를 차례로 불러오고 RViz를 연다. `tf.launch`는 `world`와 `map` 좌표계 사이의 변환 같은 지도 좌표계의 정적 변환을 발행한다(그림 16의 `/world_to_map`, `/map_to_mobility` 노드).
 
 ### 3.4 웨이포인트 만들기
 
-벡터 지도의 차선 위에 경로를 만든다. 절차는 3주차 4.2절과 같다.
+벡터 지도의 차선 위에 경로를 만든다. 절차는 3주차 4.2절과 같다. Computing 탭의 Motion Planning, waypoint_maker 아래에서 waypoint_clicker의 [app]을 열어 `/waypoint_clicker/velocity`에 웨이포인트에 기록할 속도(예: 40 km/h)를, `/waypoint_clicker/output_file`에 저장할 파일(예: `~/.autoware/lane_waypoint.csv`)을 입력하고 실행한다. 그리고 RViz의 Publish Point로 노란색으로 표시된 차선 점(LANE 노드) 가운데 출발점과 끝점을 차례로 클릭하면 두 점 사이에 차선을 따르는 경로가 만들어진다.
 
-1. Computing 탭의 Motion Planning, waypoint_maker 아래에서 waypoint_clicker의 [app]을 연다.
-2. `/waypoint_clicker/velocity`에 웨이포인트에 기록할 속도(예: 40 km/h)를, `/waypoint_clicker/output_file`에 저장할 파일(예: `~/.autoware/lane_waypoint.csv`)을 입력하고 OK를 누른 뒤 waypoint_clicker를 체크하여 실행한다.
-3. RViz에 벡터 지도의 차선 점(LANE 노드)이 노란색으로 표시된다.
-4. RViz 위쪽의 Publish Point를 고르고 출발점을 클릭한 뒤, 다시 Publish Point를 고르고 끝점을 클릭하면 두 점 사이에 차선을 따르는 경로가 만들어진다.
+![그림 12. RViz에서 Publish Point로 출발점과 끝점을 찍어 만든 경로(노란색)](../../images/Week12_12-2_p17.png)
 
-![그림 14. waypoint_clicker 실행과 속도, 출력 파일 설정](../../images/Week12_12-2_p15.png)
+*그림 12. RViz에서 Publish Point로 출발점과 끝점을 찍어 만든 경로(노란색)*
 
-*그림 14. waypoint_clicker 실행과 속도, 출력 파일 설정*
-
-![그림 15. RViz에서 Publish Point로 출발점과 끝점을 찍어 만든 경로(노란색)](../../images/Week12_12-2_p17.png)
-
-*그림 15. RViz에서 Publish Point로 출발점과 끝점을 찍어 만든 경로(노란색)*
-
-waypoint_clicker는 RViz가 발행하는 `/clicked_point`를 받아, 벡터 지도의 차선(`/vector_map_info/lane`, `/vector_map_info/node`, `/vector_map_info/point`)을 따라 클릭한 점들을 잇는 경로를 찾고, 그 점들을 지정한 속도와 함께 출력 파일에 쓴다 [6]. 그림 15에서는 교차로를 지나 아래쪽으로 꺾이는 경로가 만들어졌다.
+waypoint_clicker는 RViz가 발행하는 `/clicked_point`를 받아, 벡터 지도의 차선(`/vector_map_info/lane`, `/vector_map_info/node`, `/vector_map_info/point`)을 따라 클릭한 점들을 잇는 경로를 찾고, 그 점들을 지정한 속도와 함께 출력 파일에 쓴다 [6]. 그림 12에서는 교차로를 지나 아래쪽으로 꺾이는 경로가 만들어졌다.
 
 ### 3.5 웨이포인트 불러오기
 
-만든 파일을 경로 계획 노드가 쓸 수 있도록 불러온다.
+만든 파일을 경로 계획 노드가 쓸 수 있도록 불러온다. waypoint_clicker의 체크를 해제하고, waypoint_maker 아래 waypoint_loader의 [app]에서 load csv를 체크하고 multi_lane에 3.4절의 파일 `~/.autoware/lane_waypoint.csv`를 지정한 뒤 waypoint_loader를 실행한다.
 
-1. waypoint_clicker의 체크를 해제하고, waypoint_maker 아래의 waypoint_loader에서 [app]을 연다.
-2. load csv를 체크하고 multi_lane에 3.4절의 파일 `~/.autoware/lane_waypoint.csv`를 지정한 뒤 OK를 누르고 waypoint_loader를 체크한다.
+![그림 13. waypoint_loader 설정(왼쪽)과 웨이포인트 파일의 내용(오른쪽)](../../images/Week12_12-2_p18.png)
 
-![그림 16. waypoint_loader 설정(왼쪽)과 웨이포인트 파일의 내용(오른쪽)](../../images/Week12_12-2_p18.png)
+*그림 13. waypoint_loader 설정(왼쪽)과 웨이포인트 파일의 내용(오른쪽)*
 
-*그림 16. waypoint_loader 설정(왼쪽)과 웨이포인트 파일의 내용(오른쪽)*
+그림 13의 오른쪽은 웨이포인트 파일을 스프레드시트로 연 모습이다. 한 줄이 웨이포인트 하나이고, 열은 차례로 $x$, $y$, $z$(m, 지도 좌표계), yaw(rad), 속도(km/h)이다. 첫 줄에는 속도 없이 네 값만 있는데, waypoint_loader는 첫 줄의 열 개수로 파일 형식을 판별하며 네 열이면 "x, y, z, yaw, 속도" 형식으로 읽는다. 첫 줄은 이 판별에만 쓰고 웨이포인트로 읽지 않는다 [6]. 나머지 줄의 속도는 모두 waypoint_clicker에서 정한 40이다.
 
-그림 16의 오른쪽은 웨이포인트 파일을 스프레드시트로 연 모습이다. 한 줄이 웨이포인트 하나이고, 열은 차례로 $x$, $y$, $z$(m, 지도 좌표계), yaw(rad), 속도(km/h)이다. 첫 줄에는 속도 없이 네 값만 있는데, waypoint_loader는 첫 줄의 열 개수로 파일 형식을 판별하며 네 열이면 "x, y, z, yaw, 속도" 형식으로 읽는다. 첫 줄은 이 판별에만 쓰고 웨이포인트로 읽지 않는다 [6]. 나머지 줄의 속도는 모두 waypoint_clicker에서 정한 40이다.
-
-대화 상자의 값은 `/config/waypoint_replanner` 토픽으로 waypoint_replanner에 전달된다. replanning_mode를 켜면 waypoint_replanner가 불러온 경로의 속도를 다시 계획한다. 이 예에서는 꺼져 있으므로 아래 항목들은 회색으로 비활성 상태이고, 파일의 속도가 그대로 쓰인다. 아래의 체크 상자는 다시 계획할 때 적용할 단계를 고른다. resample mode는 웨이포인트를 resample interval 간격으로 다시 배치하고, replan curve mode는 아래 식의 곡선 감속을 적용하며, overwrite velocity max mode는 곡선 감속에 앞서 모든 웨이포인트의 속도를 Vmax로 덮어쓴다. replan endpoint mode는 경로 끝의 몇 개 웨이포인트를 Vmin으로 감속하고 맨 끝 웨이포인트들의 속도를 0으로 두어 차량을 세우며, realtime_tuning_mode는 대화 상자의 값을 바꿀 때마다 경로를 다시 계획하여 발행한다 [6]. 그림 16에서는 기본값대로 resample mode와 replan endpoint mode가 켜져 있다.
+대화 상자의 값은 `/config/waypoint_replanner` 토픽으로 waypoint_replanner에 전달된다. replanning_mode를 켜면 waypoint_replanner가 불러온 경로의 속도를 다시 계획한다. 이 예에서는 꺼져 있으므로 아래 항목들은 회색으로 비활성 상태이고, 파일의 속도가 그대로 쓰인다. 아래의 체크 상자는 다시 계획할 때 적용할 단계를 고른다. resample mode는 웨이포인트를 resample interval 간격으로 다시 배치하고, replan curve mode는 아래 식의 곡선 감속을 적용하며, overwrite velocity max mode는 곡선 감속에 앞서 모든 웨이포인트의 속도를 Vmax로 덮어쓴다. replan endpoint mode는 경로 끝의 몇 개 웨이포인트를 Vmin으로 감속하고 맨 끝 웨이포인트들의 속도를 0으로 두어 차량을 세우며, realtime_tuning_mode는 대화 상자의 값을 바꿀 때마다 경로를 다시 계획하여 발행한다 [6]. 그림 13에서는 기본값대로 resample mode와 replan endpoint mode가 켜져 있다.
 
 | 항목 | 예시 값 | 뜻 |
 |:-----|:-----|:-----|
@@ -658,22 +625,17 @@ V(R) = V_{\max} - \frac{V_{\max} - V_{\min}}{R_{th} - R_{\min}}\left(R_{th} - R\
 
 실차에서는 NDT 매칭(9주차)이 낸 `/ndt_pose`와 `/estimate_twist`를 vel_pose_connect가 `/current_pose`와 `/current_velocity`로 이어 주고, 경로 계획과 경로 추종 노드는 이 두 토픽만 본다. 시뮬레이션에서는 이 연결을 끊고 wf_simulator의 출력을 쓴다.
 
-1. Computing 탭의 autoware_connector 아래 vel_pose_connect에서 [app]을 열고, `/current_pose`의 원본이 `/ndt_pose`, `/current_velocity`의 원본이 `/estimate_twist`로 되어 있는 것을 확인한 뒤 Simulation Mode를 체크한다. 그리고 vel_pose_connect를 체크한다.
-2. gnss_localizer 아래 nmea2tfpose에서 [app]을 열고 Simulation Mode를 체크한 뒤 nmea2tfpose를 체크한다.
+Computing 탭의 autoware_connector 아래 vel_pose_connect의 [app]에서 `/current_pose`의 원본이 `/ndt_pose`, `/current_velocity`의 원본이 `/estimate_twist`로 되어 있는 것을 확인하고 Simulation Mode를 체크한 뒤 실행한다. gnss_localizer 아래 nmea2tfpose도 [app]에서 Simulation Mode를 체크한 뒤 실행한다.
 
-![그림 17. nmea2tfpose(왼쪽)와 vel_pose_connect(오른쪽)의 Simulation Mode 설정](../../images/Week12_12-2_p20.png)
+![그림 14. nmea2tfpose(왼쪽)와 vel_pose_connect(오른쪽)의 Simulation Mode 설정](../../images/Week12_12-2_p20.png)
 
-*그림 17. nmea2tfpose(왼쪽)와 vel_pose_connect(오른쪽)의 Simulation Mode 설정*
+*그림 14. nmea2tfpose(왼쪽)와 vel_pose_connect(오른쪽)의 Simulation Mode 설정*
 
-Simulation Mode의 vel_pose_connect는 NDT의 출력 대신 `/sim_pose`와 `/sim_velocity`를 이어 주도록 바뀐다 [7]. wf_simulator가 `/current_pose`와 `/current_velocity`를 직접 발행하므로, 결과적으로 이 두 토픽에는 시뮬레이터의 값만 들어간다. nmea2tfpose의 Plane number는 GNSS의 위도와 경도를 평면 좌표로 바꿀 때 쓰는 일본 평면 직각 좌표계의 구역 번호로 기본값이 7이다 [5], [7]. Simulation Mode를 체크하면 이 메뉴가 비활성화되고(그림 17 왼쪽의 회색 7), 평면 좌표의 원점을 위도 0°, 경도 0°에 두는 시뮬레이션용 설정이 된다 [8].
+Simulation Mode의 vel_pose_connect는 NDT의 출력 대신 `/sim_pose`와 `/sim_velocity`를 이어 주도록 바뀐다 [7]. wf_simulator가 `/current_pose`와 `/current_velocity`를 직접 발행하므로, 결과적으로 이 두 토픽에는 시뮬레이터의 값만 들어간다. nmea2tfpose의 Plane number는 GNSS의 위도와 경도를 평면 좌표로 바꿀 때 쓰는 일본 평면 직각 좌표계의 구역 번호로 기본값이 7이다 [5], [7]. Simulation Mode를 체크하면 이 메뉴가 비활성화되고(그림 14 왼쪽의 회색 7), 평면 좌표의 원점을 위도 0°, 경도 0°에 두는 시뮬레이션용 설정이 된다 [8].
 
 ### 3.7 경로 계획, 경로 추종, 시뮬레이터 실행
 
 Computing 탭에서 다음 노드들을 체크한다.
-
-![그림 18. Computing 탭에서 경로 계획, 경로 추종 노드와 wf_simulator를 실행한 상태](../../images/Week12_12-2_p22.png)
-
-*그림 18. Computing 탭에서 경로 계획, 경로 추종 노드와 wf_simulator를 실행한 상태*
 
 | 분류 | 노드 | 역할 |
 |:-----|:-----|:-----|
@@ -689,17 +651,17 @@ wf_simulator의 [app]에서 초기 위치를 받을 곳을 정하는 Initialize 
 
 ### 3.8 실행 결과 확인
 
-![그림 19. 시뮬레이션 중의 RViz: 목표 속도 40.0 km/h가 표시된 노란색 경로](../../images/Week12_12-3_p03.png)
+![그림 15. 시뮬레이션 중의 RViz: 목표 속도 40.0 km/h가 표시된 노란색 경로](../../images/Week12_12-3_p03.png)
 
-*그림 19. 시뮬레이션 중의 RViz: 목표 속도 40.0 km/h가 표시된 노란색 경로*
+*그림 15. 시뮬레이션 중의 RViz: 목표 속도 40.0 km/h가 표시된 노란색 경로*
 
-그림 19에서 노란색 굵은 선은 따라갈 경로, 그 옆의 숫자는 웨이포인트의 목표 속도 40.0 km/h이다. RViz의 Displays 목록에서 Vehicle Model(차량 모델), Next Waypoint Mark(다음 목표 웨이포인트), PP Trajectory Mark(pure pursuit가 계산한 원호), Detection Range(장애물 탐지 범위)를 켜 두면 차량이 경로를 따라가는 모습과 제어 과정을 함께 볼 수 있다.
+그림 15에서 노란색 굵은 선은 따라갈 경로, 그 옆의 숫자는 웨이포인트의 목표 속도 40.0 km/h이다. RViz의 Displays 목록에서 Vehicle Model(차량 모델), Next Waypoint Mark(다음 목표 웨이포인트), PP Trajectory Mark(pure pursuit가 계산한 원호), Detection Range(장애물 탐지 범위)를 켜 두면 차량이 경로를 따라가는 모습과 제어 과정을 함께 볼 수 있다.
 
-![그림 20. 시뮬레이션 중의 rqt_graph 가운데 경로 계획, 경로 추종, wf_simulator 부분](../../images/Week12_12-3_p05.png)
+![그림 16. 시뮬레이션 중의 rqt_graph 가운데 경로 계획, 경로 추종, wf_simulator 부분](../../images/Week12_12-3_p05.png)
 
-*그림 20. 시뮬레이션 중의 rqt_graph 가운데 경로 계획, 경로 추종, wf_simulator 부분*
+*그림 16. 시뮬레이션 중의 rqt_graph 가운데 경로 계획, 경로 추종, wf_simulator 부분*
 
-`rqt_graph`로 노드 그래프를 열면 그림 20처럼 그림 10의 흐름을 실제 연결로 확인할 수 있다. 가운데의 `/wf_simulator`는 `/vehicle_cmd`와 `/initialpose`를 받아 `/current_pose`, `/current_velocity`, `/localizer_pose`, `/tf`를 발행하고, 오른쪽의 `/pure_pursuit`는 `/final_waypoints`와 현재 위치, 속도를 받아 다음 목표점 표시(`/next_target_mark`)와 원호 표시(`/trajectory_circle_mark`)를 발행한다. 왼쪽 위의 `/twist_filter`, `/twist_gate`가 명령을 거르고 골라 `/vehicle_cmd`로 내보내면 루프가 닫힌다. 그림에서 생략한 그래프의 왼쪽에는 `/vector_map_loader`가 `/vector_map_info/` 아래의 차선, 정지선, 신호 같은 토픽을 여러 노드에 발행하고, `/waypoint_loader`가 `/based/lane_waypoints_raw`를 발행하며, vel_pose_connect가 실행한 `/pose_relay`와 `/vel_relay`도 나타난다. 시뮬레이션이 원하는 대로 움직이지 않으면 이 그래프에서 끊어진 토픽(예: `/current_pose`를 받지 못하는 노드)을 먼저 찾는다.
+`rqt_graph`로 노드 그래프를 열면 그림 16처럼 그림 10의 흐름을 실제 연결로 확인할 수 있다. 가운데의 `/wf_simulator`는 `/vehicle_cmd`와 `/initialpose`를 받아 `/current_pose`, `/current_velocity`, `/localizer_pose`, `/tf`를 발행하고, 오른쪽의 `/pure_pursuit`는 `/final_waypoints`와 현재 위치, 속도를 받아 다음 목표점 표시(`/next_target_mark`)와 원호 표시(`/trajectory_circle_mark`)를 발행한다. 왼쪽 위의 `/twist_filter`, `/twist_gate`가 명령을 거르고 골라 `/vehicle_cmd`로 내보내면 루프가 닫힌다. 그림에서 생략한 그래프의 왼쪽에는 `/vector_map_loader`가 `/vector_map_info/` 아래의 차선, 정지선, 신호 같은 토픽을 여러 노드에 발행하고, `/waypoint_loader`가 `/based/lane_waypoints_raw`를 발행하며, vel_pose_connect가 실행한 `/pose_relay`와 `/vel_relay`도 나타난다. 시뮬레이션이 원하는 대로 움직이지 않으면 이 그래프에서 끊어진 토픽(예: `/current_pose`를 받지 못하는 노드)을 먼저 찾는다.
 
 ---
 
@@ -831,3 +793,4 @@ wf_simulator의 [app]에서 초기 위치를 받을 곳을 정하는 Initialize 
 6. Autoware Foundation, "core_planning: waypoint_maker," GitHub repository, Autoware.ai. https://github.com/Autoware-AI/core_planning
 7. Autoware Foundation, "core_perception: autoware_connector, gnss_localizer," GitHub repository, Autoware.ai. https://github.com/Autoware-AI/core_perception
 8. Autoware Foundation, "utilities: runtime_manager," GitHub repository, Autoware.ai. https://github.com/Autoware-AI/utilities
+9. Autoware Foundation, "MPC Lateral Controller," Autoware Universe Documentation. https://autowarefoundation.github.io/autoware_universe/main/control/autoware_mpc_lateral_controller/

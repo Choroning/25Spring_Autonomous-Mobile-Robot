@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-12-16
+> **Last Updated:** 2026-12-20
 
 > **Learning Objectives:**
 > 1. Classify mobile robots by locomotion (legs, wheels, combined wheels and legs, flight) and explain the features of real examples and recent trends
@@ -406,17 +406,7 @@ When choosing a distribution, consider the following.
 
 ROS Melodic is installed on Ubuntu 18.04 in the following order: register the ROS package repository and its signing key, install with `apt` the `ros-melodic-desktop-full` bundle, which includes ROS, rqt, RViz, Gazebo, and more, register `/opt/ros/melodic/setup.bash` in `.bashrc`, and initialize rosdep, which installs package dependencies automatically [27]. The commands for each step and the common errors are covered in Week 4, Section 3.
 
-After installation, create a catkin workspace in which to create and build one's own packages [28].
-
-```bash
-mkdir -p ~/catkin_ws/src     # create the workspace and its source folder
-cd ~/catkin_ws/
-catkin_make                  # build the empty workspace to create the build and devel folders
-source devel/setup.bash      # set environment variables so that ROS can find the workspace packages
-echo $ROS_PACKAGE_PATH       # success if it prints something like /home/<user>/catkin_ws/src:/opt/ros/melodic/share
-```
-
-The reason for sourcing `setup.bash` is to set environment variables such as the path where ROS commands look for packages (`ROS_PACKAGE_PATH`) and the address of the master (`ROS_MASTER_URI`) in the current shell. This setting applies to each terminal separately, so it must be repeated whenever a new terminal is opened, or registered in `.bashrc`. The network environment variables are covered in Week 4, Section 5.
+After installation, create a catkin workspace in which to create and build one's own packages (Week 5, Section 3.1) [28]. The reason for sourcing the `setup.bash` of ROS or of a workspace is to set environment variables such as the path where ROS commands look for packages (`ROS_PACKAGE_PATH`) and the address of the master (`ROS_MASTER_URI`) in the current shell. This setting applies to each terminal separately, so it must be repeated whenever a new terminal is opened, or registered in `.bashrc`. The network environment variables are covered in Week 4, Section 5.
 
 > **Caution:** The ROS wiki has a separate installation document for each distribution (for example, `kinetic/Installation/Ubuntu` for Kinetic and `melodic/Installation/Ubuntu` for Melodic). Kinetic is for Ubuntu 16.04, so on Ubuntu 18.04 the Melodic installation document must be followed. The `melodic` part of the installation commands must match the name of the distribution being installed, and installing a distribution that does not pair with the operating system fails to find the packages.
 
@@ -459,19 +449,7 @@ geometry_msgs/Vector3 angular
   float64 z
 ```
 
-Pressing the up arrow key makes `rostopic echo` print the following message. `turtle_teleop_key` multiplies by a default scale of 2.0, so the up and down keys set `linear.x` to $\pm 2.0$ and the left and right keys set `angular.z` to $\pm 2.0$. Because the turtle moves on a plane, it uses only the forward velocity (`linear.x`) and the rotational velocity about the vertical axis (`angular.z`).
-
-```text
-linear: 
-  x: 2.0
-  y: 0.0
-  z: 0.0
-angular: 
-  x: 0.0
-  y: 0.0
-  z: 0.0
----
-```
+Pressing the up arrow key makes `rostopic echo` print a message in which only `linear.x` is 2.0 and the other five values are 0. `turtle_teleop_key` multiplies by a default scale of 2.0, so the up and down keys set `linear.x` to $\pm 2.0$ and the left and right keys set `angular.z` to $\pm 2.0$. Because the turtle moves on a plane, it uses only the forward velocity (`linear.x`) and the rotational velocity about the vertical axis (`angular.z`).
 
 ---
 
@@ -559,6 +537,8 @@ sequenceDiagram
 *Table 10. Direction, protocol, and information of each step of the topic connection*
 
 > **Note:** In terms of the XMLRPC function names of the official documentation, step 2 is `registerSubscriber`, step 3 is `registerPublisher`, step 4 is `publisherUpdate`, in which the master calls node 2's XMLRPC server, and steps 5-6 are `requestTopic`, in which node 2 calls node 1's XMLRPC server, and its return value (`TCPROS`, host, port) [30]. Calling node 2 an XMLRPC client in step 2 refers to its role of calling the master and node 1; when the master calls, as in step 4, node 2's XMLRPC server receives the call. Also, if the order is reversed and the publisher is registered first, the master returns the list of existing publishers when the subscriber registers, so the subscriber goes directly to step 5 without the notification of step 4.
+
+> **Supplement:** **Connection setup in ROS 2.** ROS 2 has no master, so there is no registration with a master and no notification from it as in steps 1-4 above. When a node starts, it advertises its presence to the other nodes in the same domain (`ROS_DOMAIN_ID`), and the nodes that receive it respond with information about themselves so that the needed connections are made. Afterwards nodes keep advertising their presence periodically and also announce when they go offline, and only nodes with compatible QoS settings connect [31]. This discovery and transport are handled by the DDS middleware (Chapter 16).
 
 ### 3.4 Service Request and Response
 
@@ -806,3 +786,4 @@ sequenceDiagram
 28. ROS Wiki, "Installing and Configuring Your ROS Environment." https://wiki.ros.org/ROS/Tutorials/InstallingandConfiguringROSEnvironment
 29. ROS Wiki, "turtlesim." https://wiki.ros.org/turtlesim
 30. ROS Wiki, "ROS/Technical Overview." https://wiki.ros.org/ROS/Technical%20Overview
+31. Open Robotics, "Discovery," ROS 2 Documentation: Jazzy. https://docs.ros.org/en/jazzy/Concepts/Basic/About-Discovery.html

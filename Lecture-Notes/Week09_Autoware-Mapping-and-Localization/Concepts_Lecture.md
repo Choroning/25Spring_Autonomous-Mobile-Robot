@@ -2,10 +2,10 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-20
 
 > **Learning Objectives:**
-> 1. Prepare the Moriyama rosbag and map data, run the Autoware Quick Start demo, and explain the file organization of point cloud maps and vector maps
+> 1. Explain the flow of the Autoware Quick Start demo and the role of `/use_sim_time`, and describe the file organization of point cloud maps and vector maps
 > 2. Represent point clouds and 3D rigid-body transformations with homogeneous transformation matrices, and compose the transformations between the map, vehicle, and LiDAR frames
 > 3. Explain step by step how ndt_mapping filters, registers, and adds scans to the map, and interpret its parameters and runtime output
 > 4. Compute how a voxel grid filter downsamples a point cloud, and explain how the leaf size affects registration
@@ -57,29 +57,11 @@
 
 ### 1.1 Purpose and Procedure of the Demo
 
-**Autoware Quick Start** is a demo that runs the main functions of Autoware at once using only prerecorded sensor data and a map. When LiDAR and GNSS data recorded in a rosbag are played back, the Autoware nodes behave exactly as they would with data from real sensors, so the flow of map loading, localization, perception, and path planning can be examined without a vehicle or sensors (the principle of rosbag and the functional organization of Autoware were covered in Week 2). The demo proceeds in the following order.
-
-1. Store the rosbag data and the map data.
-2. Launch the Autoware Runtime Manager.
-3. Load the rosbag data.
-4. Launch RViz and apply the display configuration.
-5. Load the point cloud map.
-6. Run the demo using the sensing data.
+**Autoware Quick Start** is a demo that runs the main functions of Autoware at once using only prerecorded sensor data and a map. When LiDAR and GNSS data recorded in a rosbag are played back, the Autoware nodes behave exactly as they would with data from real sensors, so the flow of map loading, localization, perception, and path planning can be examined without a vehicle or sensors (the principle of rosbag and the functional organization of Autoware were covered in Week 2). The demo proceeds by preparing the data, launching the Runtime Manager and loading the rosbag, setting up RViz, loading the map, and running the demo with the sensing data.
 
 ### 1.2 Preparing the rosbag and Map Data
 
-The demo needs two archive files. `sample_moriyama_150324.tar.gz` contains a rosbag file recorded while driving, and `sample_moriyama_data.tar.gz` contains a point cloud map, a vector map, and coordinate transformation settings. Both are real sensor data obtained while driving near Nagoya University in Japan, together with the map of that area. Extract the downloaded files into the `.autoware` directory under the home directory with the following commands.
-
-```bash
-cd ~                                        # move to the home directory
-mkdir .autoware                             # create a hidden directory for the demo data
-cd .autoware
-cp ~/Downloads/sample_moriyama_* .          # copy the two downloaded archives here
-tar zxfv sample_moriyama_150324.tar.gz      # extract the rosbag file
-tar zxfv sample_moriyama_data.tar.gz        # extract the map and TF settings
-```
-
-Among the options of `tar`, `z` means the file is compressed with gzip, `x` means extract the archive, `f` means operate on the file whose name follows, and `v` means print the name of each extracted file. The data is placed in `~/.autoware` because the demo launch files and settings are written to point to the map and TF files under this path. If the data were placed elsewhere, every path in the settings would have to be edited.
+The demo needs two archive files. `sample_moriyama_150324.tar.gz` contains a rosbag file recorded while driving, and `sample_moriyama_data.tar.gz` contains a point cloud map, a vector map, and coordinate transformation settings. Both are real sensor data obtained while driving near Nagoya University in Japan, together with the map of that area. The downloaded files are extracted with `tar zxfv` into the `.autoware` directory under the home directory. The demo launch files and settings are written to point to the map and TF files under this path, so placing the data elsewhere would require editing every path in the settings.
 
 > **Note:** Files and directories whose names start with a dot (`.`) are treated as hidden in Linux and are not shown by default in the file manager or by `ls`. In the Ubuntu file manager, Ctrl+H toggles hidden items, and in a terminal `ls -a` lists all items.
 
@@ -111,78 +93,21 @@ Autoware uses two kinds of maps.
 
 The `pointcloud_map` directory contains many PCD files whose names differ only in the last two numbers, such as `bin_Laser-00147_-00846.pcd` and `bin_Laser-00147_-00847.pcd`. A map of a wide area stored in a single file would be very large, so the area is divided into regions of fixed size (tiles) and each region is stored in its own file; the two numbers indicate the position of the region. For localization, all these files are loaded and merged into one map (Section 4.3).
 
-The CSV files in the `vector_map` directory form a vector map in the ADAS map format. The roles of the points referenced by all elements (`point.csv`), vectors (`vector.csv`), lines (`line.csv`), areas (`area.csv`), lane segments (`lane.csv`, `node.csv`, `dtlane.csv`), stop lines (`stopline.csv`), crosswalks (`crosswalk.csv`), traffic lights (`signaldata.csv`), and the index (`idx.csv`) were covered in Week 2, Section 3.5. The demo data also contains the following road-facility files.
-
-| File | Road element |
-|:-----|:-----|
-| `whiteline.csv` | White lane lines painted on the road surface |
-| `roadedge.csv`, `curb.csv`, `gutter.csv` | Road edges, curbs, and gutters |
-| `road_surface_mark.csv`, `zebrazone.csv` | Road surface markings such as arrows, and hatched zones |
-| `roadsign.csv` | Road signs |
-| `pole.csv`, `poledata.csv`, `utilitypole.csv`, `streetlight.csv` | Poles, utility poles, and street lights |
-
-*Table 2. Road-facility files in the demo vector map*
+The CSV files in the `vector_map` directory form a vector map in the ADAS map format. The roles of the points referenced by all elements (`point.csv`), vectors (`vector.csv`), lines (`line.csv`), areas (`area.csv`), lane segments (`lane.csv`, `node.csv`, `dtlane.csv`), stop lines (`stopline.csv`), crosswalks (`crosswalk.csv`), traffic lights (`signaldata.csv`), and the index (`idx.csv`) were covered in Week 2, Section 3.5. The demo data also contains road-facility files such as white lane lines (`whiteline.csv`), curbs (`curb.csv`), road surface markings (`road_surface_mark.csv`), road signs (`roadsign.csv`), and utility poles (`utilitypole.csv`).
 
 ### 1.4 Launching the Runtime Manager and Loading the rosbag
 
-The **Runtime Manager** is a graphical tool that launches and configures Autoware nodes through tabs and buttons (see Week 2). Launch it in a new terminal with the following commands.
+The **Runtime Manager** is a graphical tool that launches and configures Autoware nodes through tabs and buttons (see Week 2). After launching it with the commands of Week 4, Section 6.3, choose `~/.autoware/sample_moriyama_150324.bag` with the Ref button in the Simulation tab (if `.autoware` is not visible in the file dialog, right-click an empty area and enable Show Hidden Files), set Start Time to 140 so that playback starts 140 seconds after the start of the recording, and then press Play and Pause right away.
 
-```bash
-cd autoware.ai                                     # move to the Autoware workspace
-source install/setup.bash                          # apply the built packages' environment to this shell
-roslaunch runtime_manager runtime_manager.launch   # launch the Runtime Manager
-```
+There is a reason for pressing Play once and then pausing. When playback starts, the ROS parameter `/use_sim_time` becomes `true` and the times recorded in the bag are published on the `/clock` topic, so nodes launched afterward run on the time of the bag rather than the current time of the computer. Pausing at the same time keeps the sensor data from flowing past before the map and localization nodes are ready.
 
-`source install/setup.bash` sets environment variables such as paths in the current shell so that ROS can find the packages in the `install` directory where the build results are. It must be run again in every new terminal. `roslaunch` also starts the ROS master if it is not already running.
-
-When the Runtime Manager appears, load the rosbag in the following order.
-
-1. **Select the rosbag file.** In the Simulation tab, press the Ref button and choose `~/.autoware/sample_moriyama_150324.bag`. If `.autoware` is not visible in the file dialog, right-click an empty area of the dialog and enable Show Hidden Files.
-2. **Set the playback start time.** Set Start Time to 140. Playback then starts not at the beginning of the bag but 140 seconds after the start of the recording.
-3. **Play and pause immediately.** Press Play and then press Pause right away.
-
-There is a reason for pressing Play once and then pausing in step 3. When playback starts, the ROS parameter `/use_sim_time` becomes `true` and the times recorded in the bag are published on the `/clock` topic, so nodes launched afterward run on the time of the bag rather than the current time of the computer. Pausing at the same time keeps the sensor data from flowing past before the map and localization nodes are ready.
-
-The Simulation tab shows the information of the loaded bag as follows.
-
-```text
-path:        /home/mobility/.autoware/sample_moriyama_150324.bag
-version:     2.0
-duration:    7:59s (479s)
-start:       Mar 24 2015 09:40:50.33 (1427157650.33)
-end:         Mar 24 2015 09:48:49.50 (1427158129.50)
-size:        7.9 GB
-messages:    16768
-compression: none [4788/4788 chunks]
-types:       nmea_msgs/Sentence      [9f221efc5f4b3bac7ce4af102b32308b]
-             sensor_msgs/PointCloud2 [1158d486dd51d683ce2f1be655c3c181]
-topics:      /nmea_sentence   11980 msgs    : nmea_msgs/Sentence
-             /points_raw       4788 msgs    : sensor_msgs/PointCloud2
-```
-
-This information tells us the nature of the data.
-
-- **Recording time:** The data was recorded for 479 seconds (7 minutes 59 seconds) on March 24, 2015. The number in parentheses is the time in seconds counted from 1970-01-01 00:00 (UTC) (Unix time), and the date and time before it express that time in the time zone of the computer that printed the bag information. The output above uses UTC+9, so in Coordinated Universal Time the recording ran from 00:40:50 to 00:48:49; Japan, where the data was recorded, also uses UTC+9, so the data was recorded from 9:40 to 9:48 in the morning local time.
-- **Topics:** There are only two, the NMEA sentences of the GNSS receiver `/nmea_sentence` and the LiDAR point clouds `/points_raw`. The message counts add up to 11980 + 4788 = 16768, the total number of messages.
-- **LiDAR rate:** Since 4788 / 479 ≈ 10.0, the LiDAR produces about 10 scans per second.
-- **Size of one scan:** Dividing 7.9 GB by 4788 scans gives about 1.65 MB per scan. NMEA sentences are short text, so almost all of the bag consists of LiDAR data. Processing such large data at every scan requires downsampling to reduce the number of points (Section 4.5).
+The bag information shown in the Simulation tab (479 s recorded on March 24, 2015, the two topics `/nmea_sentence` from the GNSS and `/points_raw` from the LiDAR, a LiDAR rate of about 10 Hz, and a size of 7.9 GB) and its interpretation were covered in Week 2, Section 1.4. Each scan exceeds 1 MB, so processing every scan requires downsampling that reduces the number of points (Section 4.5).
 
 ### 1.5 RViz Configuration and Running the Quick Start
 
-**RViz** is the 3D visualization tool of ROS; which topics to show with which colors and sizes (the Display list) and the viewpoint (View) can be saved in and loaded from a `.rviz` configuration file. Apply the demo configuration file in the following order.
+**RViz** is the 3D visualization tool of ROS; which topics to show with which colors and sizes (the Display list) and the viewpoint (View) can be saved in and loaded from a `.rviz` configuration file. Launch RViz with the RViz button at the lower right of the Runtime Manager, and open the demo configuration file `autoware.ai/src/autoware/documentation/autoware_quickstart_examples/launch/rosbag_demo/default.rviz` with Open Config in the File menu.
 
-1. Press the RViz button at the lower right of the Runtime Manager to launch RViz.
-2. Choose Open Config from the File menu of RViz and open the following file.
-
-```text
-autoware.ai/src/autoware/documentation/autoware_quickstart_examples/launch/rosbag_demo/default.rviz
-```
-
-Next, specify the launch file of each stage in the Quick Start tab. A launch file is an XML script that runs several nodes and their parameters at once, and the demo files are already written in the following directory.
-
-```text
-autoware.ai/src/autoware/documentation/autoware_quickstart_examples/launch/rosbag_demo/
-```
+Next, specify the launch file of each stage in the Quick Start tab. A launch file is an XML script that runs several nodes and their parameters at once, and the demo files are already written in the same `rosbag_demo` directory.
 
 ![Figure 2. The Quick Start tab with the launch file of each stage specified](../../images/Week09_9-1_p08.png)
 
@@ -197,7 +122,7 @@ autoware.ai/src/autoware/documentation/autoware_quickstart_examples/launch/rosba
 | Mission Planning | `my_mission_planning.launch` | Runs nodes that build the global route to the destination from waypoints and lane information (lane_navi, lane_rule, lane_stop, and so on) |
 | Motion Planning | `my_motion_planning.launch` | Runs obstacle avoidance, speed setting, and path following nodes (velocity_set, pure_pursuit, and so on) |
 
-*Table 3. Buttons and launch files of the Quick Start tab*
+*Table 2. Buttons and launch files of the Quick Start tab*
 
 After a file is specified with the Ref button of each row, pressing the button runs that launch file, and a running button changes color like the Map button in Figure 2. This order is the same as the order in which data flows (map and sensors → localization → perception → path planning). Finally, return to the Simulation tab, release the Pause, and check that the map appears in RViz.
 
@@ -230,7 +155,7 @@ In ROS, point clouds are exchanged as `sensor_msgs/PointCloud2` messages [2]. Th
 | `data` | Byte array concatenating the values of all points |
 | `is_dense` | True if no point has a missing value (NaN) |
 
-*Table 4. Main fields of the `sensor_msgs/PointCloud2` message*
+*Table 3. Main fields of the `sensor_msgs/PointCloud2` message*
 
 If each point stores $x, y, z$, and intensity as 4-byte floats, one point takes at least 16 bytes (padding for alignment may be added depending on the implementation). Since one scan was about 1.65 MB in Section 1.4, a scan contains tens of thousands of points.
 
@@ -293,7 +218,7 @@ An autonomous driving system has several **coordinate frames**. The same point h
 | `velodyne` (localizer) | Center of the LiDAR | Coordinates of the scans measured by the LiDAR |
 | `gps` | Position of the GNSS antenna | Position obtained by GNSS |
 
-*Table 5. Main coordinate frames used in Autoware*
+*Table 4. Main coordinate frames used in Autoware*
 
 The transformation that converts a point in frame $B$ into a point in frame $A$ is denoted $`T^{A}_{B}`$. $`T^{A}_{B}`$ is also the pose of $B$ seen from $A$. The map coordinates of a point $\mathbf{p}^{\text{lidar}}$ measured by the LiDAR are then obtained by moving it in the order LiDAR → vehicle → map.
 
@@ -518,7 +443,7 @@ Pressing [app] next to `ndt_mapping` in the Computing tab opens the parameter wi
 | Maximum Scan Range | 200 | Distance above which points are discarded (m) |
 | Minimum Add Scan Shift | 1 | Minimum distance moved before a scan is added to the map (m) |
 
-*Table 6. Parameters of ndt_mapping*
+*Table 5. Parameters of ndt_mapping*
 
 Resolution, Step Size, Transformation Epsilon, and Maximum Iterations are the same as the NDT registration parameters of Week 3, Section 2.5, and the other four are used in the processing steps of Section 3.5. Resolution and Leaf Size are both lengths that divide space into cubes, but their roles differ. Resolution is the size of the cells in which normal distributions are built on the map side, and Leaf Size is the size of the cells in which points are reduced on the scan side. Setting the two equal (1 m) as in the example makes one representative scan point roughly correspond to one map cell.
 
@@ -587,7 +512,7 @@ shift: 0.0316652
 | shift | 0.0316652 | Horizontal distance moved since a scan was last added (m) |
 | (Processed/Input) | (55 / 55) | Counts kept by `queue_counter` of processed scans (number of `/ndt_map` messages) and received scans (`/points_raw`). All 55 received scans have been processed |
 
-*Table 7. Interpretation of the ndt_mapping output*
+*Table 6. Interpretation of the ndt_mapping output*
 
 The following can be read from this output.
 
@@ -619,7 +544,7 @@ NDT mapping registers each scan to the map built up to the previous scan, so the
 
 **Worked example: position error caused by an orientation error.** Suppose the orientation of the map is off by 0.1° at some point. Since $0.1° = 0.1 \times \pi / 180 \approx 0.001745$ rad, the map at a place 500 m farther on deviates sideways by about $500 \times 0.001745 \approx 0.87$ m. Considering that a lane is a little over 3 m wide, this is not negligible.
 
-A typical symptom of drift is that after one lap around a wide loop road back to the start, the beginning and end of the map do not line up, so the same building appears twice. The remedy is **loop closure**. When the system recognizes that it has returned to a place it already passed, it adds the constraint that the two poses are at the same place, places the poses of all scans as graph nodes and the relative transformations between scans as edges, and recomputes all poses together so that the total error is minimized. This approach is called **graph-based SLAM** [8]. Autoware's `ndt_mapping` does not perform loop closure, so when building a map of a wide area, drift is reduced in the following ways.
+A typical symptom of drift is that after one lap around a wide loop road back to the start, the beginning and end of the map do not line up, so the same building appears twice. The remedy is **loop closure**. When the system recognizes that it has returned to a place it already passed, it adds the constraint that the two poses are at the same place, places the poses of all scans as graph nodes and the relative transformations between scans as edges, and recomputes all poses together so that the total error is minimized. This approach is called **graph-based SLAM** [8], and SLAM from the viewpoint of probabilistic state estimation is covered in Chapter 15, Section 8. Autoware's `ndt_mapping` does not perform loop closure, so when building a map of a wide area, drift is reduced in the following ways.
 
 - Drive smoothly at a constant speed so that the initial guess is accurate (Section 3.5).
 - Drive along routes where environments with enough points and distinct shapes (buildings, walls) remain visible. In places with monotonous shapes, such as wide open lots or long tunnels, registration slips easily.
@@ -634,32 +559,19 @@ A typical symptom of drift is that after one lap around a wide loop road back to
 
 ### 4.1 Procedure for Localization
 
-**NDT matching** is a localization method that finds the vehicle pose by registering the current scan to a prebuilt point cloud map with NDT. Its principle and the parameters of `ndt_matching` were covered in Week 3, Sections 2 and 3, so this section goes step by step through running localization directly with the Moriyama data of the Quick Start. The procedure is as follows.
-
-1. Load the rosbag data.
-2. Run the Simulation.
-3. Run the map, TF, and LiDAR nodes.
-4. Run the voxel_grid_filter node.
-5. Run the nmea2tfpose node.
-6. Run NDT matching.
+**NDT matching** is a localization method that finds the vehicle pose by registering the current scan to a prebuilt point cloud map with NDT. Its principle and the parameters of `ndt_matching` were covered in Week 3, Sections 2 and 3, so this section goes step by step through running localization directly with the Moriyama data of the Quick Start. The procedure consists of loading and playing the rosbag, launching the map, TF, and LiDAR nodes, and running voxel_grid_filter, nmea2tfpose, and NDT matching.
 
 ### 4.2 Loading the rosbag
 
-In the same way as in Section 1.4, specify the Moriyama bag file in the Simulation tab, set Start Time to 140, and play it.
-
-![Figure 15. Playing the Moriyama bag file from the 140-second point in the Simulation tab](../../images/Week09_9-3_p04.png)
-
-*Figure 15. Playing the Moriyama bag file from the 140-second point in the Simulation tab*
-
-In Figure 15, the progress bar shows Playing... 41%, and the two numbers on the right (139, 339) give, in seconds, the time elapsed since playback started and the total time to play, with 139 / 339 ≈ 41%. Playback runs from the 140-second point to the end of the bag (479 seconds), so the total is about 339 seconds. As seen in Section 1.4, this bag contains only `/points_raw` and `/nmea_sentence`, so localization relies on two sensors, the LiDAR and GNSS.
+In the same way as in Section 1.4, specify the Moriyama bag file in the Simulation tab, set Start Time to 140, and play it. Playback runs for about 339 seconds, from the 140-second point to the end of the bag (479 seconds), and this bag contains only `/points_raw` and `/nmea_sentence`, so localization relies on two sensors, the LiDAR and GNSS.
 
 ### 4.3 Loading the Map and TF
 
 In the Map tab, load the map used for localization and the relations of the map frames.
 
-![Figure 16. Loading the point cloud map, vector map, and TF in the Map tab](../../images/Week09_9-3_p05.png)
+![Figure 15. Loading the point cloud map, vector map, and TF in the Map tab](../../images/Week09_9-3_p05.png)
 
-*Figure 16. Loading the point cloud map, vector map, and TF in the Map tab*
+*Figure 15. Loading the point cloud map, vector map, and TF in the Map tab*
 
 1. **Point Cloud.** Choose all PCD files in `~/.autoware/data/map/pointcloud_map/` with the Ref button and press the Point Cloud button. The path field shows the chosen files joined by commas, and loading is complete when the progress bar reads Loading... 100% and OK. The `points_map_loader` node then runs and publishes the map merging all tiles on `/points_map`. Auto Update and the selection box next to it (1x1) select and load only the tiles around the vehicle; they are not used in the example.
 2. **Vector Map.** Choose all CSV files in `~/.autoware/data/map/vector_map/` and press the Vector Map button.
@@ -669,9 +581,9 @@ Map Tools > PCD Filter at the bottom is a tool that reduces a PCD file with a vo
 
 Next, set the relation between the vehicle and the LiDAR in the Setup tab.
 
-![Figure 17. Entering the LiDAR mounting position in Baselink to Localizer of the Setup tab](../../images/Week09_9-3_p06.png)
+![Figure 16. Entering the LiDAR mounting position in Baselink to Localizer of the Setup tab](../../images/Week09_9-3_p06.png)
 
-*Figure 17. Entering the LiDAR mounting position in Baselink to Localizer of the Setup tab*
+*Figure 16. Entering the LiDAR mounting position in Baselink to Localizer of the Setup tab*
 
 Choose Velodyne as the Localizer, enter $x = 1.2$, $y = 0$, $z = 2$, yaw $= 0$, pitch $= 0$, and roll $= 0$ in Baselink to Localizer, and press the TF button. Names such as `rosparam : tf_x` above each field mean that the value is stored as the ROS parameter `tf_x` and so on. These values are $`T^{\text{base}}_{\text{lidar}}`$ of Section 2.3 and mean that the LiDAR is mounted 1.2 m ahead of and 2 m above the vehicle reference point without rotation. Vehicle Model and Vehicle Info are fields that load the vehicle model drawn in RViz and the vehicle's dimension information, and they are not needed for localization itself.
 
@@ -679,9 +591,9 @@ Choose Velodyne as the Localizer, enter $x = 1.2$, $y = 0$, $z = 2$, yaw $= 0$, 
 
 In the Sensing tab, run the LiDAR node and the downsampling filter.
 
-![Figure 18. Selecting Velodyne HDL-32E and voxel_grid_filter in the Sensing tab](../../images/Week09_9-3_p07.png)
+![Figure 17. Selecting Velodyne HDL-32E and voxel_grid_filter in the Sensing tab](../../images/Week09_9-3_p07.png)
 
-*Figure 18. Selecting Velodyne HDL-32E and voxel_grid_filter in the Sensing tab*
+*Figure 17. Selecting Velodyne HDL-32E and voxel_grid_filter in the Sensing tab*
 
 Check Velodyne HDL-32E in the LIDARs list, and check `voxel_grid_filter` under Points Downsampler. Points Downsampler has four filters that reduce points in different ways [7].
 
@@ -692,15 +604,15 @@ Check Velodyne HDL-32E in the LIDARs list, and check `voxel_grid_filter` under P
 | `distance_filter` | Selects a given number (sample_num) of points with distance-based weights |
 | `random_filter` | Selects points at regular intervals until a given number (sample_num) is reached |
 
-*Table 8. Filters of Points Downsampler*
+*Table 7. Filters of Points Downsampler*
 
 The output topic of `voxel_grid_filter`, `/filtered_points`, becomes the input of `ndt_matching`. In the filter's [app] window, the side length of a voxel, Voxel Leaf Size (default 2.0 m), and Measurement Range, beyond which points are discarded, are set. In the Autoware implementation, a Leaf Size smaller than 0.1 m disables downsampling and passes the points through unchanged.
 
 ### 4.5 Principle of the Voxel Grid Filter
 
-![Figure 19. Operation of a voxel grid filter: (a) dividing space into voxels, (b) points in one voxel, (c) a single centroid representing the points](../../images/Week09_9-3_p08.png)
+![Figure 18. Operation of a voxel grid filter: (a) dividing space into voxels, (b) points in one voxel, (c) a single centroid representing the points](../../images/Week09_9-3_p08.png)
 
-*Figure 19. Operation of a voxel grid filter: (a) dividing space into voxels, (b) points in one voxel, (c) a single centroid representing the points*
+*Figure 18. Operation of a voxel grid filter: (a) dividing space into voxels, (b) points in one voxel, (c) a single centroid representing the points*
 
 A **voxel grid filter** works as shown in Figure 19 [9], [10]. (a) Space is divided into cubic voxels of side length $l$ (the leaf size). (b) Each point is assigned to a voxel. (c) In each voxel, the points are replaced by their single centroid. The index of the voxel containing a point $\mathbf{p} = (x, y, z)$ is the three integers obtained by dividing each coordinate by $l$ and rounding down.
 
@@ -722,7 +634,7 @@ $V_{ijk}$ is the set of points in the voxel with index $(i, j, k)$, and $\vert V
 | $`\mathbf{p}_5`$ | $(1.8, 0.9, 0.6)$ | $(1, 0, 0)$ |
 | $`\mathbf{p}_6`$ | $(2.5, 2.5, 0.5)$ | $(2, 2, 0)$ |
 
-*Table 9. Voxel indices of the six points*
+*Table 8. Voxel indices of the six points*
 
 - Voxel $(0, 0, 0)$ holds three points, so its centroid is $\left( \frac{0.2 + 0.6 + 0.4}{3}, \frac{0.3 + 0.1 + 0.8}{3}, \frac{0.1 + 0.4 + 0.7}{3} \right) = (0.4, 0.4, 0.4)$.
 - Voxel $(1, 0, 0)$ holds two points, so its centroid is $\left( \frac{1.2 + 1.8}{2}, \frac{0.5 + 0.9}{2}, \frac{0.2 + 0.6}{2} \right) = (1.5, 0.7, 0.4)$.
@@ -740,9 +652,9 @@ Downsampling affects localization as follows.
 
 In the Computing tab, run the GNSS position conversion node and the NDT matching node.
 
-![Figure 20. Selecting nmea2tfpose and ndt_matching in the Computing tab](../../images/Week09_9-3_p09.png)
+![Figure 19. Selecting nmea2tfpose and ndt_matching in the Computing tab](../../images/Week09_9-3_p09.png)
 
-*Figure 20. Selecting nmea2tfpose and ndt_matching in the Computing tab*
+*Figure 19. Selecting nmea2tfpose and ndt_matching in the Computing tab*
 
 **nmea2tfpose.** Check `nmea2tfpose` under Localization > gnss_localizer. This node reads the NMEA sentences (`/nmea_sentence`) output by the GNSS receiver to obtain latitude, longitude, and height, converts them into $(x, y, z)$ of a plane rectangular coordinate system defined for the region, publishes the result on `/gnss_pose`, and also publishes the relation between the `map` and `gps` frames as TF [7]. The position is read from GGA or RMC sentences, and the orientation is taken from an orientation sentence if one exists, or otherwise computed as the direction connecting two consecutive positions ($`\text{atan2}(\Delta y, \Delta x)`$).
 
@@ -765,7 +677,7 @@ $GPGGA,123519,4807.038,N,01131.000,E,1,08,0.9,545.4,M,46.9,M,,*47
 | 9, 10 | `545.4`, `M` | Antenna height above mean sea level (m) |
 | 11, 12 | `46.9`, `M` | Height difference between mean sea level and the reference ellipsoid (m) |
 
-*Table 10. Fields of the GGA sentence*
+*Table 9. Fields of the GGA sentence*
 
 Latitude and longitude are written with degrees and minutes joined together (ddmm.mmmm for latitude, dddmm.mmmm for longitude). The latitude `4807.038` is 48 degrees and 7.038 minutes, which is $48 + 7.038 / 60 = 48.1173°$ in decimal degrees, and the longitude `01131.000` is $11 + 31.000 / 60 = 11.5167°$. `nmea2tfpose` converts the latitude and longitude obtained this way into plane coordinates. The error sources of GNSS and methods for improving its accuracy are covered in Week 13.
 
@@ -808,7 +720,7 @@ flowchart LR
     TF --> RV(["/rviz"])
 ```
 
-*Figure 21. Nodes and topics while running NDT matching localization*
+*Figure 20. Nodes and topics while running NDT matching localization*
 
 Compared with the node graph of Week 3, Section 3.3, the following parts are added.
 
@@ -819,11 +731,11 @@ Compared with the node graph of Week 3, Section 3.3, the following parts are add
 
 ### 4.8 Checking the Result
 
-![Figure 22. Map and current scan displayed in RViz during localization with NDT matching](../../images/Week09_9-3_p11.png)
+![Figure 21. Map and current scan displayed in RViz during localization with NDT matching](../../images/Week09_9-3_p11.png)
 
-*Figure 22. Map and current scan displayed in RViz during localization with NDT matching*
+*Figure 21. Map and current scan displayed in RViz during localization with NDT matching*
 
-Figure 22 is an RViz view from above. The white points are the point cloud map, showing a road running straight up and down with buildings and trees on both sides. The red points spreading in concentric circles near the bottom center are the current LiDAR scan, with the vehicle model at their center. The Fixed Frame in the Displays panel on the left is `world`, so all data is drawn in the `world` frame, and the vehicle position is computed along the TF tree (Figure 4).
+Figure 21 is an RViz view from above. The white points are the point cloud map, showing a road running straight up and down with buildings and trees on both sides. The red points spreading in concentric circles near the bottom center are the current LiDAR scan, with the vehicle model at their center. The Fixed Frame in the Displays panel on the left is `world`, so all data is drawn in the `world` frame, and the vehicle position is computed along the TF tree (Figure 4).
 
 When localization is working, the scan points overlap the building walls and road boundaries of the map, and the vehicle and scan glide together over the map while the bag plays. Conversely, if the scan is drawn misaligned with the walls of the map, if the vehicle leaves the road and passes through buildings, or if it suddenly jumps elsewhere, registration has failed. In that case, check the registration status of `/ndt_stat` shown in the Runtime Manager and set the initial pose again as in the caution of Section 4.6.
 
@@ -842,7 +754,7 @@ When localization is working, the scan points overlap the building walls and roa
 | In a map built by one lap around a 2 km loop road, the building at the starting point appears twice. | **This is drift.** Small registration errors of each scan have accumulated, so the end of the map does not line up with its beginning. ndt_mapping does not perform loop closure, so the map is rebuilt in sections or a SLAM tool supporting loop closure is used. |
 | The Voxel Leaf Size of voxel_grid_filter was reduced to 0.05 m. | **No downsampling takes place.** The Autoware implementation passes the points through unchanged for values smaller than 0.1 m, so the computational cost of registration increases greatly and processing may not finish within the scan period (0.1 seconds). |
 
-*Table 11. Case analysis of map building and localization*
+*Table 10. Case analysis of map building and localization*
 
 **True/False Check:**
 

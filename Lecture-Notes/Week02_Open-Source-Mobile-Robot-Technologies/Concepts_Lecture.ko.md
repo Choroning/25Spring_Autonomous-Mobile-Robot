@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-12-16
+> **최종 수정일:** 2026-12-20
 
 > **학습 목표:**
 > 1. Autoware가 ROS 위에서 동작하는 오픈 소스 자율주행 소프트웨어임을 계층 구조로 설명하고, 인식, 판단, 조작 기능과 사용자 인터페이스를 설명할 수 있다
@@ -122,21 +122,7 @@ Autoware에서 쓸 수 있는 사용자 인터페이스는 다음과 같다.
 
 *표 1. Autoware의 사용자 인터페이스*
 
-Runtime Manager는 기능별 탭으로 이루어진다. 각 탭에서 해당 기능의 노드를 체크 상자로 켜고 끄며, 아래쪽 버튼으로 기록(ROSBAG), RViz, rqt를 띄운다. 화면 맨 아래에는 CPU 코어별 사용률과 메모리 사용량이 표시된다 [5].
-
-| 탭 | 하는 일 |
-|:-----|:-----|
-| Quick Start | 지도, 센싱, 위치 인식, 검출, 임무 계획, 동작 계획의 launch 파일을 지정하여 한꺼번에 실행한다 |
-| Setup | 차량 기준 좌표계와 센서 좌표계 사이의 위치 관계(TF)와 차량 모델을 설정한다 |
-| Map | 포인트 클라우드 지도, 벡터 지도, 지도 좌표계의 TF를 불러온다 |
-| Sensing | 센서 드라이버와 포인트 클라우드 필터를 실행한다 |
-| Computing | 위치 인식, 검출, 경로 계획, 경로 추종 노드를 실행한다 |
-| Interface | 차량과의 연결을 설정한다 |
-| Database | 지도 데이터베이스와 연동한다 |
-| Simulation | 백 파일을 재생한다 |
-| Status, Topics | 실행 상태와 로그, 발행 중인 토픽을 확인한다 |
-
-*표 2. Runtime Manager의 탭*
+Runtime Manager는 기능별 탭, 곧 Quick Start(여러 launch 파일을 한꺼번에 실행), Setup(차량과 센서 좌표계 사이의 TF와 차량 모델), Map(포인트 클라우드 지도, 벡터 지도, 지도 좌표계의 TF), Sensing(센서 드라이버와 포인트 클라우드 필터), Computing(위치 인식, 검출, 경로 계획, 경로 추종), Interface(차량 연결), Database(지도 데이터베이스), Simulation(백 파일 재생), Status와 Topics(실행 상태, 로그, 토픽 확인)로 이루어진다. 각 탭에서 해당 기능의 노드를 체크 상자로 켜고 끄며, 아래쪽 버튼으로 기록(ROSBAG), RViz, rqt를 띄운다. 화면 맨 아래에는 CPU 코어별 사용률과 메모리 사용량이 표시된다 [5].
 
 ![그림 3. 샘플 백 파일을 불러온 Runtime Manager의 Simulation 탭](../../images/Week02_02-1_p09.png)
 
@@ -155,7 +141,7 @@ Runtime Manager는 기능별 탭으로 이루어진다. 각 탭에서 해당 기
 | `types` | `nmea_msgs/Sentence`, `sensor_msgs/PointCloud2` | 기록된 메시지 형식과 그 해시값 |
 | `topics` | `/nmea_sentence` 11980 msgs, `/points_raw` 4788 msgs | 토픽별 메시지 수와 형식 |
 
-*표 3. 백 파일 정보의 항목*
+*표 2. 백 파일 정보의 항목*
 
 이 정보만으로도 센서의 특성을 계산할 수 있다.
 
@@ -192,7 +178,7 @@ Autoware의 기능은 많은 노드가 토픽으로 연결되어 이루어진다
 | LiDAR 물체 검출 | `lidar_tracker` | `velodyne_points`, `vscan_points`, `scan` → `euclidean_cluster` → `points_obj` → `obj_fusion` → `obj_pose` | 포인트 클라우드를 서로 가까운 점끼리 묶어 물체 후보를 만들고(`euclidean_cluster`), 카메라 검출 결과 `obj_label`과 합쳐 물체의 위치를 낸다(`obj_fusion`) |
 | 신호등 인식 | `road_wizard` | `vector_map`, `tf` → `feat_proj` → `roi_signal` → `region_tlr` → `light_color` | 벡터 지도에 저장된 신호등 위치를 카메라 영상 위로 투영하여 신호등이 보일 관심 영역(ROI)을 정하고(`feat_proj`, 차선의 관심 영역 `roi_lane`도 낸다), 카메라 영상 `image_raw`의 그 영역에서 신호의 색을 인식한다(`region_tlr`) |
 
-*표 4. 검출 노드 그래프의 세 가지 흐름*
+*표 3. 검출 노드 그래프의 세 가지 흐름*
 
 > **용어 정의:** **DPM(deformable part model)** 은 물체를 전체 모양과 여러 부분(예: 사람의 머리, 팔, 다리)의 배치로 표현하고, 부분의 위치가 어느 정도 변형되는 것을 허용하여 물체를 검출하는 방법이다 [7].
 
@@ -212,7 +198,7 @@ Autoware의 기능은 많은 노드가 토픽으로 연결되어 이루어진다
 | 카메라 영상 기반 SLAM | `orb_localizer` (`orb_slam`) | 카메라 영상 `image_raw`, 영상 지도 `image_map` | 좌표 변환 `tf` |
 | GNSS | `gnss_localizer` (`nmea2tfpose`, `fix2tfpose`) | NMEA 문장 `nmea_sentence`, 위도, 경도, 높이(llh) 형식의 위치 `fix` | GNSS 위치 `gnss_pose`, 좌표 변환 `tf` |
 
-*표 5. 위치 인식 방법별 노드와 입출력*
+*표 4. 위치 인식 방법별 노드와 입출력*
 
 `ndt_matching`은 LiDAR 포인트 클라우드를 미리 만든 3D 지도와 맞추어 차량의 위치를 구하며(3.6절), 맞추기 시작할 초기 위치로 GNSS 위치나 RViz에서 지정한 위치를 쓴다. `ndt_mapping`은 반대로 지도가 없을 때 포인트 클라우드를 이어 붙여 지도 `points_map`을 만든다(3.4절). 휠 오도메트리(`odometer`)와 관성 측정 장치(`imu`)의 정보도 `tf`로 들어와 위치 추정을 돕는다.
 
@@ -241,7 +227,7 @@ Autoware의 기능은 많은 노드가 토픽으로 연결되어 이루어진다
 | 최종 확인 | `collision_avoid` | `twist_raw`, `safety_waypoint`, `vscan_points` 등 | 충돌 위험을 마지막으로 확인한 속도 명령을 `twist_cmd`로 발행하며, 이 명령이 `vehicle_sender`로 간다 |
 | 시각화 | `odom_gen` | `twist_cmd`, `control_pose` | 속도 명령으로 차량 위치를 계산하여 RViz 표시용 `odom_pose`를 낸다 |
 
-*표 6. 경로 계획과 추종 노드의 데이터 흐름*
+*표 5. 경로 계획과 추종 노드의 데이터 흐름*
 
 `lattice_trajectory_gen`은 `base_waypoint`에서 격자(lattice) 모양의 후보 궤적을 만드는 노드로, 출력이 "?"로 남아 있는 것은 출력 토픽이 정해지지 않은 개발 단계의 기능이라는 뜻이다. `pure_pursuit` 알고리즘은 차량 앞쪽 일정 거리의 경로 위 점을 목표로 정하고 그 점을 지나는 원호를 따라가도록 조향하는 방법이며 [8], 3주차에서 자세히 다룬다.
 
@@ -270,7 +256,7 @@ Autoware의 기능은 많은 노드가 토픽으로 연결되어 이루어진다
 | `vscan2image`, `vscan2linelist` | `vscan_points` | `points_image`, `vscan_linelist` |
 | `points2image` | `velodyne_points` | `points_image` (포인트 클라우드를 영상 위에 투영) |
 
-*표 7. 센서 드라이버와 데이터 변환 노드*
+*표 6. 센서 드라이버와 데이터 변환 노드*
 
 같은 종류의 센서라면 드라이버가 달라도 같은 토픽 이름(`image_raw`)과 같은 메시지 형식으로 발행하므로, 카메라를 바꾸어도 그 뒤의 검출 노드는 고칠 필요가 없다. 이것이 1주차에서 본 표준 메시지의 이점이다. **가상 스캔(virtual scan, vscan)** 은 3차원 포인트 클라우드를 수평 각도마다 가장 가까운 장애물까지의 거리만 남긴 2차원 스캔 형태로 줄인 것으로, 장애물 판단에 필요한 정보는 남기면서 계산량을 크게 줄인다. 포인트 클라우드를 영상에 투영하려면 카메라와 LiDAR 사이의 상대 위치와 카메라의 내부 매개변수를 미리 구하는 **캘리브레이션(calibration)** 이 필요하다.
 
@@ -303,7 +289,7 @@ flowchart LR
 
 *그림 11. Autoware용 ROS 노드의 개발 순서*
 
-이 절의 절차는 Autoware.ai의 초기 버전에서 쓰던 catkin 작업 공간과 `ros/src` 디렉토리 구조를 따른다. 이 과목에서 쓰는 Autoware.ai 1.14.0은 같은 패키지를 colcon으로 빌드하며, 그 절차는 5주차와 14주차에서 다룬다.
+이 절의 절차는 Autoware.ai의 초기 버전에서 쓰던 catkin 작업 공간과 `ros/src` 디렉토리 구조를 따른다. 이 과목에서 쓰는 Autoware.ai 1.14.0은 같은 패키지를 colcon으로 빌드하며, catkin 작업 공간, `package.xml`, `CMakeLists.txt`의 자세한 내용은 5주차에서, 구독하는 노드의 작성은 6주차에서 다룬다.
 
 ### 2.2 패키지 작성
 
@@ -350,42 +336,16 @@ catkin_create_pkg katech_test_pkg roscpp std_msgs autoware_msgs
 ls -F katech_test_pkg/
 ```
 
-```text
-Successfully created files in /home/<user>/Autoware/ros/src/<category>/packages/katech_test_pkg. Please adjust the values in package.xml.
-CMakeLists.txt  include/  package.xml  src/
-```
-
 `catkin_create_pkg`는 패키지 디렉토리와 함께 `CMakeLists.txt`, `package.xml`, 헤더 파일용 `include/`, 소스 파일용 `src/`를 만든다. 다음으로 두 설정 파일을 패키지에 맞게 고친다.
 
 - **`package.xml`:** 패키지의 이름, 버전, 설명, 관리자(maintainer), 라이선스 같은 프로젝트 관리 정보와 의존 패키지를 적는 **매니페스트(manifest)** 이다 [9].
 - **`CMakeLists.txt`:** 무엇을 어떤 순서로 빌드할지 적는 CMake 빌드 스크립트이다 [10].
 
-위 명령이 만드는 `package.xml`의 핵심 내용은 다음과 같다(설명 주석을 줄였다).
-
-```xml
-<?xml version="1.0"?>
-<package format="2">
-  <name>katech_test_pkg</name>
-  <version>0.0.0</version>
-  <description>The katech_test_pkg package</description>
-  <maintainer email="user@todo.todo">user</maintainer>
-  <license>TODO</license>
-  <buildtool_depend>catkin</buildtool_depend>
-  <depend>roscpp</depend>
-  <depend>std_msgs</depend>
-  <depend>autoware_msgs</depend>
-</package>
-```
-
-`<buildtool_depend>`는 빌드 도구로 catkin을 쓴다는 뜻이고, `<depend>`는 빌드할 때와 실행할 때 모두 필요한 패키지를 적는다. `catkin_create_pkg`는 이를 빌드용(`build_depend`), 내보내기용(`build_export_depend`), 실행용(`exec_depend`)으로 나누어 적지만 뜻은 같다. 공개할 패키지라면 `description`, `maintainer`, `license`를 실제 값으로 고친다.
+`package.xml`에서 `<buildtool_depend>`는 빌드 도구로 catkin을 쓴다는 뜻이고, `<depend>`는 빌드할 때와 실행할 때 모두 필요한 패키지를 적는다(5주차 3.4절). `catkin_create_pkg`는 이를 빌드용(`build_depend`), 내보내기용(`build_export_depend`), 실행용(`exec_depend`)으로 나누어 적지만 뜻은 같다. 공개할 패키지라면 `description`, `maintainer`, `license`를 실제 값으로 고친다.
 
 ### 2.3 노드 작성
 
-노드는 C++로 작성하는 예를 보며, Python으로도 작성할 수 있다. 순서는 다음과 같다.
-
-1. Autoware의 구조에서는 소스를 `nodes/` 아래에 두므로, `catkin_create_pkg`가 만든 불필요한 폴더(`include`, `src` 등)를 지운다.
-2. `nodes/test_node/` 디렉토리를 만들고 `gedit test_node.cpp` 명령으로 노드 파일을 만든다.
-3. 만든 노드 파일에 소스 코드를 작성한다.
+노드는 C++로 작성하는 예를 보며, Python으로도 작성할 수 있다. Autoware의 구조에서는 소스를 `nodes/` 아래에 두므로, `catkin_create_pkg`가 만든 불필요한 폴더(`include`, `src` 등)를 지우고 `nodes/test_node/test_node.cpp`에 코드를 작성한다.
 
 다음 노드는 문자열 토픽 `mysubstr`를 구독하여, 받은 문자열의 길이를 정수 토픽 `mypubval`로 발행한다.
 
@@ -447,13 +407,7 @@ flowchart LR
 
 ### 2.4 노드 빌드
 
-빌드하기 전에 `CMakeLists.txt`를 고친다.
-
-1. Autoware에서는 C++ 컴파일 옵션을 지정하므로 `set(CMAKE_CXX_FLAGS "-std=c++0x -O2 -Wall ${CMAKE_CXX_FLAGS}")`를 추가한다.
-2. 소스 코드가 `nodes/test_node/test_node.cpp`에 있음을 알리기 위해 `add_executable(test_node nodes/test_node/test_node.cpp)`를 추가한다.
-3. ROS의 일반적인 라이브러리를 쓰기 위해 `target_link_libraries(test_node ${catkin_LIBRARIES})`를 추가한다.
-
-이를 반영한 `CMakeLists.txt`의 전체 모습은 다음과 같다.
+빌드하기 전에 `CMakeLists.txt`에 C++ 컴파일 옵션(`set(CMAKE_CXX_FLAGS ...)`), 소스 파일로 실행 파일을 만드는 `add_executable`, ROS 라이브러리를 링크하는 `target_link_libraries`를 더한다. 이를 반영한 `CMakeLists.txt`의 전체 모습은 다음과 같다.
 
 ```cmake
 cmake_minimum_required(VERSION 2.8.3)
@@ -489,21 +443,13 @@ target_link_libraries(test_node
 | `add_executable(test_node 소스)` | 소스 파일로 실행 파일 `test_node`를 만든다 |
 | `target_link_libraries(test_node ...)` | 실행 파일 `test_node`에 ROS 라이브러리를 링크한다. 첫 인자는 `add_executable`의 대상 이름과 같아야 한다 |
 
-*표 8. CMakeLists.txt의 주요 명령*
+*표 7. CMakeLists.txt의 주요 명령*
 
 실행 파일의 이름(`test_node`)과 노드의 이름(`ros::init`에 준 `mynode`)은 다를 수 있다. `rosrun`은 실행 파일 이름으로 프로그램을 찾고, 실행된 프로그램은 마스터에 `mynode`라는 노드 이름으로 등록된다.
 
 > **참고:** ROS Melodic은 C++14를 기준 언어로 삼는다 [12]. `-std=c++0x`(C++11)로도 위 노드는 빌드되지만, Melodic의 라이브러리 가운데 C++14 기능을 쓰는 헤더를 포함하면 오류가 날 수 있으므로 Melodic에서는 `-std=c++14`를 쓰는 편이 안전하다.
 
-고친 뒤 Autoware의 `ros` 디렉토리로 이동하여 빌드 스크립트를 실행한다.
-
-```bash
-cd ~/Autoware/ros
-./catkin_make_release                        # build all of Autoware in Release mode
-catkin_make -DCMAKE_BUILD_TYPE=Release       # rebuild only the changed parts to save time
-```
-
-`catkin_make_release`로 매번 빌드하면 시간이 많이 걸리므로, 노드를 고친 뒤에는 `catkin_make -DCMAKE_BUILD_TYPE=Release`로 바뀐 부분만 빌드하여 시간을 줄일 수 있다. `CMAKE_BUILD_TYPE=Release`는 디버깅 정보 대신 최적화를 켜고 빌드하라는 뜻이다. 자율주행 노드는 포인트 클라우드처럼 큰 데이터를 실시간으로 처리하므로 최적화하지 않은 빌드로는 처리 속도가 부족할 수 있다.
+고친 뒤에는 초기 Autoware의 `ros` 디렉토리에서 빌드 스크립트 `./catkin_make_release`로 Autoware 전체를 Release 모드로 빌드하며, 노드를 고친 뒤에는 시간을 줄이려고 `catkin_make -DCMAKE_BUILD_TYPE=Release`로 바뀐 부분만 다시 빌드한다. `CMAKE_BUILD_TYPE=Release`는 디버깅 정보 대신 최적화를 켜고 빌드하라는 뜻이다. 자율주행 노드는 포인트 클라우드처럼 큰 데이터를 실시간으로 처리하므로 최적화하지 않은 빌드로는 처리 속도가 부족할 수 있다.
 
 ### 2.5 노드 동작 확인
 
@@ -516,12 +462,7 @@ rostopic echo /mypubval                                     # terminal 2: print 
 rostopic pub -1 /mysubstr std_msgs/String "data: 'hello'"   # terminal 3: publish a string message once
 ```
 
-터미널 3에서 `"hello"`를 발행하면 노드의 콜백 함수가 호출되어 길이 5를 발행하고, 터미널 2에 다음이 출력된다.
-
-```text
-data: 5
----
-```
+터미널 3에서 `"hello"`를 발행하면 노드의 콜백 함수가 호출되어 길이 5를 발행하고, 터미널 2에 `data: 5`가 출력된다.
 
 `size()`는 바이트 수를 세므로, UTF-8로 한 글자에 3바이트를 쓰는 한글 문자열 `"안녕"`을 보내면 2가 아니라 6이 출력된다. `-1` 옵션을 빼고 `rostopic pub`을 실행하면 메시지를 보낸 뒤에도 그 노드가 남아 있으므로, 그동안 `rqt_graph`를 띄우면 `/rostopic_...` 노드에서 `/mysubstr`를 거쳐 `/mynode`로, 다시 `/mypubval`을 거쳐 `rostopic echo` 노드로 이어지는 연결을 볼 수 있다.
 
@@ -552,7 +493,7 @@ data: 5
 | | `twist_filter` | 속도 명령을 부드럽게 하고 횡가속도 같은 한계를 적용하여 `twist_cmd`로 발행한다 |
 | 구동 | 차량 인터페이스 | `twist_cmd`를 차량의 가속, 제동, 조향 명령으로 바꾼다. 차종마다 다르다 |
 
-*표 9. 실차 운용에 반드시 필요한 노드와 데이터*
+*표 8. 실차 운용에 반드시 필요한 노드와 데이터*
 
 여기에 기능을 더하려면 다음이 추가로 필요하다.
 
@@ -671,7 +612,7 @@ NDT는 이 점수를 가장 크게 하는 자세 $\mathbf{p}$를 뉴턴 방법 �
 | $(0, 1)$ | $(-0.5, 1), (0.5, 1)$ | $0.3247, 0.8825$ | $1.2071$ |
 | $(1, 0)$ | $(0.5, 0), (1.5, 0)$ | $0.5353, 0.5353$ | $1.0705$ |
 
-*표 10. NDT 예제에서 이동량별 점수*
+*표 9. NDT 예제에서 이동량별 점수*
 
 예를 들어 $\mathbf{t} = (1, 1)$일 때 두 점은 평균 $(1, 1)$에서 각각 0.5만큼 떨어지므로 값은 $\exp(-0.25/2) = \exp(-0.125) \approx 0.8825$이고, 점수는 $2 \times 0.8825 = 1.7650$이다. 네 후보 가운데 $\mathbf{t} = (1, 1)$의 점수가 가장 크므로, 새 포인트 클라우드를 측정한 센서는 지도 기준으로 $(1, 1)$만큼 옮겨진 곳에 있다고 판단한다. 실제 NDT는 이처럼 후보를 몇 개 비교하는 대신, 점수의 기울기와 곡률을 계산하여 가장 높은 곳으로 자세를 반복해서 옮긴다.
 
@@ -772,7 +713,7 @@ TIER IV가 제공하는 웹 도구 MapTools의 **VectorMapper**를 쓰면, 포�
 | `signaldata.csv` | 신호등 |
 | `idx.csv` | 지도 파일의 색인 |
 
-*표 11. VectorMapper가 만드는 ADAS 지도 파일*
+*표 10. VectorMapper가 만드는 ADAS 지도 파일*
 
 ![그림 25. TIER IV MapTools의 VectorMapper 화면](../../images/Week02_02-3_p18.png)
 
@@ -829,7 +770,7 @@ flowchart LR
 | 넓은 공단 전체의 지도를 한 번에 `ndt_mapping`으로 만든다. | **갈수록 느려지고 메모리가 부족해질 수 있다.** 지도가 커질수록 매칭 대상과 메모리가 늘어나므로 부분 지도로 나누는 `approximate_ndt_mapping`이 알맞다. |
 | 포인트 클라우드 지도만 있고 벡터 지도가 없는 상태로 신호등이 있는 교차로를 주행한다. | **정지선에서 멈추는 계획을 세울 수 없다.** 정지선과 신호등의 위치는 벡터 지도에 담기기 때문이다. |
 
-*표 12. Autoware의 기록, 노드 개발, 지도와 관련된 상황별 결과와 그 이유*
+*표 11. Autoware의 기록, 노드 개발, 지도와 관련된 상황별 결과와 그 이유*
 
 **T/F 점검:**
 

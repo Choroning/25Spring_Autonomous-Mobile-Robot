@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-12-16
+> **최종 수정일:** 2026-12-20
 
 > **학습 목표:**
 > 1. 위치 인식 문제를 정의하고, NDT 정합이 셀마다의 정규 분포, 점수 함수, 뉴턴 방법으로 스캔을 지도에 맞추는 원리를 수식으로 설명할 수 있다
@@ -10,7 +10,7 @@
 > 3. 벡터 지도를 이용한 경로 생성과 경로 계획 노드(lane_rule, lane_stop, lane_select, velocity_set, path_select)의 역할과 실행 순서를 설명할 수 있다
 > 4. pure pursuit의 곡률 공식을 유도하고, 목표점이 주어지면 곡률, 회전 반경, 각속도, 조향각, 횡방향 가속도를 계산할 수 있다
 > 5. Autoware를 실제 차량에 적용한 시스템의 구성, 개발 결과, 남은 과제를 설명할 수 있다
-> 6. Ubuntu 18.04를 USB 메모리나 VirtualBox 가상 머신으로 설치할 수 있다
+> 6. 실습 환경으로 Ubuntu 18.04를 쓰는 이유와, PC에 직접 설치하는 방식과 가상 머신에 설치하는 방식의 장단점을 설명할 수 있다
 
 ---
 
@@ -48,13 +48,7 @@
   - [7.3 LiDAR 기반 장애물 인식과 회피](#73-lidar-기반-장애물-인식과-회피)
   - [7.4 개발 내용과 결론](#74-개발-내용과-결론)
   - [7.5 활용 사례](#75-활용-사례)
-- [8. Ubuntu 18.04 설치](#8-ubuntu-1804-설치)
-  - [8.1 설치 방식 고르기](#81-설치-방식-고르기)
-  - [8.2 설치 이미지 내려받기](#82-설치-이미지-내려받기)
-  - [8.3 USB 메모리로 설치하기](#83-usb-메모리로-설치하기)
-  - [8.4 VirtualBox 가상 머신 만들기](#84-virtualbox-가상-머신-만들기)
-  - [8.5 가상 머신에 Ubuntu 설치하기](#85-가상-머신에-ubuntu-설치하기)
-  - [8.6 자주 생기는 문제](#86-자주-생기는-문제)
+- [8. 실습 환경: Ubuntu 18.04](#8-실습-환경-ubuntu-1804)
 - [개념 적용](#개념-적용)
 - [요약](#요약)
 - [점검 문제](#점검-문제)
@@ -356,13 +350,7 @@ flowchart LR
 
 ### 3.2 Runtime Manager에서의 실행 절차
 
-**Runtime Manager**는 Autoware의 노드를 탭과 체크 상자로 실행하고 설정하는 그래픽 도구이다. 위치 인식은 다음 순서로 실행한다.
-
-1. **LiDAR TF 설정과 차량 모델 불러오기.** Setup 탭에서 Localizer로 Velodyne을 고르고, Baselink to Localizer의 TF 값(예: $x = 1.2$, $y = 0$, $z = 2.0$, yaw, pitch, roll은 모두 0)을 입력한 뒤 TF 버튼을 누른다. Vehicle Model 버튼은 RViz에 표시할 차량 모델을 불러온다.
-2. **3차원 포인트 클라우드 지도 불러오기.** Map 탭의 Point Cloud에 PCD 파일들을 지정하고, TF에 지도 좌표계의 관계를 정의한 launch 파일(`tf.launch`)을 지정한다.
-3. **다운샘플링한 스캔 데이터 전달.** Sensing 탭의 Points Filter에서 voxel_grid_filter를 켜고, [app] 대화 상자에서 Voxel Leaf Size(예시 값 2)를 정한다.
-4. **ndt_matching 실행.** Computing 탭의 Localization에서 ndt_matching을 켜고, [app] 대화 상자에서 초기 위치와 매개변수를 정한다(아래 표 6).
-5. **RViz로 실시간 위치 인식 확인.** Simulation 탭에서 rosbag 파일을 지정하여 재생(Play)하고, RViz에서 지도 위에 차량이 표시되며 움직이는지 확인한다.
+**Runtime Manager**는 Autoware의 노드를 탭과 체크 상자로 실행하고 설정하는 그래픽 도구이다. 위치 인식은 3.1절의 데이터 흐름을 따라 실행한다. Setup 탭에서 차량 기준점과 LiDAR 사이의 TF(Baselink to Localizer, 예: $x = 1.2$, $y = 0$, $z = 2.0$, yaw, pitch, roll은 모두 0)를 정하고, Map 탭에서 PCD 지도를 불러온 뒤, Sensing 탭에서 voxel_grid_filter를, Computing 탭에서 ndt_matching(아래 표 6)을 켜고, Simulation 탭에서 rosbag을 재생하여 RViz에서 차량이 지도 위에서 움직이는지 확인한다.
 
 ![그림 7. Runtime Manager의 rosbag, TF, 지도, voxel_grid_filter 설정](../../images/Week03_3-12_p05.png)
 
@@ -460,17 +448,7 @@ flowchart LR
 
 *그림 11. 벡터 지도를 이용한 경로 생성의 노드 구성*
 
-vector_map_loader가 벡터 지도 파일을 읽어 `/vector_map_info` 토픽들로 발행하고, waypoint_clicker는 RViz에서 사용자가 클릭한 점(`/clicked_point`)을 받아 벡터 지도의 차선을 따라 두 점을 잇는 경로를 계산한다. 절차는 다음과 같다.
-
-1. **벡터 지도 불러오기.** Runtime Manager의 Map 탭에서 Vector Map에 벡터 지도 파일(CSV 파일들)을 지정한다.
-2. **TF 지정.** 같은 탭의 TF에 벡터 지도의 위치를 나타내는 launch 파일을 지정한다.
-3. **RViz 실행.** RViz 버튼으로 RViz를 연다.
-4. **waypoint_clicker 실행.** Computing 탭의 waypoint_maker 아래에서 waypoint_clicker를 켠다.
-5. **RViz의 Publish Point로 경로 만들기.**
-   - RViz에서 노란색 점(벡터 지도의 차선 점)을 확인한다.
-   - 도구 막대의 Publish Point를 고른 뒤 노란색 점 하나를 클릭하여 시작점을 정한다.
-   - 다시 Publish Point를 고르고 다른 점을 클릭하여 끝점을 정한다.
-   - 두 점 사이에 경로가 만들어졌는지(노란색 실선) 확인한다.
+vector_map_loader가 벡터 지도 파일을 읽어 `/vector_map_info` 토픽들로 발행하고, waypoint_clicker는 RViz에서 사용자가 클릭한 점(`/clicked_point`)을 받아 벡터 지도의 차선을 따라 두 점을 잇는 경로를 계산한다. Runtime Manager의 Map 탭에서 벡터 지도 파일(CSV 파일들)과 그 위치를 정하는 TF launch 파일을 불러오고 Computing 탭에서 waypoint_clicker를 켠 뒤, RViz 도구 막대의 Publish Point로 노란색 차선 점 두 개를 차례로 클릭하면 두 점 사이에 경로(노란색 실선)가 만들어진다.
 
 ![그림 12. RViz에서 시작점과 끝점을 클릭하여 만든 경로](../../images/Week03_3-12_p10.png)
 
@@ -534,18 +512,7 @@ flowchart LR
 
 ### 5.3 실행 순서와 노드 설정
 
-경로 계획은 다음 순서로 실행한다. 앞 노드의 출력 토픽을 뒤 노드가 받으므로 순서를 지켜야 한다.
-
-1. vel_pose_mux를 실행한다(위치 인식 결과를 `current_pose`로 내보낸다).
-2. waypoint_loader로 경로를 불러온다.
-3. lane_rule을 실행한다.
-4. lane_stop을 실행한다.
-5. lane_select를 실행한다.
-6. velocity_set을 실행한다.
-7. path_select를 실행한다.
-8. RViz에서 경로를 확인한다.
-
-각 노드의 [app] 대화 상자에서 정하는 주요 값은 다음과 같다. 이 밖에 lane_select의 대화 상자에는 Driving과 Passing 가운데 하나를 고르는 항목(예시는 Driving)이 있고, lane_stop의 대화 상자에는 신호 버튼 외에 차선 변경 버튼(Left Lane, Right Lane)과 현재 차선의 Keep at(60 km/h), Stop in(5.0 m) 항목이 있다.
+경로 계획은 vel_pose_mux(위치 인식 결과를 `current_pose`로 내보낸다), waypoint_loader(경로 불러오기), lane_rule, lane_stop, lane_select, velocity_set, path_select의 순서로 실행한다. 앞 노드의 출력 토픽을 뒤 노드가 받으므로 순서를 지켜야 한다. 각 노드의 [app] 대화 상자에서 정하는 주요 값은 다음과 같다.
 
 | 노드 | 항목 | 예시 값 | 의미 |
 |:-----|:-----|:-----|:-----|
@@ -674,11 +641,7 @@ v^2 \kappa \le a_{\max} \quad \Longrightarrow \quad v \le \sqrt{\frac{a_{\max}}{
 
 ### 6.6 실행 절차
 
-경로 추종은 다음 순서로 실행한다.
-
-1. Computing 탭의 waypoint_follower 아래에서 pure_pursuit의 [app] 대화 상자를 열어 세부 설정을 한 뒤 실행한다.
-2. twist_filter의 [app] 대화 상자에서 세부 설정을 한 뒤 실행한다.
-3. RViz에서 속도와 커브 목표값이 생성되는지 확인한다. Runtime Manager의 Topics 탭에서 `/twist_cmd`를 고르고 Echo를 켜면 차량으로 가는 최종 명령도 볼 수 있다. 예시 화면의 `/twist_cmd`는 `geometry_msgs/TwistStamped` 형식이고 퍼블리셔에 twist_filter가 있으며, `linear.x`가 11.11 m/s(40 km/h), `angular.z`가 -0.0130 rad/s이다. 회전 반경 $v / \vert \omega \vert \approx 856$ m의 완만한 우회전이므로 횡방향 가속도 $v \vert \omega \vert \approx 0.14$ m/s²는 한도 5 m/s²보다 훨씬 작다.
+경로 추종은 Computing 탭의 waypoint_follower 아래에서 pure_pursuit와 twist_filter를 [app] 대화 상자로 설정한 뒤(아래 표 11) 차례로 실행한다. Runtime Manager의 Topics 탭에서 `/twist_cmd`를 고르고 Echo를 켜면 차량으로 가는 최종 명령을 볼 수 있다. 예시 화면의 `/twist_cmd`는 `geometry_msgs/TwistStamped` 형식이고 퍼블리셔에 twist_filter가 있으며, `linear.x`가 11.11 m/s(40 km/h), `angular.z`가 -0.0130 rad/s이다. 회전 반경 $v / \vert \omega \vert \approx 856$ m의 완만한 우회전이므로 횡방향 가속도 $v \vert \omega \vert \approx 0.14$ m/s²는 한도 5 m/s²보다 훨씬 작다.
 
 | 노드 | 항목 | 예시 값 | 의미 |
 |:-----|:-----|:-----|:-----|
@@ -771,7 +734,7 @@ CAN 통신과 Autoware의 CAN 노드는 13\~14주차에서 다룬다.
 
 <br>
 
-## 8. Ubuntu 18.04 설치
+## 8. 실습 환경: Ubuntu 18.04
 
 이후의 ROS와 Autoware 실습은 Ubuntu 18.04 LTS(코드명 Bionic Beaver)에서 진행한다. ROS 1의 배포판은 특정 Ubuntu 버전에 맞추어 만들어지며, 실습에 쓰는 ROS Melodic과 Autoware.ai 1.14.0이 Ubuntu 18.04를 대상으로 한다(4주차 참고).
 
@@ -781,7 +744,7 @@ CAN 통신과 Autoware의 CAN 노드는 13\~14주차에서 다룬다.
 
 > **주의:** Ubuntu 18.04의 표준 지원은 2023년 5월에 끝났고 [8], ROS Melodic도 2023년에 지원이 끝났다 [9]. 이 환경은 이 과목이 쓰는 버전(ROS Melodic, Autoware.ai 1.14.0)을 재현하기 위한 것이며, 인터넷에 직접 연결되는 장비에 오래 쓰기에는 보안 업데이트가 부족하다. ROS 2의 배포판은 더 새로운 Ubuntu LTS와 짝을 이룬다(1주차 2.6절).
 
-### 8.1 설치 방식 고르기
+설치는 Ubuntu 18.04의 ISO 이미지를 내려받아 USB 메모리에 기록한 뒤 PC에 직접 설치하거나, VirtualBox 같은 소프트웨어로 만든 **가상 머신(virtual machine)**, 즉 실제 컴퓨터(호스트) 안에서 소프트웨어로 흉내 낸 또 하나의 컴퓨터(게스트)에 설치한다. 두 방식의 차이는 다음과 같다.
 
 | 방식 | 장점 | 단점 |
 |:-----|:-----|:-----|
@@ -792,109 +755,7 @@ CAN 통신과 Autoware의 CAN 노드는 13\~14주차에서 다룬다.
 
 실제 차량이나 센서를 다루는 개발 PC에는 직접 설치가 알맞고, 처음 배우며 명령과 도구를 익히는 데에는 가상 머신이 편리하다.
 
-### 8.2 설치 이미지 내려받기
-
-1. `http://releases.ubuntu.com/18.04/`에서 개발 환경에 맞는 버전을 내려받는다. 일반적인 64비트 PC에서는 데스크톱용 `ubuntu-18.04.6-desktop-amd64.iso`를 고른다. 18.04.6은 18.04의 마지막 갱신판이고, amd64는 64비트 x86 프로세서(Intel과 AMD)를 뜻한다.
-2. 같은 페이지의 `SHA256SUMS` 파일로 내려받은 파일이 손상되지 않았는지 확인할 수 있다. Ubuntu나 macOS의 터미널에서는 다음 명령으로 해시를 계산하여 `SHA256SUMS`의 값과 비교한다.
-
-```bash
-sha256sum ubuntu-18.04.6-desktop-amd64.iso    # Ubuntu
-shasum -a 256 ubuntu-18.04.6-desktop-amd64.iso    # macOS
-```
-
-두 값이 다르면 파일이 중간에 손상된 것이므로 다시 내려받는다.
-
-### 8.3 USB 메모리로 설치하기
-
-1. Ubuntu 공식 튜토리얼(Windows에서 부팅 가능한 USB 메모리 만들기)을 따라 Rufus 같은 도구로 ISO 이미지를 USB 메모리에 기록한다 [10]. 이때 USB 메모리의 기존 자료는 모두 지워진다.
-2. 컴퓨터를 다시 켜면서 부팅 메뉴(제조사에 따라 F12, F11, Esc 등)를 열어 USB 메모리로 부팅한다.
-3. 설치 화면이 나오면 8.5절과 같은 순서로 설치한다.
-4. 설치 언어는 영어로 하고, 필요하면 설치 뒤에 한글 입력을 추가한다(4주차 1.3절). 한국어로 설치하면 홈 폴더 아래의 기본 폴더 이름(문서, 다운로드 등)이 한국어로 만들어져 터미널에서 경로를 입력하기 불편하고, 오류 메시지도 한국어로 나와 검색하기 어렵다.
-
-### 8.4 VirtualBox 가상 머신 만들기
-
-**가상 머신(virtual machine)** 은 실제 컴퓨터(호스트) 안에서 소프트웨어로 흉내 낸 또 하나의 컴퓨터(게스트)이다. 가상 머신 소프트웨어로는 VMware와 Oracle VirtualBox 등이 있으며, 여기서는 무료인 VirtualBox를 쓴다.
-
-1. 8.2절에서 ISO 이미지를 내려받는다.
-2. `https://www.virtualbox.org`에서 VirtualBox를 내려받아 설치한다.
-3. VirtualBox 관리자에서 새로 만들기(New)를 눌러 가상 머신을 만든다.
-
-![그림 21. VirtualBox 관리자와 만들어 둔 Ubuntu 18.04 가상 머신](../../images/Week03_3-3_p05.png)
-
-*그림 21. VirtualBox 관리자와 만들어 둔 Ubuntu 18.04 가상 머신*
-
-그림 21의 `ubuntu-18.04` 가상 머신은 메모리 18043 MB, 프로세서 8개, 가상 디스크 100 GB로 설정되어 있다. Autoware처럼 큰 소프트웨어를 빌드하려면 이처럼 메모리, 프로세서, 디스크를 넉넉히 할당하는 편이 안전하다.
-
-4. 가상 머신을 설정한다. 설정은 다음 화면을 차례로 거친다.
-
-**이름과 운영 체제.** 이름(예: Test), 저장 폴더, 종류(Linux), 버전(Ubuntu 18.04 LTS (Bionic Beaver) (64-bit))을 고른다.
-
-**메모리와 프로세서.** 기본 메모리(예: 2048 MB)와 프로세서 수(예: 1개)를 정한다. 막대의 초록 구간 안에서 고르면 호스트가 쓸 자원이 남는다.
-
-![그림 22. 가상 머신의 이름, 운영 체제, 메모리, 프로세서 설정](../../images/Week03_3-3_p06.png)
-
-*그림 22. 가상 머신의 이름, 운영 체제, 메모리, 프로세서 설정*
-
-**가상 하드 디스크.** Create a Virtual Hard Disk Now를 고르고 크기(예: 25 GB)를 정한다. Pre-allocate Full Size를 끄면 디스크 파일이 실제로 쓴 만큼만 커지는 동적 할당이 된다.
-
-**설정 확인.** Summary 화면에서 이름, 운영 체제, 메모리 2048 MB, 프로세서 1개, 디스크 25 GB를 확인하고 Finish를 누른다.
-
-![그림 23. 가상 하드 디스크 설정과 최종 설정 확인 화면](../../images/Week03_3-3_p07.png)
-
-*그림 23. 가상 하드 디스크 설정과 최종 설정 확인 화면*
-
-**설치 이미지 연결.** 만들어진 가상 머신을 확인한 뒤 설정(Settings)의 저장소(Storage)에서 비어 있는 광학 드라이브를 고르고, 내려받은 ISO 파일을 연결한다. 가상 머신은 이 ISO를 설치 DVD처럼 읽어 부팅한다.
-
-![그림 24. 만들어진 가상 머신과 저장소 설정에서 ISO 이미지를 연결하는 화면](../../images/Week03_3-3_p08.png)
-
-*그림 24. 만들어진 가상 머신과 저장소 설정에서 ISO 이미지를 연결하는 화면*
-
-> **참고:** 25 GB 디스크는 Ubuntu를 설치하고 익히기에는 충분하지만, ROS와 Autoware의 소스 코드와 빌드 결과까지 담기에는 빠듯하다. 디스크 크기는 나중에 늘리기 번거로우므로 처음부터 여유 있게 정한다.
-
-### 8.5 가상 머신에 Ubuntu 설치하기
-
-가상 머신을 시작하면(Start) Ubuntu 설치 프로그램이 실행된다.
-
-1. **Welcome:** 왼쪽 목록에서 English를 고르고 Install Ubuntu를 누른다. Try Ubuntu는 디스크를 바꾸지 않고 ISO에서 바로 Ubuntu를 실행해 보는 기능이다.
-2. **Keyboard layout:** English (US)를 고른다.
-
-![그림 25. 설치 언어 선택 화면과 키보드 배치 선택 화면](../../images/Week03_3-3_p09.png)
-
-*그림 25. 설치 언어 선택 화면과 키보드 배치 선택 화면*
-
-3. **Updates and other software:** Normal installation을 고르고, 설치 중 업데이트 내려받기(Download updates while installing Ubuntu)와 그래픽, Wi-Fi 장치, 추가 미디어 형식을 위한 서드 파티 소프트웨어 설치를 선택한다.
-4. **Installation type:** Erase disk and install Ubuntu를 고르고 Install Now를 누른다. 가상 머신에서는 지워지는 것이 가상 디스크뿐이므로 안전하다. 실제 PC에서 이 항목을 고르면 디스크의 기존 운영 체제와 자료가 모두 지워지므로, Windows와 함께 쓰려면 Install Ubuntu alongside 항목이나 Something else(직접 분할)를 고른다.
-
-![그림 26. 업데이트와 추가 소프트웨어 선택 화면과 설치 형식 선택 화면](../../images/Week03_3-3_p10.png)
-
-*그림 26. 업데이트와 추가 소프트웨어 선택 화면과 설치 형식 선택 화면*
-
-5. **Where are you:** 지도에서 시간대를 정한다(예: Seoul).
-6. **Who are you:** 사용자 이름, 컴퓨터 이름, 로그인 이름(username), 비밀번호를 입력한다. 로그인 이름은 홈 폴더 이름(`/home/로그인 이름`)이 되므로 영문 소문자로 짧게 정한다. 이 비밀번호는 이후 `sudo` 명령에도 쓰인다.
-
-![그림 27. 시간대 선택 화면과 사용자 정보 입력 화면](../../images/Week03_3-3_p11.png)
-
-*그림 27. 시간대 선택 화면과 사용자 정보 입력 화면*
-
-7. **설치 진행:** 파일 복사가 끝나면 다시 시작(Restart Now)을 누른다. 다시 시작하면서 설치 매체를 빼라는 안내가 나오면 Enter를 누른다(VirtualBox는 ISO 연결을 자동으로 풀어 준다).
-
-![그림 28. Ubuntu 설치가 진행되는 화면](../../images/Week03_3-3_p12.png)
-
-*그림 28. Ubuntu 설치가 진행되는 화면*
-
-설치가 끝나면 4주차의 순서에 따라 패키지를 업데이트하고 개발 환경과 ROS를 설치한다.
-
-### 8.6 자주 생기는 문제
-
-| 증상 | 원인과 해결 |
-|:-----|:-----|
-| 가상 머신을 시작하면 VT-x 또는 AMD-V 관련 오류가 난다 | 64비트 게스트를 실행하려면 CPU의 하드웨어 가상화 기능이 켜져 있어야 한다. BIOS/UEFI 설정에서 Intel VT-x 또는 AMD-V(SVM)를 켠다 |
-| 버전 목록에 64-bit 항목이 없다 | 위와 같은 원인이다. 하드웨어 가상화를 켠다 |
-| USB 메모리로 부팅되지 않는다 | BIOS/UEFI의 부팅 순서에서 USB를 앞에 두거나 부팅 메뉴에서 USB를 직접 고른다. USB에 ISO를 기록할 때 쓴 도구의 설정(GPT와 UEFI, MBR과 BIOS)이 컴퓨터의 부팅 방식과 맞는지 확인한다 |
-| 가상 머신의 화면이 작게 고정되고 창 크기를 바꿔도 따라오지 않는다 | VirtualBox 게스트 확장(Guest Additions)을 설치하면 화면 크기 조절과 클립보드 공유가 동작한다 |
-| 설치나 빌드가 지나치게 느리거나 멈춘다 | 가상 머신에 할당한 메모리와 프로세서가 부족하다. 가상 머신을 끄고 설정에서 늘린다 |
-
-*표 14. Ubuntu 설치에서 자주 생기는 문제와 해결*
+구체적인 설치 절차는 Ubuntu의 공식 튜토리얼을 따른다 [10]. 설치 언어는 영어로 두는 편이 좋다. 그래야 홈 폴더 아래의 기본 폴더 이름이 영어로 만들어져 터미널에서 경로를 다루기 쉽고, 오류 메시지를 그대로 검색할 수 있다. 설치가 끝나면 4주차의 순서에 따라 패키지를 업데이트하고 ROS를 설치한다.
 
 ---
 
@@ -912,7 +773,7 @@ shasum -a 256 ubuntu-18.04.6-desktop-amd64.iso    # macOS
 | 정류장에서 멈췄다가 다시 출발해야 한다. | **정지선과 신호를 이용한 station 노드.** 적색 신호에서 lane_stop이 정지 경로를 고르고, 출발 시 신호를 녹색으로 바꾼다. |
 | ROS 실습용 Ubuntu를 Windows 노트북에서 바로 써 보고 싶다. | **VirtualBox 가상 머신.** 기존 운영 체제를 건드리지 않고 설치할 수 있다. |
 
-*표 15. 상황별로 알맞은 대응과 그 이유*
+*표 14. 상황별로 알맞은 대응과 그 이유*
 
 **T/F 점검:**
 
@@ -924,7 +785,6 @@ shasum -a 256 ubuntu-18.04.6-desktop-amd64.iso    # macOS
 | NDT의 Resolution을 키우면 초기 추정 오차에 더 강해지지만 정확도는 떨어질 수 있다. | **T.** 셀이 크면 점수 함수가 완만해져 수렴 범위가 넓어지지만 표면의 세부 모양이 뭉개진다. |
 | pure pursuit에서 목표점이 차량의 바로 앞($`y_t = 0`$)에 있으면 곡률은 0이다. | **T.** $\kappa = 2 y_t / l^2 = 0$이므로 직진한다. |
 | 같은 곡률에서 속도를 두 배로 하면 횡방향 가속도도 두 배가 된다. | **F.** $a_y = v^2 \kappa$이므로 네 배가 된다. |
-| VirtualBox에서 Erase disk and install Ubuntu를 고르면 호스트의 Windows가 지워진다. | **F.** 가상 머신 안의 가상 디스크만 지워진다. |
 
 ---
 
@@ -947,7 +807,7 @@ shasum -a 256 ubuntu-18.04.6-desktop-amd64.iso    # macOS
 | 전방 주시 거리 | 짧으면 진동하고 길면 코너를 질러간다. Autoware는 현재 속도에 lookahead_ratio를 곱하고 최솟값으로 제한한다. |
 | twist_filter | 횡방향 가속도 $a_y = v \omega$가 한도를 넘으면 명령을 제한한다(1.8.0은 속도를, 1.14.0은 각속도를 줄인다). 경로의 곡률을 지키며 낼 수 있는 속도의 상한은 $\sqrt{a_{\max} / \kappa}$이다. |
 | 실차 적용 | 쏘나타에 LiDAR와 GNSS를 달아 위치 인식, 경로 계획, 경로 추종, 정류장 정차, 장애물 인식을 시험하였다. 대용량 지도와 센서 융합이 과제로 남았다. |
-| Ubuntu 18.04 설치 | ISO를 내려받아 USB 메모리나 VirtualBox 가상 머신으로 설치한다. 영어로 설치하고 자원을 넉넉히 할당한다. |
+| 실습 환경 | ROS Melodic과 Autoware.ai 1.14.0이 Ubuntu 18.04를 대상으로 하므로 18.04를 PC에 직접 설치하거나 가상 머신에 설치한다. 18.04와 Melodic은 지원이 끝났으므로 이 과목의 버전을 재현하는 데에만 쓴다. |
 
 ---
 
@@ -1045,12 +905,12 @@ shasum -a 256 ubuntu-18.04.6-desktop-amd64.iso    # macOS
 
     </details>
 
-11. **Ubuntu 설치:** Windows가 설치된 노트북에 실제 차량용 개발 환경을 직접 설치하려 한다. 설치 형식에서 Erase disk and install Ubuntu를 고르면 안 되는 이유와 대신 고를 항목을 쓰고, 설치 언어를 영어로 하는 이유를 쓰라.
+11. **실습 환경:** Windows 노트북 한 대로 이 과목을 처음 실습하려는 학생과, 실제 차량의 LiDAR와 CAN 장치를 연결할 개발 PC에 각각 알맞은 Ubuntu 설치 방식을 고르고 이유를 쓰라. 또 이 환경을 인터넷에 직접 연결된 장비에서 오래 쓰면 안 되는 이유를 쓰라.
 
     <details>
     <summary>정답</summary>
 
-    실제 PC에서 Erase disk and install Ubuntu를 고르면 디스크의 Windows와 자료가 모두 지워진다. Windows를 남기려면 Install Ubuntu alongside 항목이나 Something else로 직접 분할을 정한다. 영어로 설치하면 홈 폴더 아래 기본 폴더 이름이 영어로 만들어져 터미널에서 경로를 다루기 쉽고, 오류 메시지를 영어로 검색할 수 있다.
+    처음 실습하는 학생에게는 가상 머신이 알맞다. 기존 Windows를 건드리지 않고 설치하며, 상태를 통째로 저장하거나 지울 수 있기 때문이다. 차량용 개발 PC에는 직접 설치가 알맞다. 컴퓨터 성능을 모두 쓰고 GPU, LiDAR, CAN 인터페이스 같은 장치를 직접 연결해야 하기 때문이다. Ubuntu 18.04와 ROS Melodic은 지원이 끝나 보안 업데이트가 나오지 않으므로, 이 환경은 과목의 버전을 재현하는 데에만 쓰고 인터넷에 직접 연결된 장비에서 오래 쓰지 않는다.
 
     </details>
 

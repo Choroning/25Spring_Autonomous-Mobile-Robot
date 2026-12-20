@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-17
+> **최종 수정일:** 2026-12-20
 
 > **학습 목표:**
 > 1. GNSS가 의사거리로 위치를 구하는 원리와 위성, 대기, 지상에서 생기는 위치 오차의 요인을 설명할 수 있다
@@ -594,7 +594,7 @@ ISO 규격에 따라서는 다음과 같이 나뉜다.
 
 *표 13. CAN의 ISO 규격*
 
-지금의 ISO 11898은 여러 부분으로 나뉘어, Part 1이 데이터 링크 계층과 물리적 신호를, Part 2가 고속 CAN의 물리 계층을, Part 3이 선 하나가 끊어져도 통신을 이어 가는 저속 내결함성 CAN의 물리 계층을 다룬다 [22], [23], [24]. 저속 CAN을 정의하던 ISO 11519-2의 내용은 ISO 11898-3으로 이어졌다 [25].
+지금의 ISO 11898은 여러 부분으로 나뉘어, Part 1이 데이터 링크 계층과 물리 부호화 부계층(physical coding sublayer)을, Part 2가 고속 CAN의 물리 매체 접속(PMA, physical medium attachment) 부계층을, Part 3이 선 하나가 끊어져도 통신을 이어 가는 저속 내결함성 CAN의 물리 계층을 다룬다 [22], [23], [24]. 저속 CAN을 정의하던 ISO 11519-2의 내용은 ISO 11898-3으로 이어졌다 [25].
 
 > **참고:** ISO 11898의 고속 CAN은 "1 Mbit/s 이상"이 아니라 **최대 1 Mbit/s**까지 통신한다. 1 Mbit/s를 넘는 속도는 3.9절의 CAN FD에서 데이터 구간의 비트 속도를 높여 얻는다.
 
@@ -628,6 +628,8 @@ CAN의 데이터 전송 속도는 1 Mbit/s로 제한되므로, ECU의 수가 많
 
 **CAN FD(CAN with Flexible Data-rate)** 는 이 한계를 줄이기 위해 2012년 Bosch가 발표한 확장으로, 중재 구간은 기존 속도로 보내 중재 방식을 유지하고 데이터 구간에서만 비트 속도를 높이며, 한 프레임에 최대 64바이트를 담는다 [26]. 데이터 구간의 속도는 최대 8\~10 Mbit/s 정도이다. 그림 22의 위쪽은 같은 데이터를 보낼 때 CAN FD 프레임이 기존 CAN 프레임보다 짧게 끝나는 모습을 나타낸다.
 
+> **보충:** **CAN XL.** 2024년판 ISO 11898-1은 CAN FD보다 한 단계 더 나아간 CAN XL도 규정한다 [22], [28]. CAN XL의 데이터 프레임은 데이터 필드에 1\~2048바이트를 담을 수 있고, 데이터 구간에 PWM 부호화를 쓰면 물리 계층의 설계에 따라 20 Mbit/s 이상의 비트 속도를 낼 수 있다 [28]. CAN FD처럼 비트 타이밍 설정이 두 가지여서, 11비트 우선순위 ID를 담은 앞부분은 기본 비트 속도로 보내고 데이터 구간에서만 속도를 높인다 [28].
+
 그림 22의 아래쪽처럼 차량에는 CAN 외에도 용도가 다른 여러 네트워크가 함께 쓰인다 [27].
 
 | 네트워크 | 특징 | 주요 용도 |
@@ -641,7 +643,7 @@ CAN의 데이터 전송 속도는 1 Mbit/s로 제한되므로, ECU의 수가 많
 
 *표 15. 차량에 쓰이는 네트워크의 비교*
 
-최근에는 이더넷을 CAN과 함께 쓰는 방향으로 통신 방식이 바뀌고 있다. 차량용 이더넷은 꼬임쌍선 한 쌍으로 100 Mbit/s를 보내는 100BASE-T1 같은 규격으로 정의된다 [28]. 이더넷의 장점과 단점은 다음과 같다.
+최근에는 이더넷을 CAN과 함께 쓰는 방향으로 통신 방식이 바뀌고 있다. 차량용 이더넷은 꼬임쌍선 한 쌍으로 100 Mbit/s를 보내는 100BASE-T1 같은 규격으로 정의된다 [29]. 이더넷의 장점과 단점은 다음과 같다.
 
 - 카메라, LiDAR 같은 대용량 데이터를 처리하기 쉽다.
 - 외부에서 쉽게 접속하여 차량 상태를 확인할 수 있으므로, 소프트웨어 서비스 중심으로 바뀌어 가는 미래 자동차에 알맞다.
@@ -657,7 +659,7 @@ CAN의 데이터 전송 속도는 1 Mbit/s로 제한되므로, ECU의 수가 많
 
 ### 3.10 PC와 CAN 버스의 연결
 
-자율주행 소프트웨어는 보통 차량에 실은 PC에서 동작하므로, PC가 만든 명령을 차량의 CAN 버스에 실으려면 USB 같은 PC의 포트를 CAN 버스에 연결하는 **CAN 인터페이스 장치**가 필요하다. Kvaser 같은 제조사가 USB-CAN 인터페이스와 이를 다루는 소프트웨어 라이브러리를 제공한다 [29]. PC의 ROS 노드는 이 라이브러리로 CAN 프레임을 만들어 보내고, 버스의 제어기들은 그 프레임을 받아 구동기를 움직인다. 이 노드를 만드는 과정은 14주차에서 다룬다.
+자율주행 소프트웨어는 보통 차량에 실은 PC에서 동작하므로, PC가 만든 명령을 차량의 CAN 버스에 실으려면 USB 같은 PC의 포트를 CAN 버스에 연결하는 **CAN 인터페이스 장치**가 필요하다. Kvaser 같은 제조사가 USB-CAN 인터페이스와 이를 다루는 소프트웨어 라이브러리를 제공한다 [30]. PC의 ROS 노드는 이 라이브러리로 CAN 프레임을 만들어 보내고, 버스의 제어기들은 그 프레임을 받아 구동기를 움직인다. 이 노드를 만드는 과정은 14주차에서 다룬다.
 
 ![그림 24. PC의 USB 포트를 CAN 버스에 연결하는 두 채널 USB-CAN 인터페이스](../../images/Week13_13-3_p12.png)
 
@@ -855,11 +857,12 @@ CAN의 데이터 전송 속도는 1 Mbit/s로 제한되므로, ECU의 수가 많
 19. CAN in Automation (CiA), "History of CAN technology." https://www.can-cia.org/can-knowledge/history-of-can-technology
 20. S. Corrigan, "Introduction to the Controller Area Network (CAN)," Texas Instruments, Application Report SLOA101B, 2016.
 21. R. I. Davis, A. Burns, R. J. Bril, and J. J. Lukkien, "Controller Area Network (CAN) schedulability analysis: Refuted, revisited and revised," *Real-Time Systems*, vol. 35, no. 3, pp. 239-272, 2007.
-22. ISO 11898-1:2015, "Road vehicles - Controller area network (CAN) - Part 1: Data link layer and physical signalling," International Organization for Standardization, Geneva, Switzerland, 2015.
-23. ISO 11898-2:2016, "Road vehicles - Controller area network (CAN) - Part 2: High-speed medium access unit," International Organization for Standardization, Geneva, Switzerland, 2016.
+22. ISO 11898-1:2024, "Road vehicles - Controller area network (CAN) - Part 1: Data link layer and physical coding sublayer," International Organization for Standardization, Geneva, Switzerland, 2024.
+23. ISO 11898-2:2026, "Road vehicles - Controller area network (CAN) - Part 2: High-speed physical medium attachment (PMA) sublayer," International Organization for Standardization, Geneva, Switzerland, 2026.
 24. ISO 11898-3:2006, "Road vehicles - Controller area network (CAN) - Part 3: Low-speed, fault-tolerant, medium-dependent interface," International Organization for Standardization, Geneva, Switzerland, 2006.
 25. ISO 11519-2:1994, "Road vehicles - Low-speed serial data communication - Part 2: Low-speed controller area network (CAN)," International Organization for Standardization, Geneva, Switzerland, 1994. https://www.iso.org/standard/19470.html
 26. F. Hartwich, "CAN with flexible data-rate," in *Proc. 13th International CAN Conference (iCC)*, Hambach Castle, Germany, 2012.
 27. N. Navet, Y. Song, F. Simonot-Lion, and C. Wilwert, "Trends in automotive communication systems," *Proceedings of the IEEE*, vol. 93, no. 6, pp. 1204-1223, 2005.
-28. IEEE Std 802.3bw-2015, "IEEE Standard for Ethernet Amendment 1: Physical Layer Specifications and Management Parameters for 100 Mb/s Operation over a Single Balanced Twisted Pair Cable (100BASE-T1)," 2016.
-29. Kvaser AB. https://www.kvaser.com
+28. CAN in Automation (CiA), "CAN XL," CAN Knowledge. https://www.can-cia.org/can-knowledge/can-xl
+29. IEEE Std 802.3bw-2015, "IEEE Standard for Ethernet Amendment 1: Physical Layer Specifications and Management Parameters for 100 Mb/s Operation over a Single Balanced Twisted Pair Cable (100BASE-T1)," 2016.
+30. Kvaser AB. https://www.kvaser.com

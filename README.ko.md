@@ -22,7 +22,7 @@
 <br><a name="about-this-repository"></a>
 ## 📝 레포지토리 소개
 
-- `Lecture-Notes/`에는 주차별(`Week01`, `Week02` 등)로 그 주의 강의자료를 정리한 강의 노트가 있고, 5\~7주차에는 강의에서 다룬 ROS 노드 예제 코드가 함께 있습니다.
+- `Lecture-Notes/`에는 주차별(`Week01`, `Week02` 등)로 그 주의 강의자료를 정리한 강의 노트가 있고, 5\~7주차에는 강의에서 다룬 ROS 노드 예제 코드가 함께 있습니다. `Ch15`는 수업에서 다루지 않은 확률적 상태 추정(Bayes 필터, Kalman 필터와 확장 Kalman 필터, 파티클 필터, SLAM의 기초)을 보충한 단원입니다. `Ch16`은 ROS 1의 지원이 끝난 뒤 쓰이는 ROS 2(DDS와 QoS, colcon, rclcpp)와 현재의 Autoware를 수업의 ROS 1 내용과 대응시켜 보충한 단원입니다.
 - 모든 강의 노트는 영어(`.md`)와 한국어(`.ko.md`) 파일이 짝을 이룹니다.
 
 > **🤖 생성형 AI 도구 사용**

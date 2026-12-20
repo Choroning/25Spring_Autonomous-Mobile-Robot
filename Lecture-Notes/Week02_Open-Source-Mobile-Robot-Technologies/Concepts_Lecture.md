@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-12-16
+> **Last Updated:** 2026-12-20
 
 > **Learning Objectives:**
 > 1. Explain, as a layered structure, that Autoware is open-source autonomous driving software running on ROS, and describe its recognition, judgment, and operation functions and its user interfaces
@@ -122,21 +122,7 @@ The user interfaces available in Autoware are as follows.
 
 *Table 1. User interfaces of Autoware*
 
-Runtime Manager consists of tabs by function. In each tab the nodes of that function are started and stopped with check boxes, and the buttons at the bottom open recording (ROSBAG), RViz, and rqt. The very bottom of the window shows the usage of each CPU core and the memory usage [5].
-
-| Tab | What it does |
-|:-----|:-----|
-| Quick Start | Specifies the launch files for map, sensing, localization, detection, mission planning, and motion planning and runs them all at once |
-| Setup | Sets the positional relation (TF) between the vehicle reference frame and the sensor frame, and the vehicle model |
-| Map | Loads the point cloud map, the vector map, and the TF of the map frame |
-| Sensing | Runs sensor drivers and point cloud filters |
-| Computing | Runs localization, detection, path planning, and path following nodes |
-| Interface | Sets up the connection with the vehicle |
-| Database | Works with a map database |
-| Simulation | Plays back bag files |
-| Status, Topics | Shows the running state and logs, and the topics being published |
-
-*Table 2. Tabs of Runtime Manager*
+Runtime Manager consists of tabs by function: Quick Start (runs several launch files at once), Setup (the TF between the vehicle and sensor frames, and the vehicle model), Map (the point cloud map, the vector map, and the TF of the map frame), Sensing (sensor drivers and point cloud filters), Computing (localization, detection, path planning, and path following), Interface (connection with the vehicle), Database (a map database), Simulation (bag file playback), and Status and Topics (running state, logs, and topics). In each tab the nodes of that function are started and stopped with check boxes, and the buttons at the bottom open recording (ROSBAG), RViz, and rqt. The very bottom of the window shows the usage of each CPU core and the memory usage [5].
 
 ![Figure 3. Simulation tab of Runtime Manager with a sample bag file loaded](../../images/Week02_02-1_p09.png)
 
@@ -155,7 +141,7 @@ Figure 3 shows Autoware's demo data `sample_moriyama_150324.bag` loaded into the
 | `types` | `nmea_msgs/Sentence`, `sensor_msgs/PointCloud2` | Recorded message types and their hash values |
 | `topics` | `/nmea_sentence` 11980 msgs, `/points_raw` 4788 msgs | Number of messages and type of each topic |
 
-*Table 3. Fields of the bag file information*
+*Table 2. Fields of the bag file information*
 
 This information alone is enough to compute properties of the sensors.
 
@@ -192,7 +178,7 @@ Figure 5 is the node graph of the detection packages in `ros/src/computing/perce
 | LiDAR object detection | `lidar_tracker` | `velodyne_points`, `vscan_points`, `scan` → `euclidean_cluster` → `points_obj` → `obj_fusion` → `obj_pose` | Groups nearby points of the point cloud into object candidates (`euclidean_cluster`) and combines them with the camera detection result `obj_label` to output object positions (`obj_fusion`) |
 | Traffic light recognition | `road_wizard` | `vector_map`, `tf` → `feat_proj` → `roi_signal` → `region_tlr` → `light_color` | Projects the traffic light positions stored in the vector map onto the camera image to define the region of interest (ROI) where a traffic light will appear (`feat_proj`, which also outputs the lane ROI `roi_lane`), and recognizes the signal color in that region of the camera image `image_raw` (`region_tlr`) |
 
-*Table 4. Three flows of the detection node graph*
+*Table 3. Three flows of the detection node graph*
 
 > **Definition:** A **DPM (deformable part model)** detects objects by representing an object as its overall shape and the arrangement of several parts (for example, a person's head, arms, and legs), allowing the positions of the parts to deform to some extent [7].
 
@@ -212,7 +198,7 @@ Figure 6 is the node graph of three localization methods.
 | Camera image based SLAM | `orb_localizer` (`orb_slam`) | Camera image `image_raw`, image map `image_map` | Coordinate transforms `tf` |
 | GNSS | `gnss_localizer` (`nmea2tfpose`, `fix2tfpose`) | NMEA sentences `nmea_sentence`, position in latitude, longitude, height (llh) format `fix` | GNSS position `gnss_pose`, coordinate transforms `tf` |
 
-*Table 5. Nodes, inputs, and outputs of each localization method*
+*Table 4. Nodes, inputs, and outputs of each localization method*
 
 `ndt_matching` obtains the vehicle position by fitting the LiDAR point cloud to a prebuilt 3D map (Section 3.6), and it uses the GNSS position or a position specified in RViz as the initial position from which to start fitting. `ndt_mapping`, conversely, builds the map `points_map` by stitching point clouds together when there is no map (Section 3.4). Information from wheel odometry (`odometer`) and the inertial measurement unit (`imu`) also enters through `tf` to help position estimation.
 
@@ -241,7 +227,7 @@ Figure 7 is the node graph of the lane planning (`lane_planner`), driving planni
 | Final check | `collision_avoid` | `twist_raw`, `safety_waypoint`, `vscan_points`, and others | Publishes, as `twist_cmd`, the velocity command after a last check for collision risk; this command goes to `vehicle_sender` |
 | Visualization | `odom_gen` | `twist_cmd`, `control_pose` | Computes the vehicle position from the velocity commands and outputs `odom_pose` for RViz display |
 
-*Table 6. Data flow of the path planning and following nodes*
+*Table 5. Data flow of the path planning and following nodes*
 
 `lattice_trajectory_gen` is a node that generates lattice-shaped candidate trajectories from `base_waypoint`; its output left as "?" means it is a function at the development stage whose output topic was not yet decided. The `pure_pursuit` algorithm picks a point on the path a certain distance ahead of the vehicle as the target and steers to follow the arc passing through that point [8]; it is covered in detail in Week 3.
 
@@ -270,7 +256,7 @@ The orange ellipses on the left of Figure 9 are sensor driver nodes, and the blu
 | `vscan2image`, `vscan2linelist` | `vscan_points` | `points_image`, `vscan_linelist` |
 | `points2image` | `velodyne_points` | `points_image` (point cloud projected onto the image) |
 
-*Table 7. Sensor driver and data conversion nodes*
+*Table 6. Sensor driver and data conversion nodes*
 
 Sensors of the same kind publish on the same topic name (`image_raw`) with the same message type even if their drivers differ, so the detection nodes downstream need not change when the camera is replaced. This is the benefit of standard messages seen in Week 1. A **virtual scan (vscan)** reduces a 3D point cloud to the form of a 2D scan that keeps, for each horizontal angle, only the distance to the nearest obstacle; it keeps the information needed for obstacle decisions while greatly reducing computation. Projecting a point cloud onto an image requires **calibration**, which determines in advance the relative position between the camera and the LiDAR and the intrinsic parameters of the camera.
 
@@ -303,7 +289,7 @@ flowchart LR
 
 *Figure 11. Development procedure of a ROS node for Autoware*
 
-The procedure in this section follows the catkin workspace and `ros/src` directory structure used in early versions of Autoware.ai. Autoware.ai 1.14.0, used in this course, builds the same packages with colcon, and that procedure is covered in Weeks 5 and 14.
+The procedure in this section follows the catkin workspace and the `ros/src` directory structure used in the early versions of Autoware.ai. The Autoware.ai 1.14.0 used in this course builds the same packages with colcon, and the details of catkin workspaces, `package.xml`, and `CMakeLists.txt` are covered in Week 5 and the writing of subscribing nodes in Week 6.
 
 ### 2.2 Creating a Package
 
@@ -350,42 +336,16 @@ catkin_create_pkg katech_test_pkg roscpp std_msgs autoware_msgs
 ls -F katech_test_pkg/
 ```
 
-```text
-Successfully created files in /home/<user>/Autoware/ros/src/<category>/packages/katech_test_pkg. Please adjust the values in package.xml.
-CMakeLists.txt  include/  package.xml  src/
-```
-
 `catkin_create_pkg` creates the package directory together with `CMakeLists.txt`, `package.xml`, `include/` for header files, and `src/` for source files. Next, the two configuration files are edited to suit the package.
 
 - **`package.xml`:** The **manifest**, which records project management information such as the package name, version, description, maintainer, and license, together with the dependencies [9].
 - **`CMakeLists.txt`:** The CMake build script that states what to build and in what order [10].
 
-The core content of the `package.xml` created by the command above is as follows (with the explanatory comments removed).
-
-```xml
-<?xml version="1.0"?>
-<package format="2">
-  <name>katech_test_pkg</name>
-  <version>0.0.0</version>
-  <description>The katech_test_pkg package</description>
-  <maintainer email="user@todo.todo">user</maintainer>
-  <license>TODO</license>
-  <buildtool_depend>catkin</buildtool_depend>
-  <depend>roscpp</depend>
-  <depend>std_msgs</depend>
-  <depend>autoware_msgs</depend>
-</package>
-```
-
-`<buildtool_depend>` means catkin is used as the build tool, and `<depend>` lists a package needed both at build time and at run time. `catkin_create_pkg` writes these separately as build (`build_depend`), export (`build_export_depend`), and execution (`exec_depend`) dependencies, but the meaning is the same. For a package to be published, `description`, `maintainer`, and `license` are changed to real values.
+In `package.xml`, `<buildtool_depend>` means catkin is used as the build tool, and `<depend>` lists a package needed both at build time and at run time (Week 5, Section 3.4). `catkin_create_pkg` writes these separately as build (`build_depend`), export (`build_export_depend`), and execution (`exec_depend`) dependencies, but the meaning is the same. For a package to be published, `description`, `maintainer`, and `license` are changed to real values.
 
 ### 2.3 Writing a Node
 
-The node is written in C++ in this example, and it can also be written in Python. The steps are as follows.
-
-1. In Autoware's structure the sources go under `nodes/`, so delete the unnecessary folders (`include`, `src`, and so on) created by `catkin_create_pkg`.
-2. Create the `nodes/test_node/` directory and create the node file with the command `gedit test_node.cpp`.
-3. Write the source code in the created node file.
+The node is written in C++ in this example, and it can also be written in Python. In Autoware's structure the sources go under `nodes/`, so the unnecessary folders (`include`, `src`, and so on) created by `catkin_create_pkg` are deleted and the code is written in `nodes/test_node/test_node.cpp`.
 
 The following node subscribes to the string topic `mysubstr` and publishes the length of the received string on the integer topic `mypubval`.
 
@@ -447,13 +407,7 @@ flowchart LR
 
 ### 2.4 Building a Node
 
-Before building, edit `CMakeLists.txt`.
-
-1. Autoware specifies C++ compile options, so add `set(CMAKE_CXX_FLAGS "-std=c++0x -O2 -Wall ${CMAKE_CXX_FLAGS}")`.
-2. To indicate that the source code is in `nodes/test_node/test_node.cpp`, add `add_executable(test_node nodes/test_node/test_node.cpp)`.
-3. To use the common ROS libraries, add `target_link_libraries(test_node ${catkin_LIBRARIES})`.
-
-The whole `CMakeLists.txt` reflecting these changes is as follows.
+Before building, add to `CMakeLists.txt` the C++ compile options (`set(CMAKE_CXX_FLAGS ...)`), `add_executable`, which makes an executable from the source file, and `target_link_libraries`, which links the ROS libraries. The whole `CMakeLists.txt` reflecting these changes is as follows.
 
 ```cmake
 cmake_minimum_required(VERSION 2.8.3)
@@ -489,21 +443,13 @@ target_link_libraries(test_node
 | `add_executable(test_node source)` | Builds the executable `test_node` from the source file |
 | `target_link_libraries(test_node ...)` | Links the ROS libraries to the executable `test_node`. The first argument must match the target name of `add_executable` |
 
-*Table 8. Main commands in CMakeLists.txt*
+*Table 7. Main commands in CMakeLists.txt*
 
 The executable name (`test_node`) and the node name (`mynode`, given to `ros::init`) can differ. `rosrun` finds the program by its executable name, and the running program registers with the master under the node name `mynode`.
 
 > **Note:** ROS Melodic takes C++14 as its reference language [12]. The node above builds with `-std=c++0x` (C++11), but including headers from Melodic libraries that use C++14 features can cause errors, so `-std=c++14` is the safer choice on Melodic.
 
-After editing, move to Autoware's `ros` directory and run the build script.
-
-```bash
-cd ~/Autoware/ros
-./catkin_make_release                        # build all of Autoware in Release mode
-catkin_make -DCMAKE_BUILD_TYPE=Release       # rebuild only the changed parts to save time
-```
-
-Building with `catkin_make_release` every time takes a long time, so after changing a node, `catkin_make -DCMAKE_BUILD_TYPE=Release` can build only the changed parts and save time. `CMAKE_BUILD_TYPE=Release` means to build with optimization enabled instead of debugging information. Autonomous driving nodes process large data such as point clouds in real time, so an unoptimized build may be too slow.
+After editing, the whole of Autoware is built in Release mode with the build script `./catkin_make_release` in the `ros` directory of early Autoware, and after changing a node, only the changed parts are rebuilt with `catkin_make -DCMAKE_BUILD_TYPE=Release` to save time. `CMAKE_BUILD_TYPE=Release` means to build with optimization enabled instead of debugging information. Autonomous driving nodes process large data such as point clouds in real time, so an unoptimized build may not be fast enough.
 
 ### 2.5 Checking the Node's Operation
 
@@ -516,12 +462,7 @@ rostopic echo /mypubval                                     # terminal 2: print 
 rostopic pub -1 /mysubstr std_msgs/String "data: 'hello'"   # terminal 3: publish a string message once
 ```
 
-When `"hello"` is published in terminal 3, the node's callback function is called and publishes the length 5, and terminal 2 prints the following.
-
-```text
-data: 5
----
-```
+When `"hello"` is published in terminal 3, the node's callback function is called and publishes the length 5, and terminal 2 prints `data: 5`.
 
 `size()` counts bytes, so sending the Korean string `"안녕"`, which uses 3 bytes per character in UTF-8, prints 6 rather than 2. Running `rostopic pub` without the `-1` option keeps its node alive after the message is sent, and opening `rqt_graph` meanwhile shows the connection from a `/rostopic_...` node through `/mysubstr` to `/mynode`, and then through `/mypubval` to the `rostopic echo` node.
 
@@ -552,7 +493,7 @@ Autonomous driving with a real vehicle requires the following nodes and data.
 | | `twist_filter` | Smooths the velocity command, applies limits such as lateral acceleration, and publishes it as `twist_cmd` |
 | Actuation | Vehicle interface | Turns `twist_cmd` into the vehicle's acceleration, braking, and steering commands. It differs for each car type |
 
-*Table 9. Nodes and data essential for operating a real car*
+*Table 8. Nodes and data essential for operating a real car*
 
 To add functions to this, the following are also needed.
 
@@ -671,7 +612,7 @@ NDT finds the pose $\mathbf{p}$ that maximizes this score by optimization such a
 | $(0, 1)$ | $(-0.5, 1), (0.5, 1)$ | $0.3247, 0.8825$ | $1.2071$ |
 | $(1, 0)$ | $(0.5, 0), (1.5, 0)$ | $0.5353, 0.5353$ | $1.0705$ |
 
-*Table 10. Scores for each translation in the NDT example*
+*Table 9. Scores for each translation in the NDT example*
 
 For example, with $\mathbf{t} = (1, 1)$ the two points are each 0.5 away from the mean $(1, 1)$, so each value is $\exp(-0.25/2) = \exp(-0.125) \approx 0.8825$, and the score is $2 \times 0.8825 = 1.7650$. Among the four candidates, $\mathbf{t} = (1, 1)$ has the highest score, so the sensor that measured the new point cloud is judged to be at a position shifted by $(1, 1)$ relative to the map. Instead of comparing a few candidates like this, real NDT computes the gradient and curvature of the score and repeatedly moves the pose toward the highest point.
 
@@ -772,7 +713,7 @@ With **VectorMapper** of MapTools, a web tool provided by TIER IV, one can uploa
 | `signaldata.csv` | Traffic lights |
 | `idx.csv` | Index of the map files |
 
-*Table 11. ADAS map files produced by VectorMapper*
+*Table 10. ADAS map files produced by VectorMapper*
 
 ![Figure 25. The VectorMapper screen of TIER IV MapTools](../../images/Week02_02-3_p18.png)
 
@@ -829,7 +770,7 @@ flowchart LR
 | Build the map of an entire large industrial complex in one go with `ndt_mapping`. | **It may get slower and slower and run out of memory.** As the map grows, the matching target and memory grow, so `approximate_ndt_mapping`, which divides the map into submaps, is suitable. |
 | Drive through an intersection with traffic lights with only a point cloud map and no vector map. | **A plan to stop at the stop line cannot be made.** The positions of stop lines and traffic lights are held in the vector map. |
 
-*Table 12. Results and reasons for situations involving Autoware recording, node development, and maps*
+*Table 11. Results and reasons for situations involving Autoware recording, node development, and maps*
 
 **True/False Check:**
 

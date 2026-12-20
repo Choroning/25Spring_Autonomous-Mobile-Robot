@@ -2,10 +2,10 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-12-16
+> **Last Updated:** 2026-12-20
 
 > **Learning Objectives:**
-> 1. Explain the procedure for installing Qt 5.12.12, fetching the Autoware.ai 1.14.0 sources, building them with colcon, and running them, together with the role of each command
+> 1. Explain the installation order up to using Autoware.ai 1.14.0, and why Autoware built with colcon is run after loading `install/setup.bash`
 > 2. Create a catkin workspace and explain the roles of the source space, the build space, the devel space, and `setup.bash`
 > 3. Create a package with `catkin_create_pkg` and explain the dependency tags of `package.xml` and what `add_executable` and `target_link_libraries` in `CMakeLists.txt` do
 > 4. Explain what each line of the `hello_dsc` node does (headers, `ros::init`, `ros::NodeHandle`, `ros::ok`, the message, `ROS_INFO`, `usleep`)
@@ -62,17 +62,17 @@ Autoware.ai is open-source autonomous driving software that runs on top of ROS 1
 
 | Step | Content | Covered in |
 |:-----|:-----|:-----|
-| 1 | Checking the Linux (Ubuntu 18.04) installation | Week 3 |
-| 2 | Checking the ROS Melodic installation | Week 4 |
-| 3 | Testing ROS with turtlesim | Weeks 1 and 4 |
-| 4 | Installing ROS with an installation script | Week 4 |
-| 5 | Installing Qt | Week 4, Section 6.2 |
-| 6 | Installing Autoware | Week 4, Sections 6.3-6.4 |
-| 7 | Running Autoware | Week 4, Section 6.5 |
+| 1 | Checking the Linux (Ubuntu 18.04) installation | Week 3, Section 8 |
+| 2 | Checking the ROS Melodic installation | Week 4, Section 3 |
+| 3 | Testing ROS with turtlesim | Week 1; Week 4, Section 4 |
+| 4 | Installing ROS with an installation script | Week 4, Section 3 |
+| 5 | Installing Qt | Week 4, Section 6.1 |
+| 6 | Installing Autoware | Week 4, Section 6.2 |
+| 7 | Running Autoware | Week 4, Section 6.3 |
 
 *Table 1. Installation order up to using Autoware.ai*
 
-The Autoware.ai source build documentation requires ROS Melodic and Qt 5.9.5 or later on Ubuntu 18.04, and optionally CUDA 10.0 for GPU acceleration [1]. Qt is needed because Autoware.ai contains packages, such as RViz plugins, that draw their screens with the Qt library, and the installation guide of Week 4, Section 6.2, installs Qt 5.12.12, a long-term support (LTS) release, separately.
+The Autoware.ai source build documentation requires ROS Melodic and Qt 5.9.5 or later on Ubuntu 18.04, and optionally CUDA 10.0 for GPU acceleration [1]. Qt is needed because Autoware.ai contains packages, such as RViz plugins, that draw their screens with the Qt library, and the installation guide of Week 4, Section 6.1, installs Qt 5.12.12, a long-term support (LTS) release, separately.
 
 > **Definition:** **Qt** is a cross-platform framework for building graphical user interface (GUI) programs in C++. ROS's RViz and rqt are also built with Qt.
 
@@ -82,13 +82,7 @@ The Autoware.ai source build documentation requires ROS Melodic and Qt 5.9.5 or 
 
 ### 1.2 Summary of the Installation Procedure
 
-All installation commands, the meaning of each command, and the common build problems with their solutions are given in Week 4, Sections 6.2-6.5. The flow to know before node development is as follows.
-
-1. **Installing Qt 5.12.12:** Give the offline installer `qt-opensource-linux-x64-5.12.12.run` execute permission with `chmod +x` and run it, leaving the installation folder at its default, `Qt5.12.12` under the home folder. Among the components, the desktop 64-bit GCC build (`gcc_64`) and Qt Creator must be installed so that the paths of the next step actually exist.
-2. **Registering the Qt path:** Write `export PATH=$HOME/Qt5.12.12/5.12.12/gcc_64/bin:$HOME/Qt5.12.12/Tools/QtCreator/bin:$PATH` as a single line at the end of `.bashrc`, apply it to the current terminal with `source ~/.bashrc`, and check with `qmake -version` that Qt 5.12.12 is used. Because the Qt `bin` folders are placed at the front of `PATH`, the newly installed Qt is found before the system Qt 5.9.5 installed together with ROS.
-3. **Fetching the sources:** Install build tools such as colcon, vcstool, and rosdep, create the workspace `autoware.ai` and its `src` folder, download the repository list file `autoware.ai.repos` of version 1.14.0, and fetch all repositories in the list under `src` with `vcs import src < autoware.ai.repos`.
-4. **Installing dependencies and building:** Install the system dependencies that the packages in `src` declare in their `package.xml` with `rosdep install -y --from-paths src --ignore-src --rosdistro $ROS_DISTRO`, and build the packages in dependency order with `colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release`. Because `rosdep install` works by reading the `package.xml` files fetched into `src`, the sources must be fetched first.
-5. **Running:** Add the built packages to the ROS environment of the current terminal with `source install/setup.bash`, and then start the Runtime Manager, the Autoware GUI (Week 2), with `roslaunch runtime_manager runtime_manager.launch`. `roslaunch` starts the master first if it is not running.
+The installation steps and the meaning of their main commands are given in Week 4, Sections 6.1-6.3. Two points are worth knowing before node development. First, `rosdep install` works by reading the `package.xml` files of the packages fetched into `src`, so the sources must first be fetched with `vcs import`. Second, the Qt 5.12.12 path prepended to `PATH` in `.bashrc` takes effect only after running `source ~/.bashrc` or opening a new terminal. `roslaunch` starts the master first if it is not running.
 
 > **Note:** The Autoware.ai packages are catkin packages, but colcon is used as the build tool instead of `catkin_make`. `catkin_make` (Section 3) builds the whole workspace as one CMake project and places the results in the `devel` folder, whereas colcon builds each package separately and collects the results in the `install` folder. This is why `install/setup.bash` is sourced when running Autoware.
 
@@ -749,7 +743,7 @@ while (ros::ok())
 
 | Concept | Key Summary |
 |:--------|:------------|
-| Installing Qt | The Qt 5.12.12 offline installer is given execute permission and run, and the `bin` paths of Qt are prepended to `PATH` in `.bashrc` so they take precedence over the system Qt. |
+| Qt path | The `bin` of the newly installed Qt 5.12.12 is prepended to `PATH` in `.bashrc` so that it takes precedence over the system Qt, and the change applies after `source ~/.bashrc` or in a new terminal. |
 | Building Autoware.ai | The tools are installed, the repositories are fetched with `vcs import`, the system dependencies are installed with `rosdep install`, and the workspace is built with `colcon build` (Release). |
 | Running Autoware.ai | After sourcing `install/setup.bash`, the Runtime Manager is brought up with `roslaunch runtime_manager runtime_manager.launch`. |
 | Node development order | Writing, building, checking, and message passing are practiced with ROS nodes in this order, and the same order is applied to nodes linked with Autoware. |

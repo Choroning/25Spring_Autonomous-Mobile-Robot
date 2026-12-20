@@ -2,10 +2,10 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-27
+> **최종 수정일:** 2026-12-20
 
 > **학습 목표:**
-> 1. Moriyama rosbag과 지도 데이터를 준비하여 Autoware Quick Start 데모를 실행하고, 포인트 클라우드 지도와 벡터 지도의 파일 구성을 설명할 수 있다
+> 1. Autoware Quick Start 데모의 흐름과 `/use_sim_time`의 역할을 설명하고, 포인트 클라우드 지도와 벡터 지도의 파일 구성을 설명할 수 있다
 > 2. 포인트 클라우드와 3차원 강체 변환을 동차 변환 행렬로 나타내고, 지도, 차량, LiDAR 좌표계 사이의 변환을 합성할 수 있다
 > 3. ndt_mapping이 스캔을 걸러 정합하고 지도에 더하는 과정을 단계별로 설명하고, 매개변수와 실행 출력의 의미를 해석할 수 있다
 > 4. 복셀 그리드 필터로 포인트 클라우드를 다운샘플링하는 과정을 계산하고, leaf size가 정합에 주는 영향을 설명할 수 있다
@@ -57,29 +57,11 @@
 
 ### 1.1 데모의 목적과 진행 순서
 
-**Autoware Quick Start**는 미리 기록한 센서 데이터와 지도만으로 Autoware의 주요 기능을 한 번에 실행해 보는 데모이다. rosbag으로 기록한 LiDAR와 GNSS 데이터를 재생하면 Autoware의 노드들은 실제 센서에서 데이터가 들어올 때와 똑같이 동작하므로, 차량과 센서가 없어도 지도 불러오기, 위치 인식, 인식, 경로 계획의 흐름을 확인할 수 있다(rosbag의 원리와 Autoware의 기능 구성은 2주차에서 다루었다). 데모는 다음 순서로 진행한다.
-
-1. rosbag 데이터와 지도 데이터를 저장한다.
-2. Autoware의 Runtime Manager를 실행한다.
-3. rosbag 데이터를 불러온다.
-4. RViz를 실행하고 표시 설정을 적용한다.
-5. 포인트 클라우드 지도를 불러온다.
-6. 센싱 데이터를 이용한 데모를 실행한다.
+**Autoware Quick Start**는 미리 기록한 센서 데이터와 지도만으로 Autoware의 주요 기능을 한 번에 실행해 보는 데모이다. rosbag으로 기록한 LiDAR와 GNSS 데이터를 재생하면 Autoware의 노드들은 실제 센서에서 데이터가 들어올 때와 똑같이 동작하므로, 차량과 센서가 없어도 지도 불러오기, 위치 인식, 인식, 경로 계획의 흐름을 확인할 수 있다(rosbag의 원리와 Autoware의 기능 구성은 2주차에서 다루었다). 데모는 데이터 준비, Runtime Manager 실행과 rosbag 불러오기, RViz 설정, 지도 불러오기, 센싱 데이터를 이용한 데모 실행의 순서로 진행한다.
 
 ### 1.2 rosbag과 지도 데이터 준비
 
-데모에는 두 압축 파일이 필요하다. `sample_moriyama_150324.tar.gz`에는 주행 중에 기록한 rosbag 파일이, `sample_moriyama_data.tar.gz`에는 포인트 클라우드 지도, 벡터 지도, 좌표 변환 설정이 들어 있다. 두 파일 모두 일본 나고야 대학 근처를 주행하며 얻은 실제 센서 데이터와 그 지역의 지도이다. 내려받은 파일을 다음 명령으로 홈 디렉토리 아래의 `.autoware` 디렉토리에 풀어 둔다.
-
-```bash
-cd ~                                        # move to the home directory
-mkdir .autoware                             # create a hidden directory for the demo data
-cd .autoware
-cp ~/Downloads/sample_moriyama_* .          # copy the two downloaded archives here
-tar zxfv sample_moriyama_150324.tar.gz      # extract the rosbag file
-tar zxfv sample_moriyama_data.tar.gz        # extract the map and TF settings
-```
-
-`tar`의 옵션에서 `z`는 gzip으로 압축된 파일을 다룬다는 뜻이고, `x`는 묶음을 푼다(extract), `f`는 바로 뒤에 오는 이름의 파일을 대상으로 한다, `v`는 푸는 파일의 이름을 화면에 출력한다는 뜻이다. 데이터를 `~/.autoware`에 두는 이유는 데모용 launch 파일과 설정이 이 경로의 지도와 TF 파일을 가리키도록 작성되어 있기 때문이다. 다른 곳에 두면 각 설정의 경로를 모두 고쳐야 한다.
+데모에는 두 압축 파일이 필요하다. `sample_moriyama_150324.tar.gz`에는 주행 중에 기록한 rosbag 파일이, `sample_moriyama_data.tar.gz`에는 포인트 클라우드 지도, 벡터 지도, 좌표 변환 설정이 들어 있다. 두 파일 모두 일본 나고야 대학 근처를 주행하며 얻은 실제 센서 데이터와 그 지역의 지도이다. 내려받은 파일은 `tar zxfv`로 홈 디렉토리 아래의 `.autoware` 디렉토리에 풀어 둔다. 데모용 launch 파일과 설정이 이 경로의 지도와 TF 파일을 가리키도록 작성되어 있으므로, 다른 곳에 두면 각 설정의 경로를 모두 고쳐야 한다.
 
 > **참고:** 이름이 점(`.`)으로 시작하는 파일과 디렉토리는 리눅스에서 숨김 항목으로 취급되어 파일 관리자와 `ls`에 기본으로 표시되지 않는다. Ubuntu의 파일 관리자에서는 Ctrl+H로 숨김 항목을 보이거나 감출 수 있고, 터미널에서는 `ls -a`로 모든 항목을 본다.
 
@@ -111,78 +93,21 @@ Autoware가 쓰는 지도에는 두 종류가 있다.
 
 `pointcloud_map` 디렉토리에는 `bin_Laser-00147_-00846.pcd`, `bin_Laser-00147_-00847.pcd`처럼 이름 끝의 두 숫자만 다른 PCD 파일이 많이 들어 있다. 넓은 지역의 지도를 파일 하나에 담으면 매우 커지므로, 지역을 일정한 크기의 구역(타일)으로 나누어 구역마다 파일을 따로 저장한 것이며, 두 숫자는 그 구역의 위치를 나타낸다. 위치 인식을 할 때는 이 파일들을 모두 불러와 하나의 지도로 합친다(4.3절).
 
-`vector_map` 디렉토리의 CSV 파일은 ADAS 지도 형식의 벡터 지도이다. 모든 요소가 참조하는 점(`point.csv`), 벡터(`vector.csv`), 선(`line.csv`), 면(`area.csv`), 차선 구간(`lane.csv`, `node.csv`, `dtlane.csv`), 정지선(`stopline.csv`), 횡단보도(`crosswalk.csv`), 신호등(`signaldata.csv`), 색인(`idx.csv`)의 역할은 2주차 3.5절에서 다루었다. 이 데모 데이터에는 그 밖에 다음과 같은 도로 시설물 파일도 들어 있다.
-
-| 파일 | 나타내는 도로 요소 |
-|:-----|:-----|
-| `whiteline.csv` | 노면에 그려진 흰색 차선 |
-| `roadedge.csv`, `curb.csv`, `gutter.csv` | 도로의 가장자리, 연석, 배수로 |
-| `road_surface_mark.csv`, `zebrazone.csv` | 화살표 같은 노면 표시와 빗금으로 칠한 구역 |
-| `roadsign.csv` | 도로 표지판 |
-| `pole.csv`, `poledata.csv`, `utilitypole.csv`, `streetlight.csv` | 기둥, 전신주, 가로등 |
-
-*표 2. 데모용 벡터 지도에 들어 있는 도로 시설물 파일*
+`vector_map` 디렉토리의 CSV 파일은 ADAS 지도 형식의 벡터 지도이다. 모든 요소가 참조하는 점(`point.csv`), 벡터(`vector.csv`), 선(`line.csv`), 면(`area.csv`), 차선 구간(`lane.csv`, `node.csv`, `dtlane.csv`), 정지선(`stopline.csv`), 횡단보도(`crosswalk.csv`), 신호등(`signaldata.csv`), 색인(`idx.csv`)의 역할은 2주차 3.5절에서 다루었다. 이 데모 데이터에는 그 밖에 흰색 차선(`whiteline.csv`), 연석(`curb.csv`), 노면 표시(`road_surface_mark.csv`), 도로 표지판(`roadsign.csv`), 전신주(`utilitypole.csv`) 같은 도로 시설물 파일도 들어 있다.
 
 ### 1.4 Runtime Manager 실행과 rosbag 불러오기
 
-**Runtime Manager**는 Autoware의 노드를 탭과 버튼으로 실행하고 설정하는 그래픽 도구이다(2주차 참고). 새 터미널에서 다음 명령으로 실행한다.
+**Runtime Manager**는 Autoware의 노드를 탭과 버튼으로 실행하고 설정하는 그래픽 도구이다(2주차 참고). 4주차 6.3절의 명령으로 실행한 뒤, Simulation 탭에서 Ref 버튼으로 `~/.autoware/sample_moriyama_150324.bag`을 고르고(파일 선택 창에 `.autoware`가 보이지 않으면 빈 곳을 오른쪽 클릭하여 Show Hidden Files를 켠다), Start Time을 140으로 정하여 기록 시작 후 140초 지점부터 재생하도록 한 다음, Play를 누르고 곧바로 Pause를 누른다.
 
-```bash
-cd autoware.ai                                     # move to the Autoware workspace
-source install/setup.bash                          # apply the built packages' environment to this shell
-roslaunch runtime_manager runtime_manager.launch   # launch the Runtime Manager
-```
+Play를 한 번 눌렀다가 멈추는 데는 이유가 있다. 재생을 시작하면 ROS 매개변수 `/use_sim_time`이 `true`로 바뀌고 bag에 기록된 시각이 `/clock` 토픽으로 발행되므로, 이후에 실행하는 노드들은 컴퓨터의 현재 시각이 아니라 bag의 시각을 기준으로 동작한다. 그러면서도 일시 정지해 두면 지도와 위치 인식 노드가 준비되기 전에 센서 데이터가 흘러가 버리지 않는다.
 
-`source install/setup.bash`는 빌드 결과가 있는 `install` 디렉토리의 패키지를 ROS가 찾을 수 있도록 경로 같은 환경 변수를 현재 셸에 설정한다. 새 터미널을 열 때마다 다시 실행해야 한다. `roslaunch`는 ROS 마스터가 실행 중이 아니면 마스터도 함께 실행한다.
-
-Runtime Manager가 뜨면 다음 순서로 rosbag을 불러온다.
-
-1. **rosbag 파일 지정.** Simulation 탭에서 Ref 버튼을 누르고 `~/.autoware/sample_moriyama_150324.bag`을 고른다. 파일 선택 창에 `.autoware`가 보이지 않으면 창의 빈 곳을 오른쪽 클릭하여 Show Hidden Files를 켠다.
-2. **재생 시작 시각 설정.** Start Time을 140으로 정한다. 재생이 bag의 처음이 아니라 기록 시작 후 140초 지점부터 시작된다.
-3. **재생 후 바로 일시 정지.** Play를 누르고 곧바로 Pause를 누른다.
-
-3단계에서 Play를 한 번 눌렀다가 멈추는 데는 이유가 있다. 재생을 시작하면 ROS 매개변수 `/use_sim_time`이 `true`로 바뀌고 bag에 기록된 시각이 `/clock` 토픽으로 발행되므로, 이후에 실행하는 노드들은 컴퓨터의 현재 시각이 아니라 bag의 시각을 기준으로 동작한다. 그러면서도 일시 정지해 두면 지도와 위치 인식 노드가 준비되기 전에 센서 데이터가 흘러가 버리지 않는다.
-
-Simulation 탭에는 불러온 bag의 정보가 다음과 같이 표시된다.
-
-```text
-path:        /home/mobility/.autoware/sample_moriyama_150324.bag
-version:     2.0
-duration:    7:59s (479s)
-start:       Mar 24 2015 09:40:50.33 (1427157650.33)
-end:         Mar 24 2015 09:48:49.50 (1427158129.50)
-size:        7.9 GB
-messages:    16768
-compression: none [4788/4788 chunks]
-types:       nmea_msgs/Sentence      [9f221efc5f4b3bac7ce4af102b32308b]
-             sensor_msgs/PointCloud2 [1158d486dd51d683ce2f1be655c3c181]
-topics:      /nmea_sentence   11980 msgs    : nmea_msgs/Sentence
-             /points_raw       4788 msgs    : sensor_msgs/PointCloud2
-```
-
-이 정보로 데이터의 성격을 알 수 있다.
-
-- **기록 시간:** 2015년 3월 24일에 479초(7분 59초) 동안 기록하였다. 괄호 안의 수는 1970-01-01 00:00 (UTC)부터 센 초 단위의 시각(Unix 시각)이고, 앞의 날짜와 시각은 이를 bag 정보를 출력한 컴퓨터의 시간대로 나타낸 것이다. 위 출력은 UTC+9 기준이므로 협정 세계시로는 00:40:50부터 00:48:49까지이며, 기록 장소인 일본의 표준시도 UTC+9이므로 현지 시각으로는 오전 9시 40분부터 9시 48분까지 기록한 데이터이다.
-- **토픽:** GNSS 수신기의 NMEA 문장 `/nmea_sentence`와 LiDAR의 포인트 클라우드 `/points_raw` 두 가지만 있다. 메시지 수를 더하면 11980 + 4788 = 16768로 전체 메시지 수와 같다.
-- **LiDAR의 주기:** 4788 / 479 ≈ 10.0이므로 LiDAR는 1초에 약 10번 스캔을 만든다.
-- **스캔 하나의 크기:** 7.9 GB를 4788개 스캔으로 나누면 스캔 하나가 약 1.65 MB이다. NMEA 문장은 짧은 텍스트이므로 bag의 크기는 거의 모두 LiDAR 데이터가 차지한다. 이렇게 큰 데이터를 매 스캔 처리하려면 점의 수를 줄이는 다운샘플링이 필요하다(4.5절).
+Simulation 탭에 표시되는 bag의 정보(2015년 3월 24일에 기록한 479초, GNSS의 `/nmea_sentence`와 LiDAR의 `/points_raw` 두 토픽, 약 10 Hz의 LiDAR 주기, 크기 7.9 GB)와 그 해석은 2주차 1.4절에서 다루었다. 스캔 하나가 1 MB가 넘으므로, 매 스캔을 처리하려면 점의 수를 줄이는 다운샘플링이 필요하다(4.5절).
 
 ### 1.5 RViz 설정과 Quick Start 실행
 
-**RViz**는 ROS의 3차원 시각화 도구이며, 어떤 토픽을 어떤 색과 크기로 보여 줄지(Display 목록)와 시점(View)을 `.rviz` 설정 파일에 저장해 두고 불러올 수 있다. 데모용 설정 파일을 다음 순서로 적용한다.
+**RViz**는 ROS의 3차원 시각화 도구이며, 어떤 토픽을 어떤 색과 크기로 보여 줄지(Display 목록)와 시점(View)을 `.rviz` 설정 파일에 저장해 두고 불러올 수 있다. Runtime Manager 오른쪽 아래의 RViz 버튼으로 RViz를 실행하고, File 메뉴의 Open Config로 데모용 설정 파일 `autoware.ai/src/autoware/documentation/autoware_quickstart_examples/launch/rosbag_demo/default.rviz`를 연다.
 
-1. Runtime Manager 오른쪽 아래의 RViz 버튼을 눌러 RViz를 실행한다.
-2. RViz의 File 메뉴에서 Open Config를 고르고, 다음 파일을 연다.
-
-```text
-autoware.ai/src/autoware/documentation/autoware_quickstart_examples/launch/rosbag_demo/default.rviz
-```
-
-다음으로 Quick Start 탭에서 각 단계의 launch 파일을 지정한다. launch 파일은 여러 노드와 그 매개변수를 한 번에 실행하도록 적은 XML 스크립트이며, 데모용 파일은 다음 디렉토리에 미리 작성되어 있다.
-
-```text
-autoware.ai/src/autoware/documentation/autoware_quickstart_examples/launch/rosbag_demo/
-```
+다음으로 Quick Start 탭에서 각 단계의 launch 파일을 지정한다. launch 파일은 여러 노드와 그 매개변수를 한 번에 실행하도록 적은 XML 스크립트이며, 데모용 파일은 같은 `rosbag_demo` 디렉토리에 미리 작성되어 있다.
 
 ![그림 2. Quick Start 탭에서 단계별 launch 파일을 지정한 화면](../../images/Week09_9-1_p08.png)
 
@@ -197,7 +122,7 @@ autoware.ai/src/autoware/documentation/autoware_quickstart_examples/launch/rosba
 | Mission Planning | `my_mission_planning.launch` | 웨이포인트와 차선 정보로 목적지까지의 전역 경로를 만드는 노드(lane_navi, lane_rule, lane_stop 등)를 실행한다 |
 | Motion Planning | `my_motion_planning.launch` | 장애물 회피, 속도 설정, 경로 추종 노드(velocity_set, pure_pursuit 등)를 실행한다 |
 
-*표 3. Quick Start 탭의 버튼과 launch 파일*
+*표 2. Quick Start 탭의 버튼과 launch 파일*
 
 각 칸의 Ref 버튼으로 파일을 지정한 뒤 버튼을 누르면 해당 launch 파일이 실행되고, 실행 중인 버튼은 그림 2의 Map 버튼처럼 색이 바뀐다. 이 순서는 데이터가 흐르는 순서(지도와 센서 → 위치 인식 → 인식 → 경로 계획)와 같다. 마지막으로 Simulation 탭으로 돌아가 멈춰 두었던 Pause를 풀고, RViz에 지도가 보이는지 확인한다.
 
@@ -230,7 +155,7 @@ ROS에서는 포인트 클라우드를 `sensor_msgs/PointCloud2` 메시지로 �
 | `data` | 모든 점의 값을 이어 붙인 바이트 배열 |
 | `is_dense` | 값이 없는 점(NaN)이 하나도 없으면 참 |
 
-*표 4. `sensor_msgs/PointCloud2` 메시지의 주요 필드*
+*표 3. `sensor_msgs/PointCloud2` 메시지의 주요 필드*
 
 점마다 $x, y, z$, intensity를 4바이트 실수로 담으면 점 하나는 적어도 16바이트이다(구현에 따라 정렬을 위한 여백이 더해질 수 있다). 1.4절에서 스캔 하나가 약 1.65 MB였으므로, 한 스캔에는 수만 개의 점이 들어 있다.
 
@@ -293,7 +218,7 @@ R \approx \begin{pmatrix} 1 & -\psi & \theta \\ \psi & 1 & -\phi \\ -\theta & \p
 | `velodyne` (localizer) | LiDAR의 중심 | LiDAR가 측정한 스캔의 좌표 |
 | `gps` | GNSS 안테나의 위치 | GNSS로 구한 위치 |
 
-*표 5. Autoware에서 쓰는 주요 좌표계*
+*표 4. Autoware에서 쓰는 주요 좌표계*
 
 좌표계 $B$의 점을 좌표계 $A$의 점으로 바꾸는 변환을 $`T^{A}_{B}`$로 나타낸다. $`T^{A}_{B}`$는 $A$에서 본 $B$의 포즈이기도 하다. 그러면 LiDAR가 측정한 점 $\mathbf{p}^{\text{lidar}}$의 지도 좌표는 LiDAR → 차량 → 지도의 순서로 옮겨 구한다.
 
@@ -518,7 +443,7 @@ Computing 탭의 `ndt_mapping` 옆 [app]을 누르면 매개변수 창이 열린
 | Maximum Scan Range | 200 | 이보다 먼 점을 버리는 거리 (m) |
 | Minimum Add Scan Shift | 1 | 지도에 스캔을 더하는 최소 이동 거리 (m) |
 
-*표 6. ndt_mapping의 매개변수*
+*표 5. ndt_mapping의 매개변수*
 
 Resolution, Step Size, Transformation Epsilon, Maximum Iterations는 3주차 2.5절의 NDT 정합 매개변수와 같고, 나머지 넷은 3.5절의 처리 과정에서 쓰인다. Resolution과 Leaf Size는 둘 다 공간을 정육면체로 나누는 길이이지만 역할이 다르다. Resolution은 지도 쪽에서 정규 분포를 만들 셀의 크기이고, Leaf Size는 스캔 쪽에서 점을 줄이는 칸의 크기이다. 예시처럼 둘을 같게(1 m) 두면 스캔의 대표점 하나가 지도의 셀 하나에 대략 대응한다.
 
@@ -587,7 +512,7 @@ shift: 0.0316652
 | shift | 0.0316652 | 마지막으로 스캔을 더한 위치에서 움직인 수평 거리 (m) |
 | (Processed/Input) | (55 / 55) | `queue_counter`가 센 처리한 스캔(`/ndt_map` 발행 횟수)과 받은 스캔(`/points_raw`)의 수. 받은 55개를 모두 처리하였다 |
 
-*표 7. ndt_mapping 출력의 해석*
+*표 6. ndt_mapping 출력의 해석*
 
 이 출력에서 다음을 읽을 수 있다.
 
@@ -619,7 +544,7 @@ NDT 매핑은 스캔마다 직전까지의 지도에 정합하므로, 정합마�
 
 **계산 예: 방향 오차가 만드는 위치 오차.** 어느 지점에서 지도의 방향이 0.1°만큼 틀어졌다고 하자. $0.1° = 0.1 \times \pi / 180 \approx 0.001745$ rad이므로, 그 지점에서 500 m를 더 진행한 곳의 지도는 옆으로 약 $500 \times 0.001745 \approx 0.87$ m 어긋난다. 차선 폭이 3 m 남짓임을 생각하면 무시할 수 없는 크기이다.
 
-넓은 순환 도로를 한 바퀴 돌아 출발점으로 돌아왔을 때 지도의 시작 부분과 끝 부분이 어긋나 같은 건물이 두 번 겹쳐 보이는 것이 누적 오차의 전형적인 증상이다. 이를 바로잡는 방법이 **루프 결합(loop closure)** 이다. 이미 지나온 곳에 다시 왔음을 알아차리면 두 포즈가 같은 곳이라는 제약을 더하고, 모든 스캔의 포즈를 그래프의 노드로, 스캔 사이의 상대 변환을 간선으로 놓은 뒤 전체 오차가 가장 작아지도록 포즈들을 한꺼번에 다시 계산한다. 이런 방식을 **그래프 기반 SLAM(graph-based SLAM)** 이라고 한다 [8]. Autoware의 `ndt_mapping`은 루프 결합을 하지 않으므로, 넓은 지역의 지도를 만들 때는 다음과 같은 방법으로 누적 오차를 줄인다.
+넓은 순환 도로를 한 바퀴 돌아 출발점으로 돌아왔을 때 지도의 시작 부분과 끝 부분이 어긋나 같은 건물이 두 번 겹쳐 보이는 것이 누적 오차의 전형적인 증상이다. 이를 바로잡는 방법이 **루프 결합(loop closure)** 이다. 이미 지나온 곳에 다시 왔음을 알아차리면 두 포즈가 같은 곳이라는 제약을 더하고, 모든 스캔의 포즈를 그래프의 노드로, 스캔 사이의 상대 변환을 간선으로 놓은 뒤 전체 오차가 가장 작아지도록 포즈들을 한꺼번에 다시 계산한다. 이런 방식을 **그래프 기반 SLAM(graph-based SLAM)** 이라고 하며 [8], 확률적 상태 추정의 관점에서 본 SLAM은 15장 8절에서 다룬다. Autoware의 `ndt_mapping`은 루프 결합을 하지 않으므로, 넓은 지역의 지도를 만들 때는 다음과 같은 방법으로 누적 오차를 줄인다.
 
 - 일정한 속도로 부드럽게 주행하여 초기 추정이 정확하도록 한다(3.5절).
 - 점이 충분하고 모양이 뚜렷한 환경(건물, 벽)이 계속 보이는 경로로 주행한다. 넓은 공터나 긴 터널처럼 모양이 단조로운 곳에서는 정합이 쉽게 미끄러진다.
@@ -634,32 +559,19 @@ NDT 매핑은 스캔마다 직전까지의 지도에 정합하므로, 정합마�
 
 ### 4.1 위치 인식의 진행 순서
 
-**NDT 매칭(NDT matching)** 은 미리 만든 포인트 클라우드 지도에 현재 스캔을 NDT로 정합하여 차량의 포즈를 구하는 위치 인식 방법이다. 원리와 `ndt_matching`의 매개변수는 3주차 2절과 3절에서 다루었으므로, 여기서는 Quick Start의 Moriyama 데이터로 위치 인식을 직접 실행하는 과정을 단계별로 정리한다. 진행 순서는 다음과 같다.
-
-1. rosbag 데이터를 불러온다.
-2. Simulation을 실행한다.
-3. 지도, TF, LiDAR 노드를 실행한다.
-4. voxel_grid_filter 노드를 실행한다.
-5. nmea2tfpose 노드를 실행한다.
-6. NDT 매칭을 실행한다.
+**NDT 매칭(NDT matching)** 은 미리 만든 포인트 클라우드 지도에 현재 스캔을 NDT로 정합하여 차량의 포즈를 구하는 위치 인식 방법이다. 원리와 `ndt_matching`의 매개변수는 3주차 2절과 3절에서 다루었으므로, 여기서는 Quick Start의 Moriyama 데이터로 위치 인식을 직접 실행하는 과정을 단계별로 정리한다. 진행 순서는 rosbag 불러오기와 재생, 지도, TF, LiDAR 노드의 실행, voxel_grid_filter, nmea2tfpose, NDT 매칭의 실행이다.
 
 ### 4.2 rosbag 불러오기
 
-1.4절과 같은 방법으로 Simulation 탭에서 Moriyama bag 파일을 지정하고, Start Time을 140으로 정한 뒤 재생한다.
-
-![그림 15. Simulation 탭에서 Moriyama bag 파일을 140초 지점부터 재생하는 화면](../../images/Week09_9-3_p04.png)
-
-*그림 15. Simulation 탭에서 Moriyama bag 파일을 140초 지점부터 재생하는 화면*
-
-그림 15에서 진행 막대는 Playing... 41%이고, 오른쪽의 두 수(139, 339)는 재생을 시작한 뒤 지난 시간과 재생할 전체 시간을 초 단위로 나타내며, 139 / 339 ≈ 41%이다. 140초 지점부터 bag의 끝(479초)까지 재생하므로 전체 구간은 약 339초이다. 1.4절에서 본 것처럼 이 bag에는 `/points_raw`와 `/nmea_sentence`만 있으므로, 위치 인식은 LiDAR와 GNSS 두 센서로 이루어진다.
+1.4절과 같은 방법으로 Simulation 탭에서 Moriyama bag 파일을 지정하고, Start Time을 140으로 정한 뒤 재생한다. 140초 지점부터 bag의 끝(479초)까지 약 339초 동안 재생되며, 이 bag에는 `/points_raw`와 `/nmea_sentence`만 있으므로 위치 인식은 LiDAR와 GNSS 두 센서로 이루어진다.
 
 ### 4.3 지도와 TF 불러오기
 
 Map 탭에서 위치 인식에 쓸 지도와 지도 좌표계의 관계를 불러온다.
 
-![그림 16. Map 탭에서 포인트 클라우드 지도, 벡터 지도, TF를 불러온 화면](../../images/Week09_9-3_p05.png)
+![그림 15. Map 탭에서 포인트 클라우드 지도, 벡터 지도, TF를 불러온 화면](../../images/Week09_9-3_p05.png)
 
-*그림 16. Map 탭에서 포인트 클라우드 지도, 벡터 지도, TF를 불러온 화면*
+*그림 15. Map 탭에서 포인트 클라우드 지도, 벡터 지도, TF를 불러온 화면*
 
 1. **Point Cloud.** Ref 버튼으로 `~/.autoware/data/map/pointcloud_map/`의 PCD 파일을 모두 고르고 Point Cloud 버튼을 누른다. 경로 칸에는 고른 파일들이 쉼표로 이어져 표시되고, 진행 막대가 Loading... 100%와 OK가 되면 다 읽은 것이다. 이때 `points_map_loader` 노드가 실행되어 모든 타일을 합친 지도를 `/points_map`으로 발행한다. Auto Update와 그 옆의 선택 상자(1x1)는 차량 주변의 타일만 골라 읽는 기능이며, 예시에서는 쓰지 않는다.
 2. **Vector Map.** `~/.autoware/data/map/vector_map/`의 CSV 파일을 모두 고르고 Vector Map 버튼을 누른다.
@@ -669,9 +581,9 @@ Map 탭에서 위치 인식에 쓸 지도와 지도 좌표계의 관계를 불�
 
 다음으로 Setup 탭에서 차량과 LiDAR의 관계를 정한다.
 
-![그림 17. Setup 탭의 Baselink to Localizer에 LiDAR 장착 위치를 입력한 화면](../../images/Week09_9-3_p06.png)
+![그림 16. Setup 탭의 Baselink to Localizer에 LiDAR 장착 위치를 입력한 화면](../../images/Week09_9-3_p06.png)
 
-*그림 17. Setup 탭의 Baselink to Localizer에 LiDAR 장착 위치를 입력한 화면*
+*그림 16. Setup 탭의 Baselink to Localizer에 LiDAR 장착 위치를 입력한 화면*
 
 Localizer로 Velodyne을 고르고, Baselink to Localizer에 $x = 1.2$, $y = 0$, $z = 2$, yaw $= 0$, pitch $= 0$, roll $= 0$을 입력한 뒤 TF 버튼을 누른다. 각 칸 위의 `rosparam : tf_x` 같은 이름은 이 값이 ROS 매개변수 `tf_x` 등으로 저장된다는 뜻이다. 이 값이 2.3절의 $`T^{\text{base}}_{\text{lidar}}`$이며, LiDAR가 차량 기준점에서 앞으로 1.2 m, 위로 2 m에 회전 없이 달려 있음을 뜻한다. Vehicle Model과 Vehicle Info는 RViz에 그릴 차량 모델과 차량의 치수 정보를 불러오는 칸이며, 위치 인식 자체에는 필요하지 않다.
 
@@ -679,9 +591,9 @@ Localizer로 Velodyne을 고르고, Baselink to Localizer에 $x = 1.2$, $y = 0$,
 
 Sensing 탭에서 LiDAR 노드와 다운샘플링 필터를 실행한다.
 
-![그림 18. Sensing 탭에서 Velodyne HDL-32E와 voxel_grid_filter를 선택한 화면](../../images/Week09_9-3_p07.png)
+![그림 17. Sensing 탭에서 Velodyne HDL-32E와 voxel_grid_filter를 선택한 화면](../../images/Week09_9-3_p07.png)
 
-*그림 18. Sensing 탭에서 Velodyne HDL-32E와 voxel_grid_filter를 선택한 화면*
+*그림 17. Sensing 탭에서 Velodyne HDL-32E와 voxel_grid_filter를 선택한 화면*
 
 LIDARs 목록에서 Velodyne HDL-32E를 체크하고, Points Downsampler에서 `voxel_grid_filter`를 체크한다. Points Downsampler에는 점을 줄이는 방법이 다른 네 필터가 있다 [7].
 
@@ -692,17 +604,17 @@ LIDARs 목록에서 Velodyne HDL-32E를 체크하고, Points Downsampler에서 `
 | `distance_filter` | 거리에 따른 가중치로 정해진 개수(sample_num)의 점을 고른다 |
 | `random_filter` | 정해진 개수(sample_num)가 되도록 일정한 간격으로 점을 고른다 |
 
-*표 8. Points Downsampler의 필터*
+*표 7. Points Downsampler의 필터*
 
 `voxel_grid_filter`의 출력 토픽 `/filtered_points`가 `ndt_matching`의 입력이 된다. 필터의 [app] 창에서는 복셀 한 변의 길이 Voxel Leaf Size(기본값 2.0 m)와, 이보다 먼 점을 버리는 Measurement Range를 정한다. Autoware의 구현은 Leaf Size가 0.1 m보다 작으면 다운샘플링을 하지 않고 점을 그대로 내보낸다.
 
 ### 4.5 복셀 그리드 필터의 원리
 
-![그림 19. 복셀 그리드 필터의 동작: (a) 공간을 복셀로 나누기, (b) 한 복셀 안의 점들, (c) 점들을 대표하는 무게 중심 하나](../../images/Week09_9-3_p08.png)
+![그림 18. 복셀 그리드 필터의 동작: (a) 공간을 복셀로 나누기, (b) 한 복셀 안의 점들, (c) 점들을 대표하는 무게 중심 하나](../../images/Week09_9-3_p08.png)
 
-*그림 19. 복셀 그리드 필터의 동작: (a) 공간을 복셀로 나누기, (b) 한 복셀 안의 점들, (c) 점들을 대표하는 무게 중심 하나*
+*그림 18. 복셀 그리드 필터의 동작: (a) 공간을 복셀로 나누기, (b) 한 복셀 안의 점들, (c) 점들을 대표하는 무게 중심 하나*
 
-**복셀 그리드 필터(voxel grid filter)** 는 그림 19처럼 동작한다 [9], [10]. (a) 공간을 한 변의 길이가 $l$(leaf size)인 정육면체 복셀로 나눈다. (b) 각 점이 어느 복셀에 들어가는지 정한다. (c) 복셀마다 그 안의 점들을 무게 중심 하나로 바꾼다. 점 $\mathbf{p} = (x, y, z)$가 들어가는 복셀의 번호는 각 좌표를 $l$로 나누어 내림한 정수 세 개이다.
+**복셀 그리드 필터(voxel grid filter)** 는 그림 18처럼 동작한다 [9], [10]. (a) 공간을 한 변의 길이가 $l$(leaf size)인 정육면체 복셀로 나눈다. (b) 각 점이 어느 복셀에 들어가는지 정한다. (c) 복셀마다 그 안의 점들을 무게 중심 하나로 바꾼다. 점 $\mathbf{p} = (x, y, z)$가 들어가는 복셀의 번호는 각 좌표를 $l$로 나누어 내림한 정수 세 개이다.
 
 ```math
 (i, j, k) = \left( \left\lfloor \frac{x}{l} \right\rfloor, \left\lfloor \frac{y}{l} \right\rfloor, \left\lfloor \frac{z}{l} \right\rfloor \right), \qquad
@@ -722,7 +634,7 @@ $V_{ijk}$는 번호가 $(i, j, k)$인 복셀에 들어간 점들의 집합이고
 | $`\mathbf{p}_5`$ | $(1.8, 0.9, 0.6)$ | $(1, 0, 0)$ |
 | $`\mathbf{p}_6`$ | $(2.5, 2.5, 0.5)$ | $(2, 2, 0)$ |
 
-*표 9. 여섯 점의 복셀 번호*
+*표 8. 여섯 점의 복셀 번호*
 
 - 복셀 $(0, 0, 0)$에는 세 점이 있으므로 무게 중심은 $\left( \frac{0.2 + 0.6 + 0.4}{3}, \frac{0.3 + 0.1 + 0.8}{3}, \frac{0.1 + 0.4 + 0.7}{3} \right) = (0.4, 0.4, 0.4)$이다.
 - 복셀 $(1, 0, 0)$에는 두 점이 있으므로 $\left( \frac{1.2 + 1.8}{2}, \frac{0.5 + 0.9}{2}, \frac{0.2 + 0.6}{2} \right) = (1.5, 0.7, 0.4)$이다.
@@ -740,9 +652,9 @@ $V_{ijk}$는 번호가 $(i, j, k)$인 복셀에 들어간 점들의 집합이고
 
 Computing 탭에서 GNSS 위치 변환 노드와 NDT 매칭 노드를 실행한다.
 
-![그림 20. Computing 탭에서 nmea2tfpose와 ndt_matching을 선택한 화면](../../images/Week09_9-3_p09.png)
+![그림 19. Computing 탭에서 nmea2tfpose와 ndt_matching을 선택한 화면](../../images/Week09_9-3_p09.png)
 
-*그림 20. Computing 탭에서 nmea2tfpose와 ndt_matching을 선택한 화면*
+*그림 19. Computing 탭에서 nmea2tfpose와 ndt_matching을 선택한 화면*
 
 **nmea2tfpose.** Localization > gnss_localizer의 `nmea2tfpose`를 체크한다. 이 노드는 GNSS 수신기가 내보낸 NMEA 문장(`/nmea_sentence`)을 읽어 위도, 경도, 높이를 얻고, 이를 그 지역에 맞게 정의된 평면 직각 좌표계의 $(x, y, z)$로 바꾸어 `/gnss_pose`로 발행하며, TF로 `map`과 `gps` 좌표계의 관계도 발행한다 [7]. 위치는 GGA나 RMC 문장에서 읽고, 방향은 방향을 담은 문장이 있으면 그것을 쓰고 없으면 연속한 두 위치를 잇는 방향($`\text{atan2}(\Delta y, \Delta x)`$)으로 계산한다.
 
@@ -765,7 +677,7 @@ $GPGGA,123519,4807.038,N,01131.000,E,1,08,0.9,545.4,M,46.9,M,,*47
 | 9, 10 | `545.4`, `M` | 평균 해수면 기준 안테나 높이 (m) |
 | 11, 12 | `46.9`, `M` | 평균 해수면과 기준 타원체 사이의 높이 차 (m) |
 
-*표 10. GGA 문장의 필드*
+*표 9. GGA 문장의 필드*
 
 위도와 경도는 도(degree)와 분(minute)을 붙여 쓴 형식(위도는 ddmm.mmmm, 경도는 dddmm.mmmm)이다. 위도 `4807.038`은 48도와 7.038분이므로 십진 도로 바꾸면 $48 + 7.038 / 60 = 48.1173°$이고, 경도 `01131.000`은 $11 + 31.000 / 60 = 11.5167°$이다. `nmea2tfpose`는 이렇게 얻은 위도와 경도를 평면 좌표로 바꾼다. GNSS의 오차 요인과 정밀도를 높이는 방법은 13주차에서 다룬다.
 
@@ -808,7 +720,7 @@ flowchart LR
     TF --> RV(["/rviz"])
 ```
 
-*그림 21. NDT 매칭 위치 인식을 실행했을 때의 노드와 토픽*
+*그림 20. NDT 매칭 위치 인식을 실행했을 때의 노드와 토픽*
 
 3주차 3.3절의 노드 그래프와 비교하면 다음 부분이 더해졌다.
 
@@ -819,11 +731,11 @@ flowchart LR
 
 ### 4.8 실행 결과 확인
 
-![그림 22. NDT 매칭으로 위치를 인식하는 동안 RViz에 표시된 지도와 현재 스캔](../../images/Week09_9-3_p11.png)
+![그림 21. NDT 매칭으로 위치를 인식하는 동안 RViz에 표시된 지도와 현재 스캔](../../images/Week09_9-3_p11.png)
 
-*그림 22. NDT 매칭으로 위치를 인식하는 동안 RViz에 표시된 지도와 현재 스캔*
+*그림 21. NDT 매칭으로 위치를 인식하는 동안 RViz에 표시된 지도와 현재 스캔*
 
-그림 22는 위에서 내려다본 RViz 화면이다. 흰 점은 포인트 클라우드 지도로, 위아래로 곧게 뻗은 도로와 양옆의 건물, 나무가 보인다. 가운데 아래쪽에 동심원 모양으로 퍼진 붉은 점들이 현재 LiDAR 스캔이고, 그 중심에 차량 모델이 있다. 왼쪽의 Displays 패널에서 Fixed Frame이 `world`이므로 모든 데이터는 `world` 좌표계에 그려지며, 차량의 위치는 TF 트리(그림 4)를 따라 계산된다.
+그림 21는 위에서 내려다본 RViz 화면이다. 흰 점은 포인트 클라우드 지도로, 위아래로 곧게 뻗은 도로와 양옆의 건물, 나무가 보인다. 가운데 아래쪽에 동심원 모양으로 퍼진 붉은 점들이 현재 LiDAR 스캔이고, 그 중심에 차량 모델이 있다. 왼쪽의 Displays 패널에서 Fixed Frame이 `world`이므로 모든 데이터는 `world` 좌표계에 그려지며, 차량의 위치는 TF 트리(그림 4)를 따라 계산된다.
 
 위치 인식이 잘 되고 있으면 스캔의 점들이 지도의 건물 벽과 도로 경계에 겹쳐 보이고, bag이 재생되는 동안 차량과 스캔이 지도 위를 함께 미끄러지듯 이동한다. 반대로 스캔이 지도의 벽과 어긋나 겹쳐 그려지거나, 차량이 도로를 벗어나 건물 속을 지나거나, 갑자기 다른 곳으로 튀면 정합이 실패한 것이다. 이때는 Runtime Manager에 표시되는 `/ndt_stat`의 정합 상태를 확인하고, 4.6절의 주의처럼 초기 위치를 다시 지정한다.
 
@@ -842,7 +754,7 @@ flowchart LR
 | 2 km 길이의 순환 도로를 한 바퀴 돌며 만든 지도에서 출발 지점의 건물이 두 겹으로 보인다. | **누적 오차이다.** 스캔마다 생긴 작은 정합 오차가 쌓여 지도의 끝이 시작과 맞지 않는다. ndt_mapping은 루프 결합을 하지 않으므로 구간을 나누어 다시 만들거나 루프 결합을 지원하는 SLAM 도구를 쓴다. |
 | voxel_grid_filter의 Voxel Leaf Size를 0.05 m로 줄였다. | **다운샘플링이 이루어지지 않는다.** Autoware의 구현은 0.1 m보다 작은 값에서 점을 그대로 내보내므로 정합의 계산량이 크게 늘어 스캔 주기(0.1초) 안에 처리하지 못할 수 있다. |
 
-*표 11. 지도 작성과 위치 인식의 사례 분석*
+*표 10. 지도 작성과 위치 인식의 사례 분석*
 
 **T/F 점검:**
 

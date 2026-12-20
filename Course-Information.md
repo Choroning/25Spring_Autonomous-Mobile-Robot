@@ -2,7 +2,7 @@
 
 [Repository Guide](README.md) | [English](Course-Information.md) | [한국어](Course-Information.ko.md)
 
-> **Last Updated:** 2026-12-08
+> **Last Updated:** 2026-12-20
 
 ## Table of Contents
 
@@ -89,6 +89,8 @@
 | W14 | 6/6 | ROS CAN Communication Nodes and Implementation | 14주차_1 Autoware CAN Node<br>14주차_2 Autoware ROS Node<br>14주차_3 Autoware ROS Node |
 | W15 | 6/13 | Final exam | Final exam |
 
+`Ch15` and `Ch16` are supplementary units on topics that the classes did not cover (probabilistic state estimation, ROS 2 and the current Autoware), so they do not correspond to any week in the schedule above.
+
 ---
 
 <br>
@@ -101,3 +103,4 @@
 | Reference Book | R. Rajamani, *Vehicle Dynamics and Control*, 2nd ed. New York, NY, USA: Springer, 2012. |
 | Reference Literature | L. C. Chen, S. H. Huang, and B. H. Huang, "Precise 6DOF Localization of Robot End Effectors Using 3D Vision and Registration without Referencing Targets," in *Vision Sensors - Recent Advances*, F. J. Gallegos-Funes, Ed. London, U.K.: IntechOpen, 2022, doi: 10.5772/intechopen.107968. |
 | Online Resources | Autoware(<https://www.autoware.org>), TIER IV MapTools(<https://tools.tier4.jp>), ROS Wiki(<https://wiki.ros.org>), Point Cloud Library(<https://pointclouds.org>), PathFinding.js(<https://qiao.github.io/PathFinding.js/visual/>), Kvaser(<https://www.kvaser.com>) |
+| Supplementary-Unit References | Chapter 15: G. Welch and G. Bishop, "An introduction to the Kalman filter," Univ. North Carolina at Chapel Hill, Tech. Rep. TR 95-041, 2004; F. Dellaert, D. Fox, W. Burgard, and S. Thrun, "Monte Carlo localization for mobile robots," in *Proc. IEEE ICRA*, vol. 2, 1999, pp. 1322-1328; G. Grisetti, R. Kümmerle, C. Stachniss, and W. Burgard, "A tutorial on graph-based SLAM," *IEEE Intell. Transp. Syst. Mag.*, 2010; the localization lab of MIT Robotics: Science and Systems (<https://github.com/mit-rss/localization>). Chapter 16: ROS 2 Documentation (<https://docs.ros.org/en/jazzy/>), ROS 2 Design (<https://design.ros2.org>), Autoware Documentation (<https://docs.autoware.org>). Curriculum references: Stanford AA 274A (<https://stanfordasl.github.io/PoRA-I/aa274a_aut2627>), CMU 16-362 (<https://mral-cmu.github.io/schedule>). Supplement boxes: ROS 2 Documentation (Weeks 1 and 4), The RRT Page (<https://lavalle.pl/rrt/>, Week 10), Autoware Universe Documentation (<https://autowarefoundation.github.io/autoware_universe/>, Week 12), CiA CAN Knowledge (<https://www.can-cia.org/can-knowledge/>, Week 13) |

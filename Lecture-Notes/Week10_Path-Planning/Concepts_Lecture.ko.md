@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-27
+> **최종 수정일:** 2026-12-20
 
 > **학습 목표:**
 > 1. 차량 경로 계획 문제를 정의하고, 비홀로노믹 제약의 의미와 전역 경로 계획과 지역 경로 계획의 역할을 구분할 수 있다
@@ -609,13 +609,15 @@ Hybrid A\*의 후보는 정해진 몇 개의 조향각($-2\alpha$, $-\alpha$, $0
 
 평활화한 경로의 결과, 곡률 반경에 따른 속도 프로파일, 장애물 회피를 위한 swerve와 nudge는 11주차 1.2\~1.4절에서 다룬다.
 
+> **보충:** **샘플링 기반 계획: RRT.** A\*와 Hybrid A\*가 격자나 정해진 조향 후보로 나눈 공간을 탐색한다면, **RRT(rapidly-exploring random tree)** 는 공간에서 상태를 무작위로 하나 고르고, 지금까지 만든 트리에서 그 상태에 가장 가까운 정점을 찾아 그쪽으로 새 상태를 하나 더하는 일을 되풀이하여 트리를 키운다 [10]. 격자를 만들지 않으므로 볼록하지 않은 고차원 공간을 효율적으로 탐색하도록 설계되었고, 장애물과 비홀로노믹 제약 같은 미분 제약이 함께 있는 경로 계획에 특히 알맞다 [10].
+
 ---
 
 <br>
 
 ## 5. Autoware의 경로 계획 노드
 
-Autoware.ai의 Runtime Manager에서 경로 계획 노드는 Computing 탭의 오른쪽에 모여 있다. Mission Planning은 목적지까지의 전역 경로를, Motion Planning은 실제로 따라갈 지역 경로와 속도를 만든다 [10].
+Autoware.ai의 Runtime Manager에서 경로 계획 노드는 Computing 탭의 오른쪽에 모여 있다. Mission Planning은 목적지까지의 전역 경로를, Motion Planning은 실제로 따라갈 지역 경로와 속도를 만든다 [11].
 
 ![그림 21. Computing 탭의 Mission Planning과 Motion Planning 노드 목록](../../images/Week09_9-3_p09.png)
 
@@ -825,4 +827,5 @@ flowchart LR
 7. D. Dolgov, S. Thrun, M. Montemerlo, and J. Diebel, "Practical search techniques in path planning for autonomous driving," in *Proc. 1st Int. Symp. Search Techn. Artif. Intell. Robot. (STAIR-08)*, Chicago, IL, USA, 2008.
 8. D. Dolgov, S. Thrun, M. Montemerlo, and J. Diebel, "Path planning for autonomous vehicles in unknown semi-structured environments," *Int. J. Robot. Res.*, vol. 29, no. 5, pp. 485-501, 2010.
 9. J. A. Reeds and L. A. Shepp, "Optimal paths for a car that goes both forwards and backwards," *Pacific J. Math.*, vol. 145, no. 2, pp. 367-393, 1990.
-10. Autoware Foundation, "core_planning: astar_search, freespace_planner, waypoint_planner, op_global_planner," GitHub repository, Autoware.ai. https://github.com/Autoware-AI/core_planning
+10. S. M. LaValle, "What are RRTs?," The RRT Page. https://lavalle.pl/rrt/about.html
+11. Autoware Foundation, "core_planning: astar_search, freespace_planner, waypoint_planner, op_global_planner," GitHub repository, Autoware.ai. https://github.com/Autoware-AI/core_planning

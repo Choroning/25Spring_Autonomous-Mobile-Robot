@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-12-16
+> **최종 수정일:** 2026-12-20
 
 > **학습 목표:**
 > 1. 이동 로봇을 이동 방식(다리, 바퀴, 바퀴와 다리의 결합, 비행)에 따라 분류하고 실제 사례의 특징과 최근 동향을 설명할 수 있다
@@ -406,17 +406,7 @@ ROS는 일정한 시기마다 패키지 묶음을 **배포판(distribution)** �
 
 ROS Melodic은 Ubuntu 18.04에 ROS 패키지 저장소와 그 서명 키를 등록하고, `apt`로 ROS, rqt, RViz, Gazebo 등을 모두 포함한 `ros-melodic-desktop-full`을 설치한 뒤, `/opt/ros/melodic/setup.bash`를 `.bashrc`에 등록하고 패키지의 의존성을 자동으로 설치하는 rosdep을 초기화하는 순서로 설치한다 [27]. 각 단계의 명령과 자주 생기는 오류는 4주차 3절에서 다룬다.
 
-설치가 끝나면 자신의 패키지를 만들고 빌드할 catkin 작업 공간을 만든다 [28].
-
-```bash
-mkdir -p ~/catkin_ws/src     # create the workspace and its source folder
-cd ~/catkin_ws/
-catkin_make                  # build the empty workspace to create the build and devel folders
-source devel/setup.bash      # set environment variables so that ROS can find the workspace packages
-echo $ROS_PACKAGE_PATH       # success if it prints something like /home/<user>/catkin_ws/src:/opt/ros/melodic/share
-```
-
-`setup.bash`를 `source`하는 이유는 ROS 명령이 패키지를 찾는 경로(`ROS_PACKAGE_PATH`), 마스터의 주소(`ROS_MASTER_URI`) 같은 환경 변수를 현재 셸에 설정하기 위해서이다. 이 설정은 터미널마다 따로 적용되므로, 새 터미널을 열 때마다 다시 하거나 `.bashrc`에 등록해 둔다. 네트워크 환경 변수 설정은 4주차 5절에서 다룬다.
+설치가 끝나면 자신의 패키지를 만들고 빌드할 catkin 작업 공간을 만든다(5주차 3.1절) [28]. ROS나 작업 공간의 `setup.bash`를 `source`하는 이유는 ROS 명령이 패키지를 찾는 경로(`ROS_PACKAGE_PATH`), 마스터의 주소(`ROS_MASTER_URI`) 같은 환경 변수를 현재 셸에 설정하기 위해서이다. 이 설정은 터미널마다 따로 적용되므로, 새 터미널을 열 때마다 다시 하거나 `.bashrc`에 등록해 둔다. 네트워크 환경 변수 설정은 4주차 5절에서 다룬다.
 
 > **주의:** ROS 위키에는 배포판마다 설치 문서가 따로 있다(예: Kinetic은 `kinetic/Installation/Ubuntu`, Melodic은 `melodic/Installation/Ubuntu`). Kinetic은 Ubuntu 16.04용이므로, Ubuntu 18.04에서는 Melodic의 설치 문서를 따라야 한다. 설치 명령의 `melodic` 부분은 설치하려는 배포판 이름과 일치해야 하며, 운영체제와 짝이 맞지 않는 배포판을 설치하면 패키지를 찾지 못한다.
 
@@ -459,19 +449,7 @@ geometry_msgs/Vector3 angular
   float64 z
 ```
 
-위쪽 방향키를 누르면 `rostopic echo`에 다음 메시지가 출력된다. `turtle_teleop_key`는 기본 배율 2.0을 곱해 위, 아래 방향키는 `linear.x`를 $\pm 2.0$으로, 왼쪽, 오른쪽 방향키는 `angular.z`를 $\pm 2.0$으로 정한다. 거북이는 평면에서 움직이므로 앞뒤 방향 속도(`linear.x`)와 수직축 둘레의 회전 속도(`angular.z`)만 쓴다.
-
-```text
-linear: 
-  x: 2.0
-  y: 0.0
-  z: 0.0
-angular: 
-  x: 0.0
-  y: 0.0
-  z: 0.0
----
-```
+위쪽 방향키를 누르면 `rostopic echo`에 `linear.x`만 2.0이고 나머지 다섯 값은 0인 메시지가 출력된다. `turtle_teleop_key`는 기본 배율 2.0을 곱해 위, 아래 방향키는 `linear.x`를 $\pm 2.0$으로, 왼쪽, 오른쪽 방향키는 `angular.z`를 $\pm 2.0$으로 정한다. 거북이는 평면에서 움직이므로 앞뒤 방향 속도(`linear.x`)와 수직축 둘레의 회전 속도(`angular.z`)만 쓴다.
 
 ---
 
@@ -559,6 +537,8 @@ sequenceDiagram
 *표 10. 토픽 연결 과정의 단계별 방향, 프로토콜, 정보*
 
 > **참고:** 공식 문서의 XMLRPC 함수 이름으로 쓰면 2단계는 `registerSubscriber`, 3단계는 `registerPublisher`, 4단계는 마스터가 노드2의 XMLRPC 서버를 호출하는 `publisherUpdate`, 5\~6단계는 노드2가 노드1의 XMLRPC 서버를 호출하는 `requestTopic`과 그 반환값(`TCPROS`, 호스트, 포트)이다 [30]. 2단계에서 노드2를 XMLRPC 클라이언트라고 한 것은 마스터와 노드1을 호출하는 역할을 가리키며, 4단계처럼 마스터가 호출할 때는 노드2의 XMLRPC 서버가 그 호출을 받는다. 또한 순서가 반대로 퍼블리셔가 먼저 등록되어 있으면, 서브스크라이버가 등록할 때 마스터가 이미 있는 퍼블리셔 목록을 반환값으로 돌려주므로 4단계의 알림 없이 바로 5단계로 넘어간다.
+
+> **보충:** **ROS 2의 연결 과정.** ROS 2에는 마스터가 없으므로 위의 1\~4단계처럼 마스터에 등록하고 알림을 받는 과정이 없다. 노드는 시작할 때 같은 도메인(`ROS_DOMAIN_ID`)의 다른 노드들에게 자신의 존재를 알리고, 이를 받은 노드들이 자신의 정보로 응답하여 필요한 연결이 만들어진다. 노드는 그 뒤에도 주기적으로 존재를 알리고 종료할 때도 알리며, QoS 설정이 호환되는 노드끼리만 연결한다 [31]. 이 탐색과 전송은 DDS 미들웨어가 맡는다(16장).
 
 ### 3.4 서비스 요청과 응답
 
@@ -806,3 +786,4 @@ sequenceDiagram
 28. ROS Wiki, "Installing and Configuring Your ROS Environment." https://wiki.ros.org/ROS/Tutorials/InstallingandConfiguringROSEnvironment
 29. ROS Wiki, "turtlesim." https://wiki.ros.org/turtlesim
 30. ROS Wiki, "ROS/Technical Overview." https://wiki.ros.org/ROS/Technical%20Overview
+31. Open Robotics, "Discovery," ROS 2 Documentation: Jazzy. https://docs.ros.org/en/jazzy/Concepts/Basic/About-Discovery.html

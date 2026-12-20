@@ -22,7 +22,7 @@ This repository archives lecture notes for the Autonomous Mobile Robot course.
 <br><a name="about-this-repository"></a>
 ## 📝 About This Repository
 
-- `Lecture-Notes/` holds a lecture note for each week (`Week01`, `Week02`, and so on) that covers that week's lecture materials, and Weeks 5-7 also hold the ROS node example code used in the lectures.
+- `Lecture-Notes/` holds a lecture note for each week (`Week01`, `Week02`, and so on) that covers that week's lecture materials, and Weeks 5-7 also hold the ROS node example code used in the lectures. `Ch15` is a supplementary unit on probabilistic state estimation (Bayes filters, Kalman and extended Kalman filters, particle filters, the basics of SLAM), which the classes did not cover. `Ch16` is a supplementary unit on ROS 2 (DDS and QoS, colcon, rclcpp), which replaced ROS 1 after its support ended, and on the current Autoware, mapped to the ROS 1 content of the classes.
 - Every lecture note comes as an English (`.md`) and Korean (`.ko.md`) pair.
 
 > **🤖 Use of Generative AI Tools**

@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-20
 
 > **Learning Objectives:**
 > 1. Explain how the Autoware `/vehicle_cmd` message passes through a ROS CAN node and a USB-to-CAN interface to become actuator commands for a real vehicle
@@ -130,10 +130,6 @@ The Autoware installation of Week 4 treated the CANlib installation as optional,
 
 **Step 1: Download.** On the download page of the Kvaser website (https://www.kvaser.com/download/), click "Kvaser Linux Drivers and SDK" and download `linuxcan.tar.gz`.
 
-![Figure 4. The Kvaser Linux Drivers and SDK entry on the Kvaser download page](../../images/Week14_14-1_p06.png)
-
-*Figure 4. The Kvaser Linux Drivers and SDK entry on the Kvaser download page*
-
 **Step 2: Prepare the build tools.** The drivers are kernel modules, so building them requires a compiler and kernel headers of the same version as the running kernel [4].
 
 ```bash
@@ -153,7 +149,6 @@ make
 sudo make install
 ```
 
-- `tar xzf linuxcan.tar.gz` extracts (`x`) the gzip-compressed (`z`) tar archive in the given file (`f`) into the `linuxcan` directory.
 - `make` builds the kernel driver modules, the CANlib library, and the example programs. It needs no administrator rights, so it is run as a normal user.
 - `sudo make install` copies the built driver modules into the kernel module directory and the library and headers into system paths. It writes to system directories, so it needs `sudo`. Because the headers and the library are placed in the compiler's default search paths, writing only the library name `canlib` in CMake is enough to link it later (Section 3.2).
 
@@ -215,9 +210,9 @@ src/autoware/messages/<message package>/
     └── <message 2>.msg
 ```
 
-*Figure 5. Directory structure of an Autoware package and a message package*
+*Figure 4. Directory structure of an Autoware package and a message package*
 
-The items in Figure 5 are as follows.
+The items in Figure 4 are as follows.
 
 - **`<category>`:** a category directory that groups packages by function, such as `common`, `core_perception`, and `core_planning`.
 - **`package.xml`:** the manifest that records the package's name, version, and the other packages it depends on.
@@ -226,17 +221,17 @@ The items in Figure 5 are as follows.
 - **`include/` and `lib/`:** hold the header files and source code of libraries shared by the nodes.
 - **`messages/<message package>/msg/`:** holds `.msg` files that define new message types. Gathering messages into a separate package lets several packages share the same message definitions. Under `src/autoware/messages` in Autoware.ai 1.14 there are message packages such as `autoware_can_msgs`, `autoware_config_msgs`, `autoware_external_msgs`, `autoware_lanelet2_msgs`, `autoware_map_msgs`, and `autoware_msgs`, and the `VehicleCmd.msg` of Section 1.2 sits in `autoware_msgs/msg/` together with other message definitions such as `AccelCmd.msg`, `BrakeCmd.msg`, and `ControlCommand.msg`.
 
-> **Note:** The `nodes/<node name>/` layout of recommendation 2 is the style used by older Autoware packages, while Figure 5 and many packages of Autoware.ai 1.14 place their sources under `src/`. Whichever is used, the source path written in `add_executable` in Section 2.4 must match the actual file location.
+> **Note:** The `nodes/<node name>/` layout of recommendation 2 is the style used by older Autoware packages, while Figure 4 and many packages of Autoware.ai 1.14 place their sources under `src/`. Whichever is used, the source path written in `add_executable` in Section 2.4 must match the actual file location.
 
 ### 2.3 Example: The twist_gate Package
 
-![Figure 6. The Autoware workspace and twist_gate.cpp opened in VS Code](../../images/Week14_14-2_p06.png)
+![Figure 5. The Autoware workspace and twist_gate.cpp opened in VS Code](../../images/Week14_14-2_p06.png)
 
-*Figure 6. The Autoware workspace and twist_gate.cpp opened in VS Code*
+*Figure 5. The Autoware workspace and twist_gate.cpp opened in VS Code*
 
-Figure 6 shows the Autoware workspace opened in VS Code. Under the workspace are the `build`, `install`, and `log` directories created by colcon and the source directory `src`, and under `src/autoware` are category directories such as `common`, `core_perception`, and `core_planning`. The `core_planning` category gathers path planning and following packages such as `astar_search`, `decision_maker`, `lane_planner`, `mpc_follower`, `pure_pursuit`, `twist_filter`, `twist_gate`, and `waypoint_follower`. The `twist_gate` package consists of `include`, `src` (`twist_gate_node.cpp`, `twist_gate.cpp`), `test`, `CMakeLists.txt`, and `package.xml`, following the structure of Figure 5 [6].
+Figure 5 shows the Autoware workspace opened in VS Code. Under the workspace are the `build`, `install`, and `log` directories created by colcon and the source directory `src`, and under `src/autoware` are category directories such as `common`, `core_perception`, and `core_planning`. The `core_planning` category gathers path planning and following packages such as `astar_search`, `decision_maker`, `lane_planner`, `mpc_follower`, `pure_pursuit`, `twist_filter`, `twist_gate`, and `waypoint_follower`. The `twist_gate` package consists of `include`, `src` (`twist_gate_node.cpp`, `twist_gate.cpp`), `test`, `CMakeLists.txt`, and `package.xml`, following the structure of Figure 4 [6].
 
-As seen in Section 1.2, `twist_gate` is the node that collects several commands and publishes `/vehicle_cmd`. Part of `twist_gate.cpp`, open in Figure 6, is as follows.
+As seen in Section 1.2, `twist_gate` is the node that collects several commands and publishes `/vehicle_cmd`. Part of `twist_gate.cpp`, open in Figure 5, is as follows.
 
 ```cpp
 void TwistGate::resetVehicleCmdMsg()
@@ -325,7 +320,7 @@ set(ROSLINT_CPP_OPTS "--filter=-build/c++11")
 - **`CMAKE_CXX_FLAGS`:** the options passed to the C++ compiler. `-O2` enables level-2 optimization, `-g` includes debugging information for debuggers, and `-Wall` turns on warnings for common mistakes. The trailing `${CMAKE_CXX_FLAGS}` appends the options already set instead of discarding them.
 - **`ROSLINT_CPP_OPTS`:** **roslint** is a ROS tool that checks whether code follows given style rules, and for C++ code it uses Google's cpplint [8]. `--filter=-build/c++11` turns off the cpplint category `build/c++11`, which warns about the use of C++11 headers such as `<thread>` and `<chrono>` [9]. This setting takes effect in packages that enable checking with `roslint_cpp()`, such as `twist_gate`.
 
-Next, add a line stating that the source code of the node (for example, `mynode`) is `src/mynode.cpp`. If, unlike Figure 5, it is placed at `nodes/mynode/mynode.cpp`, write that path instead.
+Next, add a line stating that the source code of the node (for example, `mynode`) is `src/mynode.cpp`. If, unlike Figure 4, it is placed at `nodes/mynode/mynode.cpp`, write that path instead.
 
 ```cmake
 add_executable(mynode src/mynode.cpp)
@@ -440,20 +435,13 @@ Now add a new Example item at the end of the hierarchy directly under the Motion
       cmd : rosrun turtlesim turtlesim_node
 ```
 
-YAML expresses hierarchy with indentation, so use spaces instead of tabs and match the indentation of the neighboring items exactly. After editing the file, rebuild the `runtime_manager` package and restart the Runtime Manager.
+YAML expresses hierarchy with indentation, so use spaces instead of tabs and match the indentation of the neighboring items exactly. After editing the file, rebuild only this package in the workspace with `colcon build --packages-select runtime_manager`, run `source install/setup.bash`, and start the Runtime Manager again.
 
-```bash
-cd ~/autoware.ai
-colcon build --packages-select runtime_manager
-source install/setup.bash
-roslaunch runtime_manager runtime_manager.launch
-```
+![Figure 6. The Example and TurtleSim items added to the Computing tab, and the window opened when TurtleSim is turned on](../../images/Week14_14-2_p16.png)
 
-![Figure 7. The Example and TurtleSim items added to the Computing tab, and the window opened when TurtleSim is turned on](../../images/Week14_14-2_p16.png)
+*Figure 6. The Example and TurtleSim items added to the Computing tab, and the window opened when TurtleSim is turned on*
 
-*Figure 7. The Example and TurtleSim items added to the Computing tab, and the window opened when TurtleSim is turned on*
-
-As on the left of Figure 7, the Example and TurtleSim items appear below lattice_planner in the Computing tab. TurtleSim has no `param`, so it shows only the `[sys]` button without an `[app]` button. As on the right, turning on the TurtleSim check box runs `rosrun turtlesim turtlesim_node` from `cmd` and opens the turtle window, and turning it off closes the window. The CAN node built in Section 3 can be added to the Runtime Manager in the same way.
+As on the left of Figure 6, the Example and TurtleSim items appear below lattice_planner in the Computing tab. TurtleSim has no `param`, so it shows only the `[sys]` button without an `[app]` button. As on the right, turning on the TurtleSim check box runs `rosrun turtlesim turtlesim_node` from `cmd` and opens the turtle window, and turning it off closes the window. The CAN node built in Section 3 can be added to the Runtime Manager in the same way.
 
 ---
 
@@ -485,7 +473,7 @@ core_planning/
     └── package.xml
 ```
 
-*Figure 8. Structure of the created can_mobility_test package*
+*Figure 7. Structure of the created can_mobility_test package*
 
 ### 3.2 Modifying CMakeLists.txt and package.xml
 
@@ -577,7 +565,7 @@ flowchart LR
     E -- "CAN bus 500 kbit/s" --> F["Vehicle controllers<br>(speed, steering)"]
 ```
 
-*Figure 9. The two threads and the data flow of the can_mobility_test node*
+*Figure 8. The two threads and the data flow of the can_mobility_test node*
 
 The two parts are split into threads because the two jobs have different periods. `/vehicle_cmd` arrives at the period Autoware decides, while the vehicle's controllers expect commands to keep arriving at a fixed period. Because the sender thread sends the latest command every 20 ms independently of reception, the period of the CAN commands stays constant even if messages arrive late or stop briefly. This is the same structure as publishing topics at different rates per thread in Week 7.
 
@@ -922,7 +910,7 @@ ID 0x103 (steering command), standard frame, DLC = 8
       +---------+---------+---------+---------+---------+---------+---------+---------+
 ```
 
-*Figure 10. Byte layout of the speed frame and the steering frame*
+*Figure 9. Byte layout of the speed frame and the steering frame*
 
 For example, suppose Autoware keeps sending `linear_velocity = 5.0` m/s and `steering_angle = 0.1` rad. Byte 2 of the speed frame is always 18 (`0x12`). Because of the filter, the steering value changes gradually as follows.
 

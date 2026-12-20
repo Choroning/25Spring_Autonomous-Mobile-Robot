@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-12-16
+> **Last Updated:** 2026-12-20
 
 > **Learning Objectives:**
 > 1. Define the localization problem and explain with equations how NDT registration aligns a scan to a map using per-cell normal distributions, a score function, and Newton's method
@@ -10,7 +10,7 @@
 > 3. Explain path generation on a vector map and the roles and launch order of the path planning nodes (lane_rule, lane_stop, lane_select, velocity_set, path_select)
 > 4. Derive the pure pursuit curvature formula and, given a target point, compute the curvature, turning radius, angular velocity, steering angle, and lateral acceleration
 > 5. Explain the configuration, development results, and remaining tasks of a system that applied Autoware to a real vehicle
-> 6. Install Ubuntu 18.04 from a USB stick or in a VirtualBox virtual machine
+> 6. Explain why Ubuntu 18.04 is used as the practice environment, and compare installing it directly on a PC with installing it in a virtual machine
 
 ---
 
@@ -48,13 +48,7 @@
   - [7.3 LiDAR-Based Obstacle Recognition and Avoidance](#73-lidar-based-obstacle-recognition-and-avoidance)
   - [7.4 Development Work and Conclusions](#74-development-work-and-conclusions)
   - [7.5 Use Cases](#75-use-cases)
-- [8. Installing Ubuntu 18.04](#8-installing-ubuntu-1804)
-  - [8.1 Choosing an Installation Method](#81-choosing-an-installation-method)
-  - [8.2 Downloading the Installation Image](#82-downloading-the-installation-image)
-  - [8.3 Installing from a USB Stick](#83-installing-from-a-usb-stick)
-  - [8.4 Creating a VirtualBox Virtual Machine](#84-creating-a-virtualbox-virtual-machine)
-  - [8.5 Installing Ubuntu in the Virtual Machine](#85-installing-ubuntu-in-the-virtual-machine)
-  - [8.6 Common Problems](#86-common-problems)
+- [8. Practice Environment: Ubuntu 18.04](#8-practice-environment-ubuntu-1804)
 - [Concept Applications](#concept-applications)
 - [Summary](#summary)
 - [Self-Check Questions](#self-check-questions)
@@ -356,13 +350,7 @@ Downsampling is needed for two reasons. First, the cost of registration is propo
 
 ### 3.2 Launch Procedure in the Runtime Manager
 
-The **Runtime Manager** is a graphical tool for launching and configuring Autoware nodes with tabs and check boxes. Localization is launched in the following order.
-
-1. **Set the LiDAR TF and load the vehicle model.** In the Setup tab, choose Velodyne as the Localizer, enter the Baselink to Localizer TF values (for example $x = 1.2$, $y = 0$, $z = 2.0$, and yaw, pitch, and roll all 0), and press the TF button. The Vehicle Model button loads the vehicle model displayed in RViz.
-2. **Load the 3D point cloud map.** In the Map tab, specify the PCD files in Point Cloud, and specify in TF the launch file (`tf.launch`) that defines the relation of the map frames.
-3. **Pass the downsampled scan data.** In Points Filter of the Sensing tab, turn on voxel_grid_filter and set the Voxel Leaf Size (example value 2) in its [app] dialog.
-4. **Run ndt_matching.** In Localization of the Computing tab, turn on ndt_matching and set the initial position and parameters in its [app] dialog (Table 6 below).
-5. **Check real-time localization in RViz.** In the Simulation tab, specify a rosbag file and play it (Play), and check in RViz that the vehicle appears on the map and moves.
+The **Runtime Manager** is a graphical tool for launching and configuring Autoware nodes with tabs and check boxes. Localization is launched along the data flow of Section 3.1. Set the TF between the vehicle reference point and the LiDAR in the Setup tab (Baselink to Localizer, for example $x = 1.2$, $y = 0$, $z = 2.0$, and yaw, pitch, and roll all 0), load the PCD map in the Map tab, turn on voxel_grid_filter in the Sensing tab and ndt_matching in the Computing tab (Table 6 below), and play a rosbag in the Simulation tab to check in RViz that the vehicle moves on the map.
 
 ![Figure 7. Runtime Manager settings for the rosbag, TF, map, and voxel_grid_filter](../../images/Week03_3-12_p05.png)
 
@@ -460,17 +448,7 @@ flowchart LR
 
 *Figure 11. Node composition of path generation with a vector map*
 
-vector_map_loader reads the vector map files and publishes them on the `/vector_map_info` topics, and waypoint_clicker receives the points the user clicks in RViz (`/clicked_point`) and computes a path that connects two points along the lanes of the vector map. The procedure is as follows.
-
-1. **Load the vector map.** In the Map tab of the Runtime Manager, specify the vector map files (CSV files) in Vector Map.
-2. **Specify the TF.** In TF of the same tab, specify the launch file that gives the position of the vector map.
-3. **Launch RViz.** Open RViz with the RViz button.
-4. **Launch waypoint_clicker.** In the Computing tab, turn on waypoint_clicker under waypoint_maker.
-5. **Create the path with Publish Point in RViz.**
-   - Check the yellow points (the lane points of the vector map) in RViz.
-   - Choose Publish Point on the toolbar and click one yellow point to set the start point.
-   - Choose Publish Point again and click another point to set the end point.
-   - Check that a path has been created between the two points (a solid yellow line).
+vector_map_loader reads the vector map files and publishes them on the `/vector_map_info` topics, and waypoint_clicker receives the points the user clicks in RViz (`/clicked_point`) and computes a path that connects two points along the lanes of the vector map. After loading the vector map files (CSV files) and the TF launch file that places them in the Map tab of the Runtime Manager and turning on waypoint_clicker in the Computing tab, clicking two yellow lane points in turn with Publish Point on the RViz toolbar creates a path between the two points (a solid yellow line).
 
 ![Figure 12. A path created by clicking a start point and an end point in RViz](../../images/Week03_3-12_p10.png)
 
@@ -534,18 +512,7 @@ The red-light waypoints form a path whose velocity drops to 0 before the stop li
 
 ### 5.3 Launch Order and Node Settings
 
-Path planning is launched in the following order. Each node subscribes to the output topic of the node before it, so the order must be kept.
-
-1. Launch vel_pose_mux (it outputs the localization result as `current_pose`).
-2. Load the path with waypoint_loader.
-3. Launch lane_rule.
-4. Launch lane_stop.
-5. Launch lane_select.
-6. Launch velocity_set.
-7. Launch path_select.
-8. Check the path in RViz.
-
-The main values set in the [app] dialog of each node are as follows. In addition, the lane_select dialog has an item for choosing between Driving and Passing (Driving in the example), and the lane_stop dialog has, besides the light buttons, lane change buttons (Left Lane, Right Lane) and the Keep at (60 km/h) and Stop in (5.0 m) items for the current lane.
+Path planning is launched in the order vel_pose_mux (which outputs the localization result as `current_pose`), waypoint_loader (which loads the path), lane_rule, lane_stop, lane_select, velocity_set, and path_select. Each node subscribes to the output topic of the node before it, so the order must be kept. The main values set in the [app] dialog of each node are as follows.
 
 | Node | Item | Example value | Meaning |
 |:-----|:-----|:-----|:-----|
@@ -674,11 +641,7 @@ For the target point of Section 6.3 ($\kappa = 0.1176$ m⁻¹) with the example 
 
 ### 6.6 Launch Procedure
 
-Path following is launched in the following order.
-
-1. Under waypoint_follower in the Computing tab, open the [app] dialog of pure_pursuit, set the details, and launch it.
-2. Set the details in the [app] dialog of twist_filter and launch it.
-3. Check in RViz that velocity and curve targets are generated. Choosing `/twist_cmd` in the Topics tab of Runtime Manager and turning on Echo also shows the final command sent to the vehicle. In the example screen, `/twist_cmd` has the type `geometry_msgs/TwistStamped`, twist_filter is among its publishers, `linear.x` is 11.11 m/s (40 km/h), and `angular.z` is -0.0130 rad/s. This is a gentle right turn with a turning radius of $v / \vert \omega \vert \approx 856$ m, so the lateral acceleration $v \vert \omega \vert \approx 0.14$ m/s² is far below the limit of 5 m/s².
+Path following is launched by setting pure_pursuit and twist_filter under waypoint_follower in the Computing tab through their [app] dialogs (Table 11 below) and launching them in turn. Choosing `/twist_cmd` in the Topics tab of Runtime Manager and turning on Echo shows the final command sent to the vehicle. In the example screen, `/twist_cmd` has the type `geometry_msgs/TwistStamped`, twist_filter is among its publishers, `linear.x` is 11.11 m/s (40 km/h), and `angular.z` is -0.0130 rad/s. This is a gentle right turn with a turning radius of $v / \vert \omega \vert \approx 856$ m, so the lateral acceleration $v \vert \omega \vert \approx 0.14$ m/s² is far below the limit of 5 m/s².
 
 | Node | Item | Example value | Meaning |
 |:-----|:-----|:-----|:-----|
@@ -771,7 +734,7 @@ The satellite map on the left of Figure 20 shows in green the driving route from
 
 <br>
 
-## 8. Installing Ubuntu 18.04
+## 8. Practice Environment: Ubuntu 18.04
 
 The later ROS and Autoware practice uses Ubuntu 18.04 LTS (code name Bionic Beaver). Each ROS 1 distribution is built for a specific Ubuntu version, and the ROS Melodic and Autoware.ai 1.14.0 used in the practice target Ubuntu 18.04 (see Week 4).
 
@@ -781,7 +744,7 @@ The later ROS and Autoware practice uses Ubuntu 18.04 LTS (code name Bionic Beav
 
 > **Caution:** Standard support for Ubuntu 18.04 ended in May 2023 [8], and support for ROS Melodic also ended in 2023 [9]. This environment reproduces the versions used in this course (ROS Melodic, Autoware.ai 1.14.0), and it lacks the security updates needed for long-term use on machines directly connected to the internet. The distributions of ROS 2 pair with newer Ubuntu LTS releases (Section 2.6 of Week 1).
 
-### 8.1 Choosing an Installation Method
+Ubuntu 18.04 is installed either by downloading its ISO image, writing it to a USB stick, and installing it directly on a PC, or by installing it in a **virtual machine** made with software such as VirtualBox, that is, another computer (the guest) emulated in software inside the real computer (the host). The two methods differ as follows.
 
 | Method | Advantages | Disadvantages |
 |:-----|:-----|:-----|
@@ -792,109 +755,7 @@ The later ROS and Autoware practice uses Ubuntu 18.04 LTS (code name Bionic Beav
 
 A direct installation suits a development PC that handles real vehicles or sensors, and a virtual machine is convenient for learning the commands and tools for the first time.
 
-### 8.2 Downloading the Installation Image
-
-1. Download the version that suits the development environment from `http://releases.ubuntu.com/18.04/`. For an ordinary 64-bit PC, choose the desktop image `ubuntu-18.04.6-desktop-amd64.iso`. 18.04.6 is the last point release of 18.04, and amd64 means 64-bit x86 processors (Intel and AMD).
-2. The `SHA256SUMS` file on the same page can be used to check that the downloaded file is not corrupted. In an Ubuntu or macOS terminal, compute the hash with the following commands and compare it with the value in `SHA256SUMS`.
-
-```bash
-sha256sum ubuntu-18.04.6-desktop-amd64.iso    # Ubuntu
-shasum -a 256 ubuntu-18.04.6-desktop-amd64.iso    # macOS
-```
-
-If the two values differ, the file was corrupted on the way, so download it again.
-
-### 8.3 Installing from a USB Stick
-
-1. Follow the official Ubuntu tutorial (creating a bootable USB stick on Windows) and write the ISO image to a USB stick with a tool such as Rufus [10]. All existing data on the USB stick is erased.
-2. Restart the computer, open the boot menu (F12, F11, Esc, and so on, depending on the manufacturer), and boot from the USB stick.
-3. When the installer appears, install in the same order as Section 8.5.
-4. Install in English and add Korean input after installation if needed (Week 4, Section 1.3). Installing in Korean creates the default folders under the home folder (Documents, Downloads, and so on) with Korean names, which makes typing paths in the terminal inconvenient, and error messages also appear in Korean, which makes them hard to search.
-
-### 8.4 Creating a VirtualBox Virtual Machine
-
-A **virtual machine** is another computer (the guest) emulated in software inside a real computer (the host). Virtual machine software includes VMware and Oracle VirtualBox; here the free VirtualBox is used.
-
-1. Download the ISO image as in Section 8.2.
-2. Download VirtualBox from `https://www.virtualbox.org` and install it.
-3. Press New in the VirtualBox Manager to create a virtual machine.
-
-![Figure 21. The VirtualBox Manager and a previously created Ubuntu 18.04 virtual machine](../../images/Week03_3-3_p05.png)
-
-*Figure 21. The VirtualBox Manager and a previously created Ubuntu 18.04 virtual machine*
-
-The `ubuntu-18.04` virtual machine in Figure 21 is set up with 18043 MB of memory, 8 processors, and a 100 GB virtual disk. To build large software such as Autoware, it is safer to allocate generous memory, processors, and disk like this.
-
-4. Configure the virtual machine. The configuration goes through the following screens in order.
-
-**Name and operating system.** Choose a name (for example Test), a folder, the type (Linux), and the version (Ubuntu 18.04 LTS (Bionic Beaver) (64-bit)).
-
-**Memory and processors.** Set the base memory (for example 2048 MB) and the number of processors (for example 1). Choosing within the green part of each slider leaves resources for the host.
-
-![Figure 22. Name, operating system, memory, and processor settings of the virtual machine](../../images/Week03_3-3_p06.png)
-
-*Figure 22. Name, operating system, memory, and processor settings of the virtual machine*
-
-**Virtual hard disk.** Choose Create a Virtual Hard Disk Now and set the size (for example 25 GB). With Pre-allocate Full Size off, the disk is dynamically allocated: the disk file grows only as much as is actually used.
-
-**Review the settings.** On the Summary screen, check the name, the operating system, 2048 MB of memory, 1 processor, and a 25 GB disk, and press Finish.
-
-![Figure 23. Virtual hard disk settings and the final summary screen](../../images/Week03_3-3_p07.png)
-
-*Figure 23. Virtual hard disk settings and the final summary screen*
-
-**Attach the installation image.** After checking the created virtual machine, choose the empty optical drive in Storage under Settings and attach the downloaded ISO file. The virtual machine reads this ISO like an installation DVD and boots from it.
-
-![Figure 24. The created virtual machine and the storage settings screen for attaching the ISO image](../../images/Week03_3-3_p08.png)
-
-*Figure 24. The created virtual machine and the storage settings screen for attaching the ISO image*
-
-> **Note:** A 25 GB disk is enough to install and learn Ubuntu, but it is tight for also holding the ROS and Autoware source code and build outputs. Enlarging a disk later is cumbersome, so give it room from the start.
-
-### 8.5 Installing Ubuntu in the Virtual Machine
-
-Starting the virtual machine (Start) runs the Ubuntu installer.
-
-1. **Welcome:** Choose English in the list on the left and press Install Ubuntu. Try Ubuntu runs Ubuntu directly from the ISO without changing the disk.
-2. **Keyboard layout:** Choose English (US).
-
-![Figure 25. The installation language screen and the keyboard layout screen](../../images/Week03_3-3_p09.png)
-
-*Figure 25. The installation language screen and the keyboard layout screen*
-
-3. **Updates and other software:** Choose Normal installation, and select Download updates while installing Ubuntu and the installation of third-party software for graphics and Wi-Fi hardware and additional media formats.
-4. **Installation type:** Choose Erase disk and install Ubuntu and press Install Now. In a virtual machine only the virtual disk is erased, so this is safe. On a real PC this option erases the existing operating system and all data on the disk, so to keep Windows, choose the Install Ubuntu alongside option or Something else (manual partitioning).
-
-![Figure 26. The updates and other software screen and the installation type screen](../../images/Week03_3-3_p10.png)
-
-*Figure 26. The updates and other software screen and the installation type screen*
-
-5. **Where are you:** Set the time zone on the map (for example Seoul).
-6. **Who are you:** Enter your name, the computer's name, the username, and a password. The username becomes the name of the home folder (`/home/username`), so keep it short in lowercase English letters. This password is also used later for `sudo` commands.
-
-![Figure 27. The time zone screen and the user information screen](../../images/Week03_3-3_p11.png)
-
-*Figure 27. The time zone screen and the user information screen*
-
-7. **Installation progress:** When copying the files is finished, press Restart Now. If a message asks to remove the installation medium during the restart, press Enter (VirtualBox detaches the ISO automatically).
-
-![Figure 28. The screen of the Ubuntu installation in progress](../../images/Week03_3-3_p12.png)
-
-*Figure 28. The screen of the Ubuntu installation in progress*
-
-After the installation, update the packages and install the development environment and ROS following the order of Week 4.
-
-### 8.6 Common Problems
-
-| Symptom | Cause and fix |
-|:-----|:-----|
-| Starting the virtual machine gives an error about VT-x or AMD-V | Running a 64-bit guest requires the CPU's hardware virtualization feature to be enabled. Turn on Intel VT-x or AMD-V (SVM) in the BIOS/UEFI settings |
-| The version list has no 64-bit entries | Same cause as above. Turn on hardware virtualization |
-| The computer does not boot from the USB stick | Put USB first in the BIOS/UEFI boot order or choose the USB stick directly in the boot menu. Check that the settings of the tool used to write the ISO (GPT with UEFI, MBR with BIOS) match the computer's boot mode |
-| The virtual machine's screen stays small and does not follow when the window is resized | Installing the VirtualBox Guest Additions enables screen resizing and clipboard sharing |
-| Installation or building is extremely slow or freezes | The memory and processors assigned to the virtual machine are insufficient. Shut down the virtual machine and increase them in the settings |
-
-*Table 14. Common problems in installing Ubuntu and their fixes*
+The detailed installation steps follow Ubuntu's official tutorial [10]. It is better to install in English, because the default folders under the home folder then get English names that are easy to handle in the terminal, and error messages can be searched as they are. After the installation, update the packages and install ROS following the order of Week 4.
 
 ---
 
@@ -912,7 +773,7 @@ After the installation, update the packages and install the development environm
 | The vehicle must stop at a station and then start again. | **A station node using stop lines and traffic lights.** While the light is red, lane_stop chooses the stopping path, and the light is changed to green at departure. |
 | You want to try Ubuntu for ROS practice right away on a Windows laptop. | **A VirtualBox virtual machine.** It can be installed without touching the existing operating system. |
 
-*Table 15. Appropriate responses to situations and their reasons*
+*Table 14. Appropriate responses to situations and their reasons*
 
 **True/False Check:**
 
@@ -924,7 +785,6 @@ After the installation, update the packages and install the development environm
 | Increasing the NDT Resolution makes it more robust to initial estimate errors but can lower accuracy. | **T.** Large cells make the score function gentle and widen the convergence region but blur the fine shape of surfaces. |
 | In pure pursuit, if the target point is straight ahead of the vehicle ($`y_t = 0`$), the curvature is 0. | **T.** $\kappa = 2 y_t / l^2 = 0$, so the vehicle goes straight. |
 | Doubling the velocity at the same curvature doubles the lateral acceleration. | **F.** $a_y = v^2 \kappa$, so it quadruples. |
-| Choosing Erase disk and install Ubuntu in VirtualBox erases the host's Windows. | **F.** Only the virtual disk inside the virtual machine is erased. |
 
 ---
 
@@ -947,7 +807,7 @@ After the installation, update the packages and install the development environm
 | Lookahead distance | Too short causes oscillation, too long cuts corners. Autoware multiplies the current velocity by lookahead_ratio and bounds it below by a minimum. |
 | twist_filter | When the lateral acceleration $a_y = v \omega$ exceeds the limit, it limits the command (1.8.0 reduces the velocity, 1.14.0 reduces the angular velocity). The upper bound of the velocity that keeps the path curvature is $\sqrt{a_{\max} / \kappa}$. |
 | Real vehicle application | A Sonata with a LiDAR and GNSS was used to test localization, path planning, path following, station stops, and obstacle recognition. Large maps and sensor fusion remain as tasks. |
-| Installing Ubuntu 18.04 | Download the ISO and install from a USB stick or in a VirtualBox virtual machine. Install in English and allocate generous resources. |
+| Practice environment | ROS Melodic and Autoware.ai 1.14.0 target Ubuntu 18.04, so 18.04 is installed directly on a PC or in a virtual machine. Support for 18.04 and Melodic has ended, so it is used only to reproduce the versions of this course. |
 
 ---
 
@@ -1045,12 +905,12 @@ After the installation, update the packages and install the development environm
 
     </details>
 
-11. **Installing Ubuntu:** You want to install a development environment for a real vehicle directly on a laptop that has Windows installed. Explain why you must not choose Erase disk and install Ubuntu as the installation type and what to choose instead, and explain why you install in English.
+11. **Practice environment:** Choose a suitable Ubuntu installation method for a student who starts the practice of this course with a single Windows laptop and for a development PC that connects the LiDAR and CAN devices of a real vehicle, and give the reasons. Also explain why this environment should not be used for long on a machine directly connected to the internet.
 
     <details>
     <summary>Answer</summary>
 
-    On a real PC, Erase disk and install Ubuntu erases Windows and all data on the disk. To keep Windows, choose the Install Ubuntu alongside option or set up the partitions manually with Something else. Installing in English creates the default folders under the home folder with English names, which makes handling paths in the terminal easy, and lets you search error messages in English.
+    A virtual machine suits the student starting the practice, because it installs without touching the existing Windows and its whole state can be saved or deleted. A direct installation suits the vehicle development PC, because it must use the full performance of the computer and connect devices such as GPUs, LiDARs, and CAN interfaces directly. Support for Ubuntu 18.04 and ROS Melodic has ended and no security updates are released, so this environment is used only to reproduce the versions of the course and not for long on a machine directly connected to the internet.
 
     </details>
 

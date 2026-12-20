@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-11-19
+> **Last Updated:** 2026-12-20
 
 > **Learning Objectives:**
 > 1. Define the vehicle path planning problem, and distinguish the meaning of nonholonomic constraints and the roles of global and local path planning
@@ -609,13 +609,15 @@ The candidates of Hybrid A\* are generated with only a few fixed steering angles
 
 The result of smoothing, the velocity profile from the radius of curvature, and swerves and nudges for obstacle avoidance are covered in Week 11, Sections 1.2-1.4.
 
+> **Supplement:** **Sampling-based planning: RRT.** While A\* and Hybrid A\* search a space divided into a grid or into fixed steering candidates, an **RRT (rapidly-exploring random tree)** grows a tree by repeatedly choosing a random state in the space, finding the vertex of the tree built so far that is closest to it, and adding one new state from that vertex toward it [10]. Because it builds no grid, it is designed to search nonconvex, high-dimensional spaces efficiently, and it is particularly suited to path planning with obstacles together with differential constraints such as nonholonomic ones [10].
+
 ---
 
 <br>
 
 ## 5. Path Planning Nodes in Autoware
 
-In the Runtime Manager of Autoware.ai, the path planning nodes are gathered on the right side of the Computing tab. Mission Planning builds the global route to the destination, and Motion Planning builds the local path and speed actually followed [10].
+In the Runtime Manager of Autoware.ai, the path planning nodes are gathered on the right side of the Computing tab. Mission Planning builds the global route to the destination, and Motion Planning builds the local path and speed actually followed [11].
 
 ![Figure 21. Mission Planning and Motion Planning node lists in the Computing tab](../../images/Week09_9-3_p09.png)
 
@@ -825,4 +827,5 @@ This implementation uses as candidates arcs that turn along the circle of the mi
 7. D. Dolgov, S. Thrun, M. Montemerlo, and J. Diebel, "Practical search techniques in path planning for autonomous driving," in *Proc. 1st Int. Symp. Search Techn. Artif. Intell. Robot. (STAIR-08)*, Chicago, IL, USA, 2008.
 8. D. Dolgov, S. Thrun, M. Montemerlo, and J. Diebel, "Path planning for autonomous vehicles in unknown semi-structured environments," *Int. J. Robot. Res.*, vol. 29, no. 5, pp. 485-501, 2010.
 9. J. A. Reeds and L. A. Shepp, "Optimal paths for a car that goes both forwards and backwards," *Pacific J. Math.*, vol. 145, no. 2, pp. 367-393, 1990.
-10. Autoware Foundation, "core_planning: astar_search, freespace_planner, waypoint_planner, op_global_planner," GitHub repository, Autoware.ai. https://github.com/Autoware-AI/core_planning
+10. S. M. LaValle, "What are RRTs?," The RRT Page. https://lavalle.pl/rrt/about.html
+11. Autoware Foundation, "core_planning: astar_search, freespace_planner, waypoint_planner, op_global_planner," GitHub repository, Autoware.ai. https://github.com/Autoware-AI/core_planning
