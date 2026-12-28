@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-11-17
+> **Last Updated:** 2026-12-29
 
 > **Learning Objectives:**
 > 1. Explain why a Hybrid A\* path is smoothed, and compute the maximum speed that respects ride comfort from the radius of curvature obtained from waypoints

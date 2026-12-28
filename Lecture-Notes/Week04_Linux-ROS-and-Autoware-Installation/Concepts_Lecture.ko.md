@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-12-20
+> **최종 수정일:** 2026-12-29
 
 > **학습 목표:**
 > 1. 설치할 소프트웨어의 층을 설명하고, 패키지 관리자 APT가 저장소, 패키지 목록, `sudo` 권한으로 소프트웨어를 갱신하고 설치하는 원리를 설명할 수 있다
@@ -93,7 +93,7 @@ sudo apt-get upgrade    # raise installed packages to the newest versions found 
 
 ## 2. 개발 환경(IDE)
 
-**IDE(integrated development environment, 통합 개발 환경)** 는 코드 편집, 빌드, 디버깅을 한 프로그램에서 할 수 있게 한 도구이다. 초기 ROS 개발자들은 대부분 Eclipse를 썼지만, 최근에는 Eclipse가 실행할 때 자원을 많이 써 개발 효율이 떨어지는 면이 있고 다른 IDE들이 ROS에 편리한 확장 기능을 제공하므로, 각자의 개발 성향에 맞는 IDE를 쓰는 경향이 늘고 있다. Eclipse 대신 많이 쓰는 IDE로 Qt Creator와 Visual Studio Code가 있다. 이 과목은 Visual Studio Code를 기본으로 하며, C와 C++의 문법 강조와 자동 완성, 디버깅을 돕는 C/C++ 확장, 소스 코드의 기호를 색인하여 자동 완성과 정의 찾기를 돕는 C++ Intellisense 확장, ROS 작업 공간을 인식하고 launch 파일과 메시지 파일 편집을 돕는 ROS 확장, `package.xml` 같은 XML 파일을 검사하는 XML Tools 확장의 네 가지를 설치해 쓴다. Qt Creator는 6절의 Qt를 설치할 때 함께 설치되며, CMake 프로젝트를 열 수 있으므로 CMake로 빌드하는 ROS 패키지도 편집할 수 있다.
+**IDE(integrated development environment, 통합 개발 환경)** 는 코드 편집, 빌드, 디버깅을 한 프로그램에서 할 수 있게 한 도구이다. 초기 ROS 개발자들은 대부분 Eclipse를 썼지만, 최근에는 Eclipse가 실행할 때 자원을 많이 써 개발 효율이 떨어지는 면이 있고 다른 IDE들이 ROS에 편리한 확장 기능을 제공하므로, 각자의 개발 성향에 맞는 IDE를 쓰는 경향이 늘고 있다. Eclipse 대신 많이 쓰는 IDE로 Qt Creator와 Visual Studio Code가 있다. 이 과목은 Visual Studio Code를 기본으로 하며, C와 C++의 문법 강조와 자동 완성, 디버깅을 돕는 C/C++ 확장, 소스코드의 기호를 색인하여 자동 완성과 정의 찾기를 돕는 C++ Intellisense 확장, ROS 작업 공간을 인식하고 launch 파일과 메시지 파일 편집을 돕는 ROS 확장, `package.xml` 같은 XML 파일을 검사하는 XML Tools 확장의 네 가지를 설치해 쓴다. Qt Creator는 6절의 Qt를 설치할 때 함께 설치되며, CMake 프로젝트를 열 수 있으므로 CMake로 빌드하는 ROS 패키지도 편집할 수 있다.
 
 ---
 
@@ -149,16 +149,16 @@ ROS 패키지 이름은 `ros-<배포판>-<패키지>` 꼴이다. `desktop-full`�
 
 ### 3.4 환경 설정
 
-ROS 명령을 쓰려면 터미널마다 ROS의 환경 변수를 설정해야 한다.
+ROS 명령을 쓰려면 터미널마다 ROS의 환경변수를 설정해야 한다.
 
 ```bash
 echo "source /opt/ros/melodic/setup.bash" >> ~/.bashrc   # append a line to the configuration file run for every new terminal
 source ~/.bashrc                                          # apply it to the current terminal right away
 ```
 
-> **용어 정의:** **환경 변수(environment variable)** 는 셸과 그 셸에서 실행되는 프로그램이 함께 보는 이름과 값의 쌍이다. `/opt/ros/melodic/setup.bash`는 `ROS_DISTRO`, `ROS_PACKAGE_PATH`, `PATH`, `PYTHONPATH`, `CMAKE_PREFIX_PATH` 같은 환경 변수를 ROS에 맞게 설정하는 스크립트이다.
+> **용어 정의:** **환경변수(environment variable)** 는 셸과 그 셸에서 실행되는 프로그램이 함께 보는 이름과 값의 쌍이다. `/opt/ros/melodic/setup.bash`는 `ROS_DISTRO`, `ROS_PACKAGE_PATH`, `PATH`, `PYTHONPATH`, `CMAKE_PREFIX_PATH` 같은 환경변수를 ROS에 맞게 설정하는 스크립트이다.
 
-> **용어 정의:** **`source`** 는 스크립트를 새 셸이 아니라 지금 셸에서 실행하여, 스크립트가 바꾼 환경 변수가 지금 셸에 남게 한다.
+> **용어 정의:** **`source`** 는 스크립트를 새 셸이 아니라 지금 셸에서 실행하여, 스크립트가 바꾼 환경변수가 지금 셸에 남게 한다.
 
 `~/.bashrc`는 새 터미널을 열 때마다 자동으로 실행되는 설정 파일이므로, 여기에 `source` 줄을 넣어 두면 터미널마다 직접 입력할 필요가 없다. `>>`는 파일 끝에 덧붙이고 `>`는 파일을 덮어쓰므로, 여기서 `>`를 쓰면 `.bashrc`의 기존 내용이 모두 사라진다. 설정이 적용되었는지는 다음과 같이 확인한다.
 
@@ -184,7 +184,7 @@ rosdep update                    # must not be prefixed with sudo
 | 도구 | 하는 일 |
 |:-----|:-----|
 | rosdep | ROS 패키지가 필요로 하는 시스템 패키지(라이브러리 등)를 찾아 설치한다 |
-| rosinstall, rosinstall-generator, wstool | 여러 ROS 패키지의 소스 코드를 작업 공간으로 한꺼번에 내려받고 관리한다 |
+| rosinstall, rosinstall-generator, wstool | 여러 ROS 패키지의 소스코드를 작업 공간으로 한꺼번에 내려받고 관리한다 |
 | build-essential | gcc, g++, make 같은 C/C++ 컴파일러와 빌드 도구 |
 
 *표 2. ROS 패키지 개발을 위해 설치하는 도구*
@@ -278,7 +278,7 @@ rqt    # choose Plugins → Introspection → Node Graph in the menu
 
 *그림 4. turtlesim을 실행했을 때 rqt_graph가 보여 주는 노드 그래프*
 
-그림 4에서 타원은 노드, 사각형은 토픽이다. 키보드 조종 노드 `/teleop_turtle`이 토픽 `/turtle1/cmd_vel`에 메시지를 발행하고, 시뮬레이터 노드 `/turtlesim`이 그 토픽을 구독한다. `turtle1` 상자는 토픽 이름의 앞부분(이름 공간)이 같은 토픽들을 묶은 것이다. 두 노드는 서로를 모르고 토픽 이름만 알기 때문에, 키보드 노드 대신 자율주행 알고리즘 노드가 같은 토픽에 발행해도 거북이는 똑같이 움직인다. 이처럼 노드를 토픽으로 느슨하게 연결하는 구조가 ROS의 핵심이다.
+그림 4에서 타원은 노드, 사각형은 토픽이다. 키보드 조종 노드 `/teleop_turtle`이 토픽 `/turtle1/cmd_vel`에 메시지를 발행하고, 시뮬레이터 노드 `/turtlesim`이 그 토픽을 구독한다. `turtle1` 상자는 토픽 이름의 앞부분(이름공간)이 같은 토픽들을 묶은 것이다. 두 노드는 서로를 모르고 토픽 이름만 알기 때문에, 키보드 노드 대신 자율주행 알고리즘 노드가 같은 토픽에 발행해도 거북이는 똑같이 움직인다. 이처럼 노드를 토픽으로 느슨하게 연결하는 구조가 ROS의 핵심이다.
 
 ### 4.4 명령줄 도구로 확인하기
 
@@ -320,7 +320,7 @@ rostopic echo /turtle1/cmd_vel     # print the messages on the topic in real tim
 
 ### 5.1 ROS_MASTER_URI와 ROS_HOSTNAME
 
-ROS 노드가 서로 통신하려면 두 환경 변수를 알맞게 정해야 하며, 보통 `.bashrc`에 `export` 줄로 적어 둔다 [9]. `export`는 환경 변수를 정하여 이 셸에서 실행하는 프로그램에 전달한다. 수업에서 쓴 설치 스크립트는 `alias sb='source ~/.bashrc'` 같은 짧은 별명도 `.bashrc`에 덧붙였는데, `alias 이름='명령'`은 긴 명령에 짧은 별명을 붙인다.
+ROS 노드가 서로 통신하려면 두 환경변수를 알맞게 정해야 하며, 보통 `.bashrc`에 `export` 줄로 적어 둔다 [9]. `export`는 환경변수를 정하여 이 셸에서 실행하는 프로그램에 전달한다. 수업에서 쓴 설치 스크립트는 `alias sb='source ~/.bashrc'` 같은 짧은 별명도 `.bashrc`에 덧붙였는데, `alias 이름='명령'`은 긴 명령에 짧은 별명을 붙인다.
 
 - **`ROS_MASTER_URI`:** `roscore`가 실행되고 있는 PC(마스터)의 주소이다. 형식은 `http://<IP 주소>:11311`이며, 11311은 마스터의 기본 포트이다.
 - **`ROS_HOSTNAME`:** 노드가 실행되는 PC 자신의 주소이다. 노드는 마스터에 등록할 때 이 주소를 알리고, 다른 노드는 이 주소로 접속해 온다.
@@ -342,7 +342,7 @@ export ROS_HOSTNAME=192.168.0.105    # write your own IP address instead of 192.
 | A (마스터를 실행하는 PC) | `http://192.168.0.105:11311` | `192.168.0.105` |
 | B (다른 PC) | `http://192.168.0.105:11311` | `192.168.0.110` |
 
-*표 3. 두 PC에서 ROS를 함께 쓸 때의 환경 변수*
+*표 3. 두 PC에서 ROS를 함께 쓸 때의 환경변수*
 
 ```mermaid
 flowchart LR
@@ -379,7 +379,7 @@ flowchart LR
 
 ### 6.1 Autoware 버전과 요구 환경
 
-**Autoware.ai**는 ROS 1을 기반으로 한 오픈 소스 자율주행 소프트웨어로, 이 단원은 1.14.0판을 설치한다. 이후 Autoware의 개발은 ROS 2 기반으로 옮겨 갔다(2주차 1.1절). Autoware.ai의 소스 코드 빌드 안내는 Autoware Foundation의 문서에 있다 [11]. 버전마다 지원하는 Ubuntu가 다르다.
+**Autoware.ai**는 ROS 1을 기반으로 한 오픈소스 자율주행 소프트웨어로, 이 단원은 1.14.0판을 설치한다. 이후 Autoware의 개발은 ROS 2 기반으로 옮겨 갔다(2주차 1.1절). Autoware.ai의 소스코드 빌드 안내는 Autoware Foundation의 문서에 있다 [11]. 버전마다 지원하는 Ubuntu가 다르다.
 
 | Autoware 버전 | Ubuntu 14.04 | Ubuntu 16.04 | Ubuntu 18.04 |
 |:-----|:-----|:-----|:-----|
@@ -422,7 +422,7 @@ pip3 install -U setuptools
 ```
 
 - **colcon**은 여러 패키지를 의존 순서에 맞추어 한꺼번에 빌드하는 도구이고, **vcstool**(`vcs` 명령)은 여러 저장소를 목록 파일 하나로 한꺼번에 내려받는 도구이다.
-- **git**은 소스 코드의 변경 이력을 관리하는 도구이다. 6.4절의 `git clone`처럼 GitHub에 있는 소스 코드를 내려받는 데 필요하며, `sudo apt install git`으로 설치한다.
+- **git**은 소스코드의 변경 이력을 관리하는 도구이다. 6.4절의 `git clone`처럼 GitHub에 있는 소스코드를 내려받는 데 필요하며, `sudo apt install git`으로 설치한다.
 
 **2단계: 작업 공간 만들기와 소스 받기.**
 
@@ -525,7 +525,7 @@ git clone -b melodic-devel https://github.com/ros-drivers/velodyne.git
 | APT와 저장소 | `apt-get update`는 저장소의 패키지 목록을 갱신하고, `upgrade`는 설치된 패키지를 새 버전으로 바꾼다. 시스템을 바꾸는 명령은 `sudo`로 실행한다. |
 | IDE | VS Code에 C/C++, C++ Intellisense, ROS, XML Tools 확장을 설치해 쓴다. 자원을 많이 쓰는 Eclipse 대신 VS Code나 Qt Creator를 쓰는 경향이 늘었다. |
 | ROS 저장소와 키 | `ros-latest.list`에 ROS 저장소를 등록하고 서명 키를 추가한 뒤 `ros-melodic-desktop-full`을 설치한다. 파일 쓰기에 관리자 권한이 필요하므로 `sudo sh -c`를 쓴다. 2025년 6월 키 만료 뒤로는 `ros-apt-source` 패키지로 키와 저장소를 등록한다. |
-| 환경 설정 | `setup.bash`는 ROS 환경 변수를 설정하며, `.bashrc`에 `source` 줄을 덧붙여(`>>`) 터미널마다 자동으로 적용한다. |
+| 환경 설정 | `setup.bash`는 ROS 환경변수를 설정하며, `.bashrc`에 `source` 줄을 덧붙여(`>>`) 터미널마다 자동으로 적용한다. |
 | rosdep | `sudo rosdep init`은 시스템 설정을 만들고, `rosdep update`는 `sudo` 없이 캐시를 받는다. 지원이 끝난 Melodic에는 `--include-eol-distros`가 필요하다. |
 | turtlesim | `roscore`, `turtlesim_node`, `turtle_teleop_key`를 실행하면 `/teleop_turtle`이 `/turtle1/cmd_vel`에 `Twist`를 발행하고 `/turtlesim`이 구독한다. |
 | rqt_graph와 명령줄 도구 | rqt_graph는 노드(타원)와 토픽(사각형)의 연결을 그리고, `rosnode`, `rostopic`, `rosmsg`는 같은 정보를 글자로 보여 준다. |
@@ -563,7 +563,7 @@ git clone -b melodic-devel https://github.com/ros-drivers/velodyne.git
    <details>
    <summary>정답</summary>
 
-   `bash 스크립트`는 새 셸(자식 프로세스)을 만들어 그 안에서 스크립트를 실행하므로, 스크립트가 설정한 환경 변수는 그 자식 셸이 끝날 때 함께 사라지고 지금 셸에는 남지 않는다. `source`(또는 `.`)는 지금 셸에서 스크립트를 실행하므로 설정이 지금 셸에 남는다.
+   `bash 스크립트`는 새 셸(자식 프로세스)을 만들어 그 안에서 스크립트를 실행하므로, 스크립트가 설정한 환경변수는 그 자식 셸이 끝날 때 함께 사라지고 지금 셸에는 남지 않는다. `source`(또는 `.`)는 지금 셸에서 스크립트를 실행하므로 설정이 지금 셸에 남는다.
 
    </details>
 

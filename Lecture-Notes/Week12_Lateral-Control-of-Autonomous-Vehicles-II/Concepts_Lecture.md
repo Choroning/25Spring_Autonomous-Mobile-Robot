@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-12-20
+> **Last Updated:** 2026-12-29
 
 > **Learning Objectives:**
 > 1. Derive the kinematic bicycle model (yaw rate, sideslip angle, rates of change of position) with the law of sines under the assumption that the slip angles of the wheels are zero

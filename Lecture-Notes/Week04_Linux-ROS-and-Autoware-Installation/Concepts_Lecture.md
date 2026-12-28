@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-12-20
+> **Last Updated:** 2026-12-29
 
 > **Learning Objectives:**
 > 1. Describe the layers of software to be installed, and explain how the package manager APT updates and installs software through repositories, package lists, and `sudo` privileges

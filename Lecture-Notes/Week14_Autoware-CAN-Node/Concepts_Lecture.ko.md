@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-12-20
+> **최종 수정일:** 2026-12-29
 
 > **학습 목표:**
 > 1. Autoware의 `/vehicle_cmd` 메시지가 ROS CAN 노드와 USB-CAN 인터페이스를 거쳐 실제 차량의 구동기 명령이 되는 흐름을 설명할 수 있다
@@ -174,7 +174,7 @@ cd ~/Downloads/linuxcan/canlib/examples
 Autoware의 노드도 기본적으로 일반 ROS 노드와 같은 방법으로 작성한다. 5주차에서 `hello_dsc` 노드를 만든 순서 그대로이다.
 
 1. 패키지(package)를 만든다.
-2. 노드(node)의 소스 코드를 작성한다.
+2. 노드(node)의 소스코드를 작성한다.
 3. 노드를 빌드(build)한다.
 4. 노드의 동작을 확인한다.
 
@@ -185,9 +185,9 @@ Autoware의 노드도 기본적으로 일반 ROS 노드와 같은 방법으로 �
 Autoware에서는 패키지를 만들 때 다음 조건을 충족하는 것을 권장한다.
 
 1. `src/autoware/core_planning/twist_filter`처럼 각 범주(category)마다 패키지를 모으는 디렉토리가 있으며, 그 바로 아래에 패키지를 만든다.
-2. `nodes` 디렉토리에 노드 이름과 같은 디렉토리를 만들고, 그 아래에 노드의 소스 코드 등을 둔다.
+2. `nodes` 디렉토리에 노드 이름과 같은 디렉토리를 만들고, 그 아래에 노드의 소스코드 등을 둔다.
 3. 메시지 파일은 `messages` 디렉토리에 추가한다.
-4. 여러 노드에서 공통으로 쓰는 처리를 라이브러리로 만든 경우에는 `lib`나 `include` 등의 디렉토리에 라이브러리의 소스 코드를 둔다.
+4. 여러 노드에서 공통으로 쓰는 처리를 라이브러리로 만든 경우에는 `lib`나 `include` 등의 디렉토리에 라이브러리의 소스코드를 둔다.
 
 또 노드 하나하나를 **네임스페이스(namespace)** 로 구분하는 방법이 권장된다. Autoware에는 수백 개의 노드와 토픽이 있으므로, 노드의 코드와 이름을 고유한 네임스페이스 안에 두면 다른 패키지의 같은 이름과 충돌하지 않는다.
 
@@ -216,9 +216,9 @@ src/autoware/messages/<message package>/
 
 - **`<category>`:** `common`, `core_perception`, `core_planning`처럼 기능별로 패키지를 묶는 범주 디렉토리이다.
 - **`package.xml`:** 패키지의 이름, 버전, 의존하는 다른 패키지를 적는 매니페스트이다.
-- **`CMakeLists.txt`:** 소스 코드를 어떻게 컴파일하고 무엇과 링크할지 적는 빌드 설정이다.
-- **`src/`:** 노드의 C++ 소스(`<node>.cpp`)와 Python 스크립트(`<node>.py`) 같은 소스 코드를 둔다.
-- **`include/`와 `lib/`:** 노드들이 함께 쓰는 라이브러리의 헤더 파일과 소스 코드를 둔다.
+- **`CMakeLists.txt`:** 소스코드를 어떻게 컴파일하고 무엇과 링크할지 적는 빌드 설정이다.
+- **`src/`:** 노드의 C++ 소스(`<node>.cpp`)와 Python 스크립트(`<node>.py`) 같은 소스코드를 둔다.
+- **`include/`와 `lib/`:** 노드들이 함께 쓰는 라이브러리의 헤더 파일과 소스코드를 둔다.
 - **`messages/<message package>/msg/`:** 새 메시지 형식을 정의하는 `.msg` 파일을 둔다. 메시지를 별도 패키지로 모아 두면 여러 패키지가 같은 메시지 정의를 공유할 수 있다. Autoware.ai 1.14의 `src/autoware/messages` 아래에는 `autoware_can_msgs`, `autoware_config_msgs`, `autoware_external_msgs`, `autoware_lanelet2_msgs`, `autoware_map_msgs`, `autoware_msgs` 같은 메시지 패키지가 있으며, 1.2절의 `VehicleCmd.msg`는 `autoware_msgs/msg/` 아래에 `AccelCmd.msg`, `BrakeCmd.msg`, `ControlCommand.msg` 같은 다른 메시지 정의와 함께 있다.
 
 > **참고:** 권장 조건 2의 `nodes/<노드 이름>/` 구성은 예전 Autoware 패키지들이 쓰던 방식이고, 그림 4와 Autoware.ai 1.14의 많은 패키지는 소스를 `src/` 아래에 둔다. 어느 쪽을 쓰든 2.4절의 `add_executable`에 적는 소스 경로가 실제 파일 위치와 같아야 한다.
@@ -264,7 +264,7 @@ void TwistGate::checkState()
 ```
 
 - **`resetVehicleCmdMsg()`:** 발행할 `VehicleCmd` 메시지(`twist_gate_msg_`)의 모든 필드를 초기값으로 되돌린다. 목표 속도와 각속도, 모드, 페달과 조향 명령, 비상 정지를 0으로, 기어를 `NONE`으로 둔다. `ctrl_cmd.linear_velocity`만 0이 아닌 -1로 두는 점에 주의할 필요가 있다. CAN 노드가 이 값을 어떻게 전송하는지는 3.12절에서 다룬다.
-- **`checkState()`:** 상태 관리 노드(decision_maker)를 쓰도록 설정되어 있을 때, 차량 상태가 주행 상태가 아니거나 마지막 상태 메시지를 받은 지 0.5초 이상 지났으면 속도 명령(`twist_cmd.twist`)과 제어 명령(`ctrl_cmd`)을 모두 0으로 만든다. 상태 정보가 끊기면 차량을 멈추는 안전 장치이다. `geometry_msgs::Twist()`와 `autoware_msgs::ControlCommand()`는 모든 필드가 0인 메시지를 만든다.
+- **`checkState()`:** 상태 관리 노드(decision_maker)를 쓰도록 설정되어 있을 때, 차량 상태가 주행 상태가 아니거나 마지막 상태 메시지를 받은 지 0.5초 이상 지났으면 속도 명령(`twist_cmd.twist`)과 제어 명령(`ctrl_cmd`)을 모두 0으로 만든다. 상태 정보가 끊기면 차량을 멈추는 안전장치이다. `geometry_msgs::Twist()`와 `autoware_msgs::ControlCommand()`는 모든 필드가 0인 메시지를 만든다.
 
 `twist_gate`의 `CMakeLists.txt`는 다음과 같다.
 
@@ -320,7 +320,7 @@ set(ROSLINT_CPP_OPTS "--filter=-build/c++11")
 - **`CMAKE_CXX_FLAGS`:** C++ 컴파일러에 넘기는 옵션이다. `-O2`는 2단계 최적화, `-g`는 디버거가 쓸 디버깅 정보 포함, `-Wall`은 흔한 실수에 대한 경고를 모두 켜는 옵션이다. 뒤의 `${CMAKE_CXX_FLAGS}`는 이미 설정되어 있던 옵션을 지우지 않고 뒤에 이어 붙이기 위한 것이다.
 - **`ROSLINT_CPP_OPTS`:** **roslint**는 코드가 정해진 작성 규칙을 따르는지 검사하는 ROS의 도구로, C++ 코드에는 Google의 cpplint를 쓴다 [8]. `--filter=-build/c++11`은 cpplint의 검사 항목 가운데 `<thread>`, `<chrono>` 같은 C++11 헤더의 사용을 경고하는 `build/c++11` 항목을 끈다 [9]. 이 설정은 `twist_gate`처럼 `roslint_cpp()`로 검사를 켠 패키지에서 효과가 있다.
 
-다음으로, 작성한 노드(예: `mynode`)의 소스 코드가 `src/mynode.cpp`임을 나타내는 한 줄을 추가한다. 그림 4와 달리 `nodes/mynode/mynode.cpp`에 두었다면 그 경로를 적는다.
+다음으로, 작성한 노드(예: `mynode`)의 소스코드가 `src/mynode.cpp`임을 나타내는 한 줄을 추가한다. 그림 4와 달리 `nodes/mynode/mynode.cpp`에 두었다면 그 경로를 적는다.
 
 ```cmake
 add_executable(mynode src/mynode.cpp)
@@ -383,7 +383,7 @@ source install/setup.bash
 rosrun mypkg mynode
 ```
 
-`source install/setup.bash`는 이 작업 공간에서 빌드한 패키지의 위치를 환경 변수에 등록하므로, 새 터미널을 열 때마다 다시 실행해야 한다. `rosrun 패키지 실행파일`은 그 패키지에서 `add_executable`로 만든 실행 파일을 찾아 실행한다.
+`source install/setup.bash`는 이 작업 공간에서 빌드한 패키지의 위치를 환경변수에 등록하므로, 새 터미널을 열 때마다 다시 실행해야 한다. `rosrun 패키지 실행파일`은 그 패키지에서 `add_executable`로 만든 실행 파일을 찾아 실행한다.
 
 ### 2.7 Runtime Manager에 노드 추가
 
@@ -1056,7 +1056,7 @@ rostopic pub -r 10 /vehicle_cmd autoware_msgs/VehicleCmd "{ctrl_cmd: {linear_vel
    <details>
    <summary>정답</summary>
 
-   `cd ~/autoware.ai`로 작업 공간의 최상위로 가서 `colcon build --packages-select can_mobility_test`로 고친 패키지만 빌드한다. `source install/setup.bash`로 빌드 결과의 위치를 환경 변수에 등록하고, `roscore`가 실행 중인 상태에서 `rosrun can_mobility_test can_mobility_test`로 패키지의 실행 파일을 실행한다.
+   `cd ~/autoware.ai`로 작업 공간의 최상위로 가서 `colcon build --packages-select can_mobility_test`로 고친 패키지만 빌드한다. `source install/setup.bash`로 빌드 결과의 위치를 환경변수에 등록하고, `roscore`가 실행 중인 상태에서 `rosrun can_mobility_test can_mobility_test`로 패키지의 실행 파일을 실행한다.
 
    </details>
 

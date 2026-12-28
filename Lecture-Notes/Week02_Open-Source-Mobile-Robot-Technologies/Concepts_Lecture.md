@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-12-20
+> **Last Updated:** 2026-12-29
 
 > **Learning Objectives:**
 > 1. Explain, as a layered structure, that Autoware is open-source autonomous driving software running on ROS, and describe its recognition, judgment, and operation functions and its user interfaces

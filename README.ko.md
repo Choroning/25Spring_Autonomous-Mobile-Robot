@@ -40,7 +40,7 @@
 
 ### 과목 개요
 
-ROS와 오픈 소스 자율주행 소프트웨어 Autoware를 바탕으로 이동 로봇 운행 시스템의 구조와 노드 개발, 지도 작성과 위치 인식, 경로 계획, 횡방향 제어, 자율주행 센서와 CAN 통신을 이론과 실습으로 배우는 전공선택 과목입니다. 교수자, 수업 일정, 평가, 수업 운영 규정, 진도는 [강의 정보 문서](Course-Information.ko.md)에 정리했습니다.
+ROS와 오픈소스 자율주행 소프트웨어 Autoware를 바탕으로 이동 로봇 운행 시스템의 구조와 노드 개발, 지도 작성과 위치 인식, 경로 계획, 횡방향 제어, 자율주행 센서와 CAN 통신을 이론과 실습으로 배우는 전공선택 과목입니다. 교수자, 수업 일정, 평가, 수업 운영 규정, 진도는 [강의 정보 문서](Course-Information.ko.md)에 정리했습니다.
 
 <br><a name="prerequisites"></a>
 ## ✅ 사전 요구사항
@@ -53,7 +53,7 @@ ROS와 오픈 소스 자율주행 소프트웨어 Autoware를 바탕으로 이�
 | 도구 | 회사 |  운영체제  | 비고 |
 |:-----|:-------:|:----:|:------|
 |ROS Melodic|Open Robotics|Ubuntu 18.04|로봇 소프트웨어 프레임워크|
-|Autoware.ai 1.14.0|The Autoware Foundation|Ubuntu 18.04|오픈 소스 자율주행 소프트웨어|
+|Autoware.ai 1.14.0|The Autoware Foundation|Ubuntu 18.04|오픈소스 자율주행 소프트웨어|
 |Qt 5.12.12|The Qt Company|Ubuntu 18.04|Autoware 빌드 의존성, Qt Creator|
 |Visual Studio Code|Microsoft|Ubuntu 18.04|ROS 노드 개발|
 
