@@ -174,11 +174,11 @@ flowchart TB
     A --> B --> C --> D --> E --> F
 ```
 
-*그림 1. ROS 2의 통신 계층구조*
+*그림 1. ROS 2의 통신 계층 구조*
 
-그림 1의 위에서부터 읽는다. 노드는 C++이면 rclcpp, Python이면 rclpy를 쓴다. 두 클라이언트 라이브러리는 언어와 상관없는 공통 기능(이름공간 처리 등)을 C 언어 라이브러리 `rcl`에서 가져다 쓰므로, 언어가 달라도 동작이 같다 [11]. `rcl` 아래의 `rmw` 인터페이스가 실제 DDS 구현을 감싼다. 지원되는 구현은 eProsima의 Fast DDS(`rmw_fastrtps_cpp`), Eclipse의 Cyclone DDS(`rmw_cyclonedds_cpp`), RTI의 Connext DDS(`rmw_connextdds`), GurumNetworks의 GurumDDS(`rmw_gurumdds_cpp`)이고, 기본값은 바이너리 패키지와 함께 배포되는 Fast DDS이다 [10].
+그림 1의 위에서부터 읽는다. 노드는 C++이면 rclcpp, Python이면 rclpy를 쓴다. 두 클라이언트 라이브러리는 언어와 상관없는 공통 기능(이름 공간 처리 등)을 C 언어 라이브러리 `rcl`에서 가져다 쓰므로, 언어가 달라도 동작이 같다 [11]. `rcl` 아래의 `rmw` 인터페이스가 실제 DDS 구현을 감싼다. 지원되는 구현은 eProsima의 Fast DDS(`rmw_fastrtps_cpp`), Eclipse의 Cyclone DDS(`rmw_cyclonedds_cpp`), RTI의 Connext DDS(`rmw_connextdds`), GurumNetworks의 GurumDDS(`rmw_gurumdds_cpp`)이고, 기본값은 바이너리 패키지와 함께 배포되는 Fast DDS이다 [10].
 
-쓸 구현은 환경변수 `RMW_IMPLEMENTATION`으로 고른다 [12].
+쓸 구현은 환경 변수 `RMW_IMPLEMENTATION`으로 고른다 [12].
 
 ```bash
 # run the talker demo with Connext DDS instead of the default
@@ -189,7 +189,7 @@ RMW_IMPLEMENTATION=rmw_connextdds ros2 run demo_nodes_cpp talker
 
 ROS 1에서는 노드가 마스터에 자신의 정보를 등록하고, 마스터가 퍼블리셔의 주소를 서브스크라이버에게 알려 주어야 연결이 시작되었다(1주차 3.3절의 여덟 단계). ROS 2에서는 이 일을 노드들이 나누어 맡으며, 이 과정을 **탐색(discovery)** 이라 한다. 탐색은 다음과 같이 진행된다 [13].
 
-1. 노드가 시작되면 같은 ROS 도메인(환경변수 `ROS_DOMAIN_ID`로 정한다)에 있는 네트워크의 다른 노드들에게 자신이 있다고 알린다.
+1. 노드가 시작되면 같은 ROS 도메인(환경 변수 `ROS_DOMAIN_ID`로 정한다)에 있는 네트워크의 다른 노드들에게 자신이 있다고 알린다.
 2. 알림을 받은 노드들은 자신에 대한 정보로 응답하여, 필요한 연결을 맺고 통신할 수 있게 한다.
 3. 노드는 주기적으로 자신이 있음을 다시 알린다. 그래서 처음 탐색이 끝난 뒤에 새로 나타난 노드와도 연결을 맺을 수 있다.
 4. 노드는 종료될 때 다른 노드들에게 종료를 알린다.
@@ -228,7 +228,7 @@ sequenceDiagram
 
 4주차 5절에서는 여러 PC를 하나의 ROS 시스템으로 묶으려고 모든 PC의 `ROS_MASTER_URI`를 같은 마스터의 주소로 맞추고, `ROS_HOSTNAME`에 각 PC 자신의 주소를 적었다. ROS 2에서는 같은 네트워크에 있고 같은 도메인 ID를 쓰는 노드들이 3.2절의 탐색으로 자동으로 연결된다. 그래서 할 일이 반대가 된다. 묶는 설정이 필요한 것이 아니라, 같은 네트워크를 쓰면서 서로 섞이면 안 되는 시스템(예: 같은 실험실의 두 로봇 팀)에 서로 다른 도메인 ID를 주어 나눈다.
 
-> **용어 정의:** **ROS_DOMAIN_ID** 는 ROS 2 노드가 속할 도메인을 정하는 환경변수이다. 같은 도메인 ID를 가진 노드끼리만 서로를 찾고 통신하며, 정하지 않으면 도메인 0을 쓴다 [14].
+> **용어 정의:** **ROS_DOMAIN_ID** 는 ROS 2 노드가 속할 도메인을 정하는 환경 변수이다. 같은 도메인 ID를 가진 노드끼리만 서로를 찾고 통신하며, 정하지 않으면 도메인 0을 쓴다 [14].
 
 | 항목 | ROS 1: `ROS_MASTER_URI`, `ROS_HOSTNAME` | ROS 2: `ROS_DOMAIN_ID` |
 |:-----|:-----|:-----|
@@ -370,7 +370,7 @@ ROS 2 작업 공간은 다음 폴더로 이루어진다 [19].
 
 | 폴더 | 내용 | catkin의 대응 (5주차 표 2) |
 |:-----|:-----|:-----|
-| `src` | 패키지의 소스코드 | 소스 공간 `src` |
+| `src` | 패키지의 소스 코드 | 소스 공간 `src` |
 | `build` | 패키지마다 만들어지는 중간 파일 | 빌드 공간 `build` |
 | `install` | 패키지마다 설치된 결과와 환경 설정 스크립트 | 설치 공간 `install` |
 | `log` | colcon을 실행할 때마다 남는 기록 | 없음 |
@@ -569,7 +569,7 @@ int main(int argc, char ** argv)
 - **`: Node("hello_dsc"), count_(0)`:** 부모 클래스의 생성자에 노드 이름을 넘긴다. 5주차 5.3절에서 `ros::init`의 세 번째 인자로 주던 노드 이름이 여기로 옮겨 왔다.
 - **`create_publisher<std_msgs::msg::String>("hello_dsc_test", 10)`:** 5주차의 `advertise`에 해당한다. 두 번째 인자는 ROS 1의 큐 크기 대신 QoS이다. 정수만 주면 4.2절의 기본 프로필에 깊이를 그 값으로 쓴다. 5주차처럼 1000을 주어도 된다.
 - **`create_wall_timer(100ms, ...)`:** 0.1초마다 콜백을 부르는 타이머를 만든다. 5주차 6.4절의 `ros::Rate loop_rate(10)`과 `loop_rate.sleep()`이 하던 주기 맞추기를 대신한다. 7주차 5.2절의 `ros::Timer`와 같은 생각이다.
-- **`[this]() { this->on_timer(); }`:** 타이머가 부를 람다 함수이다. `this`를 캡처해 멤버함수 `on_timer`를 부른다.
+- **`[this]() { this->on_timer(); }`:** 타이머가 부를 람다 함수이다. `this`를 캡처해 멤버 함수 `on_timer`를 부른다.
 - **`msg.data = "hello world " + std::to_string(count_++);`:** 5주차의 `std::stringstream` 대신 `std::to_string`으로 문자열을 만든다. 어느 쪽을 써도 된다.
 - **`RCLCPP_INFO(this->get_logger(), "%s", ...)`:** 5주차 5.7절의 `ROS_INFO`에 해당한다. 첫 인자로 로거 객체를 받는다는 점이 다르며, 출력에 노드 이름이 붙는다 [24], [26].
 - **`pub_->publish(msg);`:** 퍼블리셔가 스마트 포인터이므로 `.` 대신 `->`로 부른다.
@@ -888,14 +888,14 @@ ros2 param set /hello_dsc prefix bye
 ros2 param describe /hello_dsc prefix
 ```
 
-`--ros-args`는 노드 이름과 이름공간의 재지정에도 쓴다. 5주차 5.2절에서 `__name:=hello2`로 바꾸던 노드 이름은 ROS 2에서 `-r __node:=hello2`로 바꾼다 [31].
+`--ros-args`는 노드 이름과 이름 공간의 재지정에도 쓴다. 5주차 5.2절에서 `__name:=hello2`로 바꾸던 노드 이름은 ROS 2에서 `-r __node:=hello2`로 바꾼다 [31].
 
 | 일 | ROS 1 | ROS 2 |
 |:-----|:-----|:-----|
 | 토픽 이름 재지정 | `foo:=bar` | `--ros-args -r foo:=bar` |
 | 매개변수 | `_foo:=bar` | `--ros-args -p foo:=bar` |
 | 노드 이름 | `__name:=foo` | `--ros-args -r __node:=foo` |
-| 이름공간 | `__ns:=foo` | `--ros-args -r __ns:=foo` |
+| 이름 공간 | `__ns:=foo` | `--ros-args -r __ns:=foo` |
 
 *표 13. 명령행 인자의 대응*
 
@@ -1012,12 +1012,12 @@ ros2 bag play subset
 
 현재 Autoware는 두 가지 생각으로 설명된다 [40].
 
-- **마이크로오토노미(microautonomy) 구조:** 자율주행을 하나의 거대한 덩어리가 아니라, 입력과 출력이 분명한 작은 모듈 여럿으로 나누어 조립한다. 예를 들어 기본 물체 검출기를 공사용 원뿔을 잘 찾는 신경망으로 바꾸어도, 뒤의 추적, 계획, 제어 모듈은 "물체"를 받을 뿐이므로 그대로 동작한다.
+- **마이크로오토노미(microautonomy) 구조:** 자율 주행을 하나의 거대한 덩어리가 아니라, 입력과 출력이 분명한 작은 모듈 여럿으로 나누어 조립한다. 예를 들어 기본 물체 검출기를 공사용 원뿔을 잘 찾는 신경망으로 바꾸어도, 뒤의 추적, 계획, 제어 모듈은 "물체"를 받을 뿐이므로 그대로 동작한다.
 - **Core와 Universe 저장소 모델:** 아래 두 층으로 패키지를 나눈다.
 
 > **용어 정의:** **Autoware Core** 는 Autoware Foundation이 관리하는 기반 패키지의 모음이다. 단위 시험, 코드 커버리지 기준, 더 엄격한 정적 분석, 지원하는 모든 ROS 배포판에서의 CI를 거치며, 안정된 플랫폼 역할을 한다 [40].
 
-> **용어 정의:** **Autoware Universe** 는 개인, 기업, 연구 집단이 기여한 오픈소스 패키지의 더 넓은 모음이다. 새로운 생각과 알고리즘을 빠르게 나누는 실험 공간 역할을 한다 [40].
+> **용어 정의:** **Autoware Universe** 는 개인, 기업, 연구 집단이 기여한 오픈 소스 패키지의 더 넓은 모음이다. 새로운 생각과 알고리즘을 빠르게 나누는 실험 공간 역할을 한다 [40].
 
 의존성은 안쪽을 향한다. Universe는 Core에 의존하지만 Core는 Universe에 의존하지 않는다. Universe의 패키지가 충분히 성숙하고 안정되면 Core로 옮겨질 수 있다 [40]. 예를 들어 Autoware 2.1.0은 CUDA 기반 패키지를 Universe에서 빼내 새 저장소 `autoware_cuda`에 담아 Core로 옮겼다 [8]. 2주차 1절에서 본 Autoware.ai는 모듈 사이의 결합이 강해 고치기 어려웠다. 두 생각은 모듈의 인터페이스와 저장소의 경계를 분명히 하여 그런 결합을 줄이는 방향이다.
 

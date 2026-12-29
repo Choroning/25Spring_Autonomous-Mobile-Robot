@@ -58,7 +58,7 @@
 
 ### 1.1 설치 순서와 준비 사항
 
-Autoware.ai는 ROS 1 위에서 동작하는 오픈소스 자율주행 소프트웨어이며(2주차), 1.14.0 버전은 Ubuntu 18.04와 ROS Melodic 환경에서 소스코드를 내려받아 직접 빌드한다. 설치는 다음 순서로 진행하며, 각 단계의 자세한 명령과 설명은 표에 적은 곳에 있다.
+Autoware.ai는 ROS 1 위에서 동작하는 오픈 소스 자율 주행 소프트웨어이며(2주차), 1.14.0 버전은 Ubuntu 18.04와 ROS Melodic 환경에서 소스 코드를 내려받아 직접 빌드한다. 설치는 다음 순서로 진행하며, 각 단계의 자세한 명령과 설명은 표에 적은 곳에 있다.
 
 | 단계 | 내용 | 다루는 곳 |
 |:-----|:-----|:-----|
@@ -86,7 +86,7 @@ Autoware.ai의 소스 빌드 문서는 Ubuntu 18.04에서 ROS Melodic, Qt 5.9.5 
 
 > **참고:** Autoware.ai의 패키지는 catkin 패키지이지만 빌드 도구로는 `catkin_make` 대신 colcon을 쓴다. `catkin_make`(3절)는 작업 공간 전체를 하나의 CMake 프로젝트로 묶어 빌드하고 결과를 `devel` 폴더에 두는 반면, colcon은 패키지마다 따로 빌드하여 결과를 `install` 폴더에 모은다. 그래서 Autoware를 실행할 때는 `install/setup.bash`를 불러온다.
 
-> **핵심:** Autoware.ai 1.14.0의 설치는 Qt 경로 등록, 도구 설치, `vcs import`로 소스 받기, `rosdep install`로 의존성 설치, `colcon build`로 빌드, `install/setup.bash`를 불러와 `roslaunch`로 실행하는 순서이다. 환경변수를 바꾸는 `export`와 `source`는 그 터미널에만 적용되므로, 매번 필요한 설정은 `.bashrc`에 적어 둔다.
+> **핵심:** Autoware.ai 1.14.0의 설치는 Qt 경로 등록, 도구 설치, `vcs import`로 소스 받기, `rosdep install`로 의존성 설치, `colcon build`로 빌드, `install/setup.bash`를 불러와 `roslaunch`로 실행하는 순서이다. 환경 변수를 바꾸는 `export`와 `source`는 그 터미널에만 적용되므로, 매번 필요한 설정은 `.bashrc`에 적어 둔다.
 
 ---
 
@@ -147,14 +147,14 @@ catkin 작업 공간은 역할이 다른 폴더, 곧 **공간(space)** 으로 �
 
 | 공간 | 폴더 | 내용 |
 |:-----|:-----|:-----|
-| 소스 공간(source space) | `src` | 패키지의 소스코드. 개발자가 직접 작성하고 고치는 유일한 곳이다 |
+| 소스 공간(source space) | `src` | 패키지의 소스 코드. 개발자가 직접 작성하고 고치는 유일한 곳이다 |
 | 빌드 공간(build space) | `build` | CMake와 `make`가 만드는 중간 파일(오브젝트 파일, Makefile 등) |
 | 개발 공간(devel space) | `devel` | 빌드한 실행 파일과 라이브러리, 그리고 환경 설정 스크립트 `setup.bash`. 설치하지 않고 바로 실행해 볼 수 있다 |
 | 설치 공간(install space) | `install` | `catkin_make install`을 실행했을 때만 생기며, 배포용으로 설치된 결과를 담는다 |
 
 *표 2. catkin 작업 공간을 이루는 공간*
 
-`devel/setup.bash`를 불러오면 이 작업 공간의 패키지가 환경변수 `ROS_PACKAGE_PATH` 등에 더해져, `rosrun`과 `roslaunch`가 패키지를 찾을 수 있게 된다. 이 스크립트는 작업 공간을 만들 때 기준이 된 ROS 설치(`/opt/ros/melodic`)의 환경도 함께 불러오며, 작업 공간에 같은 이름의 패키지가 있으면 작업 공간의 것이 우선한다. 이렇게 기존 환경 위에 작업 공간을 덧씌우는 구조를 **오버레이(overlay)** 라 한다 [3].
+`devel/setup.bash`를 불러오면 이 작업 공간의 패키지가 환경 변수 `ROS_PACKAGE_PATH` 등에 더해져, `rosrun`과 `roslaunch`가 패키지를 찾을 수 있게 된다. 이 스크립트는 작업 공간을 만들 때 기준이 된 ROS 설치(`/opt/ros/melodic`)의 환경도 함께 불러오며, 작업 공간에 같은 이름의 패키지가 있으면 작업 공간의 것이 우선한다. 이렇게 기존 환경 위에 작업 공간을 덧씌우는 구조를 **오버레이(overlay)** 라 한다 [3].
 
 ### 3.3 패키지 만들기
 
@@ -297,7 +297,7 @@ target_link_libraries(hello_dsc
 
 ### 3.6 VS Code에서 작업 공간 열기
 
-소스코드는 Visual Studio Code(4주차에서 설치)로 편집한다. `File > Open Folder`에서 `catkin_ws` 폴더를 선택하면 왼쪽 탐색기(EXPLORER)에 그림 2와 같은 구조가 표시되어, 패키지 구조를 한눈에 확인하고 파일을 만들 수 있다. 탐색기에는 그림 2의 항목 외에 VS Code가 설정을 저장하는 `.vscode` 폴더가 함께 보인다. Microsoft의 ROS 확장(extension)을 설치하면 ROS 환경을 인식하여 헤더 경로 설정과 빌드 명령을 도와준다.
+소스 코드는 Visual Studio Code(4주차에서 설치)로 편집한다. `File > Open Folder`에서 `catkin_ws` 폴더를 선택하면 왼쪽 탐색기(EXPLORER)에 그림 2와 같은 구조가 표시되어, 패키지 구조를 한눈에 확인하고 파일을 만들 수 있다. 탐색기에는 그림 2의 항목 외에 VS Code가 설정을 저장하는 `.vscode` 폴더가 함께 보인다. Microsoft의 ROS 확장(extension)을 설치하면 ROS 환경을 인식하여 헤더 경로 설정과 빌드 명령을 도와준다.
 
 ---
 
@@ -790,7 +790,7 @@ while (ros::ok())
    <details>
    <summary>정답</summary>
 
-   `src`(소스 공간)에는 패키지의 소스코드와 설정 파일이, `build`(빌드 공간)에는 CMake와 `make`가 만든 Makefile과 오브젝트 파일 같은 중간 파일이, `devel`(개발 공간)에는 빌드한 실행 파일과 라이브러리, 환경 설정 스크립트 `setup.bash`가 들어 있다. 개발자가 직접 편집하는 곳은 `src`뿐이며, `build`와 `devel`은 `catkin_make`가 만들어 내므로 지워도 다시 빌드하면 생긴다.
+   `src`(소스 공간)에는 패키지의 소스 코드와 설정 파일이, `build`(빌드 공간)에는 CMake와 `make`가 만든 Makefile과 오브젝트 파일 같은 중간 파일이, `devel`(개발 공간)에는 빌드한 실행 파일과 라이브러리, 환경 설정 스크립트 `setup.bash`가 들어 있다. 개발자가 직접 편집하는 곳은 `src`뿐이며, `build`와 `devel`은 `catkin_make`가 만들어 내므로 지워도 다시 빌드하면 생긴다.
 
    </details>
 

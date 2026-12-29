@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-12-29
 
 > **Learning Objectives:**
 > 1. Explain the structure in which publisher and subscriber nodes are connected by a topic name to exchange messages, and what the master does in the process
